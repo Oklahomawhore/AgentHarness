@@ -29,6 +29,7 @@ pnpm start
 Live runs in the background. It discovers **Codex, Antigravity, Claude Code, OpenCode and WorkBuddy** and connects new **DeepSeek Harness** sessions. In Codex, open `/hooks`, check the Live path and trust `UserPromptSubmit` and `Stop` if prompted. Reload open editors if needed.
 
 <a id="run"></a>
+
 Run `pnpm start status` to check Live, `pnpm start` to discover newly installed tools or `pnpm start stop` to disconnect. For a [portable release](https://github.com/Oklahomawhore/harness3/releases), extract a Live archive and run `start.cmd` on Windows or `./start.sh` on macOS or Linux. See the [release guide](docs/public-release.md) for installer commands.
 
 ## Try one task in three places

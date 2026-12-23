@@ -29,6 +29,7 @@ pnpm start
 Live 在后台常驻，自动发现 **Codex、Antigravity、Claude Code、OpenCode、WorkBuddy**，并接入新的 **DeepSeek Harness** 会话。在 Codex 打开 `/hooks`，核对 Live 的安装路径，按提示信任 `UserPromptSubmit` 和 `Stop`。已打开的编辑器可能需要重新加载。
 
 <a id="run"></a>
+
 运行 `pnpm start status` 查看状态，安装新工具后用 `pnpm start` 重新发现，运行 `pnpm start stop` 断开连接。若使用[便携版](https://github.com/Oklahomawhore/harness3/releases)，请解压标有 Live 的包，在 Windows 运行 `start.cmd`，在 macOS 或 Linux 运行 `./start.sh`。安装命令见[发行指南](docs/public-release.zh.md)。
 
 ## 用三个窗口试一次协作
