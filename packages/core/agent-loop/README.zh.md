@@ -124,7 +124,7 @@ const handle = await ctx.agents.create({
 
 ### 失败与取消
 
-每次 `cancel()` 调用在本地取消生效后发出 `agent/cancel-requested`，包括空闲或已经中止的情况。通知携带本次调用的原因；活动信号保留首次原因。监听器可在较晚的 Stop 到达时使待处理管理命令过期，但不能把通知当作持久模型输入。[接收方证据决策](../../../.agents/notes/implemented/architecture/2026-10-03-recipient-evidence-activation.zh.md)拥有该 consumer 的用法。
+每次 `cancel()` 调用在本地取消生效后发出 `agent/cancel-requested`，包括空闲或已经中止的情况。通知携带本次调用的原因；活动信号保留首次原因。监听器可在较晚的 Stop 到达时使待处理管理命令过期，但不能把通知当作持久模型输入。
 
 最终适配器选择、分发与迭代失败以终止结束的形式到达并进入 `agent/request-error`；拥有恢复权的监听器返回 `{ kind: 'retry' }` 且不调用 `next()`，未被处理的失败则是终态。Middleware、结果处理、工具及其他扩展失败仍会抛出并直接关闭轮次——插件失败结束的是轮次，不是循环。取消后未分发的模型工具调用会收到合成的 `tool/call` 加 `ABORTED_BEFORE_DISPATCH` 结果对。[显式取消决策](../../../.agents/notes/implemented/architecture/2026-07-16-explicit-turn-cancellation.zh.md) 拥有信号生命周期。
 

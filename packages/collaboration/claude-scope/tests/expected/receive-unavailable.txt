@@ -1,3 +1,0 @@
-## Shared scope authorization unavailable
-The owner could not be reached to verify current authorization. This is not evidence of revocation. Do not treat earlier shared-scope projections as current facts or current permission. This notice does not erase information already present in this conversation.
-{"projectionId":"claude-projection-f33ae90eec6bbf6e223a4703ea29562668495c111d92382e2384353dae1bafbe","supersedes":"claude-projection-6ed7eecc5ef2374206ab92a10fe05a49a20ac6bf67cd986983091ad250505beb","taskId":"task-fixture","ownerPeerId":"owner-peer","grantId":"grant-fixture","grantGeneration":"grant-generation","status":"unavailable"}

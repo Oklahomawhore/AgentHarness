@@ -175,24 +175,10 @@ function systemMessage(text: string) {
 
 describe('Trajectory conversation Definitions', () => {
 
-  it.each(['replay', 'live'] as const)('retains native scope source metadata and replaced history (%s)', (mode) => {
-    const snapshotSource = {
-      kind: 'scope-agent-context', version: 1, form: 'snapshot', bindingId: 'binding', subscriptionId: 'subscription',
-      projection: {
-        projectionId: 'projection-1', taskId: 'task', taskRevision: 3, ownerPeerId: 'owner', recipientPeerId: 'recipient',
-        grantId: 'grant', grantGeneration: 'generation', expiresAt: 2_000_000_000_000,
-        backend: { id: 'facts', revision: '1' }, maxContextBytes: 6000, text: 'required: version',
-        selectedSources: [{ kind: 'publication', taskId: 'task', revision: 3, publicationId: 'publication' }],
-        omittedSources: [],
-      },
-    }
-    const sources = [
-      snapshotSource,
-      { kind: 'scope-agent-pulse', version: 1, bindingId: 'binding', activationId: 'activation' },
-      { kind: 'scope-agent-context', version: 1, form: 'withdrawn', reason: 'revoked' },
-    ]
+  it.each(['replay', 'live'] as const)('retains plugin source metadata and replaced history (%s)', (mode) => {
+    const sources = ['first', 'second', 'replacement'].map(plugin => ({ kind: 'plugin', plugin }))
     const inputs = sources.map((source, index) => at(index + 1, 'user/message', {
-      id: `scope-${String(index)}`, role: 'user', content: [{ type: 'text', text: `record-${String(index)}` }], source,
+      id: `plugin-${String(index)}`, role: 'user', content: [{ type: 'text', text: `record-${String(index)}` }], source,
     }, index === 2
       ? { surfaceOp: { op: 'replace', startSeq: 1, endSeq: 1 }, sourceEventSeqs: [1] }
       : { surfaceOp: 'append' }))

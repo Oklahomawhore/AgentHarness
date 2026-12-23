@@ -1,0 +1,10 @@
+version: 1
+scenario: live-task-directory
+profile: headless
+composition: live-task-directory
+recording: authored
+header:
+  class: live-task-directory
+  pin: true
+  systemPromptSource: text-turn
+  toolSchemasSource: text-turn

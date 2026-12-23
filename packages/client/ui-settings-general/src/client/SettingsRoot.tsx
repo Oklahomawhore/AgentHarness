@@ -6,9 +6,9 @@
  * names resolve from localized content (trigger: shell locale; dialog:
  * aria-labelledby the title node; close: visually-hidden slot text). Modal
  * open state and the active section id are component-local viewing state;
- * the onboarding coordinator mounts the credential step when an AgentHarness user activates
- * a blocked composer; other Web launches retain their ordered steps. Visible dialog chrome belongs
- * to the step, so a mounted-but-deciding step paints nothing here.
+ * onboarding steps own their dialog chrome. A blocked composer can request
+ * the credential step directly. A mounted step that is still deciding
+ * whether to open paints nothing here.
  */
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import clsx from 'clsx'
@@ -145,10 +145,9 @@ export function SettingsRoot(props: SettingsRootComponentProps) {
   const onboardingActive = useSessions(state =>
     state.phase === 'ready'
     && (state.current === undefined || state.byId[state.current]?.blank === true))
-  const agentHarnessLaunch = window.location.hash === '#agentharness=collaboration'
   const onboardingStep = configureRequested
     ? onboardingSteps.find(step => step.id === 'deepseek-official')
-    : !agentHarnessLaunch && onboardingActive
+    : onboardingActive
       ? onboardingSteps.find(step => !completedOnboarding.has(step.id))
       : undefined
 

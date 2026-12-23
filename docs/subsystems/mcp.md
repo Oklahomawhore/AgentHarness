@@ -6,34 +6,6 @@ The MCP subsystem separates transport reuse from model tool execution. `@deepsee
 
 Direct Host calls retain JSON protocol content, use caller cancellation and provider timeouts, and disappear as soon as their transport generation disconnects. They do not request model-tool approval, render model results, or write Session history. A Consumer that admits returned data into a model request must first apply its own selection, size, access, and logging rules.
 
-## Local client setup states
-
-Setup reports detection and installation separately. `unsupported` means this platform cannot publish the private local Connection capability; listing remains available, setup writes no client configuration, and the Web Host continues running. The [setup package](../../packages/host/mcp-client-setup/README.md) owns client detection and conflict handling.
-
-```ts type-equiv
-/** Current safe-to-report configuration state. */
-type McpClientSetupState =
-  | 'configured'
-  | 'not-configured'
-  | 'conflict'
-  | 'manual'
-  | 'not-installed'
-  | 'unsupported'
-  | 'failed'
-```
-
-```ts type-equiv
-/** Result of the latest requested setup operation. */
-type McpClientSetupOutcome =
-  | 'configured'
-  | 'already-configured'
-  | 'conflict'
-  | 'manual'
-  | 'not-installed'
-  | 'unsupported'
-  | 'failed'
-```
-
 <!-- BEGIN GENERATED cordis-surface (gen-cordis-catalog.ts) — do not edit between markers -->
 
 <a id="cordis-surface"></a>
@@ -72,31 +44,6 @@ call(request: McpCallRequest, signal: AbortSignal): Promise<McpCallResult>
 ```
 
 Source: [`packages/mcp/mcp/src/index.ts`](../../packages/mcp/mcp/src/index.ts)
-
-<a id="ctxmcpclientsetup--mcpclientsetupservice"></a>
-
-### `ctx.mcpClientSetup` — `McpClientSetupService`
-
-Trusted Host Remote for detection and explicit browser-initiated setup.
-
-```ts cordis-catalog
-/**
- * Return the current configuration state of every recognized client.
- *
- * @returns One point-in-time client detection and configuration snapshot.
- */
-@Remote('list') list(): Promise<McpClientSetupSnapshot>
-
-/**
- * Configure exactly one supported client after conflict-safe inspection.
- *
- * @param request - Client id and optional display-name override.
- * @returns The exact setup outcome plus the refreshed client state.
- */
-@Remote('setup') setup(request: McpClientSetupRequest): Promise<McpClientSetupResult>
-```
-
-Source: [`packages/host/mcp-client-setup/src/index.ts`](../../packages/host/mcp-client-setup/src/index.ts)
 
 <a id="mcp-events"></a>
 

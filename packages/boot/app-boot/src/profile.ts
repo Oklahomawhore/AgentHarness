@@ -124,8 +124,8 @@ export const PROFILE_TEMPLATES: Record<string, ProfileTemplate> = {
     bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'],
     patchReload: 'startup',
   },
-  mcp: {
-    bundles: ['@deepseek-ai/dsh-agentharness-bridge'],
+  live: {
+    bundles: ['@deepseek-ai/dsh-live-context'],
     patchReload: 'startup',
   },
   'sdk-minimal': {

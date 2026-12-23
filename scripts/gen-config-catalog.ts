@@ -37,16 +37,7 @@ type Kind = 'config' | 'no-config' | 'seam' | 'library'
 
 /** Additional public plugin entries whose configuration evolves independently of the package root. */
 const PLUGIN_SUBPATHS: Readonly<Record<string, readonly { subpath: string; source: string }[]>> = {
-  '@deepseek-ai/dsh-claude-scope': [{ subpath: '/command', source: 'src/command.ts' }],
-  '@deepseek-ai/dsh-scope-transport': [
-    { subpath: '/libp2p', source: 'src/libp2p.ts' },
-    { subpath: '/libp2p-settings', source: 'src/libp2p-settings.ts' },
-  ],
-  '@deepseek-ai/dsh-development-task-context': [
-    { subpath: '/configured', source: 'src/configured.ts' },
-    { subpath: '/facts', source: 'src/facts.ts' },
-    { subpath: '/semantic', source: 'src/semantic.ts' },
-  ],
+  '@deepseek-ai/dsh-live-context': [{ subpath: '/agent', source: 'src/agent.ts' }],
 }
 
 /** One name a pasted declaration references but the paste does not contain. */

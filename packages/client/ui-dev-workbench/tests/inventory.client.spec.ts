@@ -4,6 +4,7 @@ import type {
   DevWorkbenchEntrySnapshot,
   DevWorkbenchSnapshot,
 } from '@deepseek-ai/dsh-api-remotes/client'
+import { apply as hostApply } from '../src/index.ts'
 import { createDevWorkbenchInventory } from '../src/client/inventory.ts'
 
 const ENTRY = 'agent' as DevWorkbenchEntryId
@@ -22,6 +23,10 @@ function row(phase: DevWorkbenchEntrySnapshot['phase']): DevWorkbenchEntrySnapsh
     stderrLossy: false,
   }
 }
+
+it('loads the workbench Host entry without browser services', () => {
+  expect(hostApply).not.toThrow()
+})
 
 describe('createDevWorkbenchInventory', () => {
   describe.each(['start', 'stop'] as const)('%s failure ownership', (method) => {

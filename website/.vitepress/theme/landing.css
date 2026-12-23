@@ -170,10 +170,10 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
     linear-gradient(90deg, rgb(49 95 255 / 3%) 1px, transparent 1px);
   background-size: auto, 28px 28px, 28px 28px;
 }
-.agentharness-zero-mesh { position: absolute; top: 50%; left: 50%; width: 56%; aspect-ratio: 1; border: 1px solid rgb(49 95 255 / 8%); border-radius: 50%; transform: translate(-50%, -50%) rotateX(68deg); }
-.agentharness-zero-mesh::before, .agentharness-zero-mesh::after { position: absolute; border: 1px dashed rgb(49 95 255 / 8%); border-radius: 50%; content: ""; }
-.agentharness-zero-mesh::before { inset: 14%; }
-.agentharness-zero-mesh::after { inset: 31%; border-style: solid; }
+.agentharness-zero-grid { position: absolute; top: 50%; left: 50%; width: 56%; aspect-ratio: 1; border: 1px solid rgb(49 95 255 / 8%); border-radius: 50%; transform: translate(-50%, -50%) rotateX(68deg); }
+.agentharness-zero-grid::before, .agentharness-zero-grid::after { position: absolute; border: 1px dashed rgb(49 95 255 / 8%); border-radius: 50%; content: ""; }
+.agentharness-zero-grid::before { inset: 14%; }
+.agentharness-zero-grid::after { inset: 31%; border-style: solid; }
 
 .agentharness-star-spoke { position: absolute; z-index: 1; top: 49%; left: 50%; width: 39%; height: 1px; transform-origin: 0 50%; background: linear-gradient(90deg, rgb(49 95 255 / 28%), rgb(49 95 255 / 9%) 75%, transparent); }
 .agentharness-star-spoke::before { position: absolute; inset: -5px 0; border-top: 1px dashed rgb(49 95 255 / 12%); content: ""; }
@@ -300,14 +300,14 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
 .agentharness-feature-note { display: flex; align-items: center; gap: 10px; margin: 28px 0 0; font-size: 11px; font-weight: 650; color: rgb(23 29 42 / 70%); }
 .agentharness-feature-note span { width: 7px; height: 7px; border-radius: 50%; background: var(--agentharness-blue); box-shadow: 0 0 0 5px rgb(49 95 255 / 9%); }
 
-.agentharness-room-frame { overflow: hidden; border: 1px solid rgb(23 29 42 / 16%); border-radius: 3px 42px 3px 3px; background: rgb(251 250 246 / 60%); backdrop-filter: blur(18px); box-shadow: 0 38px 100px rgb(39 53 97 / 12%); transform: rotate(1.2deg); }
+.agentharness-handoff-frame { overflow: hidden; border: 1px solid rgb(23 29 42 / 16%); border-radius: 3px 42px 3px 3px; background: rgb(251 250 246 / 60%); backdrop-filter: blur(18px); box-shadow: 0 38px 100px rgb(39 53 97 / 12%); transform: rotate(1.2deg); }
 .agentharness-frame-top, .agentharness-frame-foot { display: grid; grid-template-columns: 1fr 2fr 1fr; align-items: center; min-height: 52px; padding: 0 22px; border-bottom: 1px solid var(--agentharness-line); font-size: 9px; letter-spacing: .08em; }
 .agentharness-frame-top > div { display: flex; gap: 5px; }
 .agentharness-frame-top > div i { width: 7px; height: 7px; border-radius: 50%; background: rgb(23 29 42 / 16%); }
 .agentharness-frame-top > span { justify-self: center; color: rgb(23 29 42 / 57%); }
 .agentharness-frame-top strong { justify-self: end; color: var(--agentharness-blue-dark); }
 .agentharness-frame-top strong i { display: inline-block; width: 6px; height: 6px; margin-right: 5px; border-radius: 50%; background: #4fba81; box-shadow: 0 0 0 5px rgb(79 186 129 / 11%); animation: agentharness-pulse 1.8s ease-out infinite; }
-.agentharness-room-main { display: grid; grid-template-columns: 76px 1fr; min-height: 480px; }
+.agentharness-handoff-main { display: grid; grid-template-columns: 76px 1fr; min-height: 480px; }
 .agentharness-member-rail { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 30px 0; border-right: 1px solid var(--agentharness-line); }
 .agentharness-avatar { display: grid; flex: 0 0 auto; place-items: center; width: 34px; height: 34px; border: 1px solid rgb(23 29 42 / 14%); border-radius: 50%; font-size: 8px; font-weight: 750; color: var(--agentharness-ink); background: #e7e3d8; }
 .agentharness-avatar-1 { color: #fff; background: var(--agentharness-blue); }
@@ -315,7 +315,7 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
 .agentharness-avatar-3 { background: #bdc9b7; }
 .agentharness-member-rail i { flex: 1; width: 1px; background: linear-gradient(var(--agentharness-line), transparent); }
 .agentharness-member-rail small { font-size: 8px; color: rgb(23 29 42 / 42%); }
-.agentharness-room-stream { padding: 40px clamp(22px, 4vw, 60px); }
+.agentharness-handoff-stream { padding: 40px clamp(22px, 4vw, 60px); }
 .agentharness-message { display: flex; gap: 16px; max-width: 570px; padding: 0 0 28px; }
 .agentharness-message > div { flex: 1; padding: 13px 16px 14px; border: 1px solid rgb(23 29 42 / 10%); border-radius: 2px 18px 18px; background: rgb(255 255 255 / 54%); }
 .agentharness-message p { display: flex; align-items: baseline; gap: 9px; margin: 0 0 7px; }
@@ -411,7 +411,7 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
 @keyframes agentharness-sun-glow { 0%, 100% { scale: .9; opacity: .65; } 50% { scale: 1.1; opacity: 1; } }
 
 @supports (animation-timeline: view()) {
-  .agentharness-feature-copy, .agentharness-room-frame, .agentharness-memory-map, .agentharness-loop-panel {
+  .agentharness-feature-copy, .agentharness-handoff-frame, .agentharness-memory-map, .agentharness-loop-panel {
     animation: agentharness-reveal linear both;
     animation-timeline: view();
     animation-range: entry 5% cover 35%;
@@ -428,7 +428,7 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
   .agentharness-feature, .agentharness-feature-memory { grid-template-columns: 1fr; gap: 72px; min-height: auto; }
   .agentharness-feature-memory .agentharness-memory-map { order: 2; }
   .agentharness-feature-copy { max-width: 700px; }
-  .agentharness-room-frame, .agentharness-loop-panel, .agentharness-memory-map { width: 100%; max-width: 760px; margin-inline: auto; }
+  .agentharness-handoff-frame, .agentharness-loop-panel, .agentharness-memory-map { width: 100%; max-width: 760px; margin-inline: auto; }
 }
 
 @media (max-width: 900px) {
@@ -458,7 +458,7 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
   .agentharness-zero-console::after { display: none; }
   .agentharness-zero-console-head { gap: 16px; }
   .agentharness-zero-network { min-height: 670px; }
-  .agentharness-zero-mesh { width: 78%; }
+  .agentharness-zero-grid { width: 78%; }
   .agentharness-star-harness { width: 94px; height: 94px; }
   .agentharness-star-ring-a { inset: -24px; }
   .agentharness-star-ring-b { inset: -43px; }
@@ -478,10 +478,10 @@ body:has(.agentharness-site) #app { min-height: 100vh; }
   .agentharness-human-label strong { font-size: 5px; }
   .agentharness-zero-console-foot { flex-wrap: wrap; gap: 9px 18px; padding-block: 10px; }
   .agentharness-manifesto h2, .agentharness-feature h2 { font-size: 44px; }
-  .agentharness-room-main { grid-template-columns: 52px 1fr; min-height: 430px; }
+  .agentharness-handoff-main { grid-template-columns: 52px 1fr; min-height: 430px; }
   .agentharness-member-rail { gap: 9px; }
   .agentharness-member-rail .agentharness-avatar { width: 29px; height: 29px; }
-  .agentharness-room-stream { padding: 30px 14px; }
+  .agentharness-handoff-stream { padding: 30px 14px; }
   .agentharness-message { gap: 9px; }
   .agentharness-message > .agentharness-avatar { width: 28px; height: 28px; }
   .agentharness-message > div { padding: 10px 12px; }

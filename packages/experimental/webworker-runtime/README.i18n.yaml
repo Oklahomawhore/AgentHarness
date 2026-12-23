@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write packages/experimental/webworker-runtime/README.md
-README.md: e6d87de02fbf0b84fc79cbe62ccfabab5c8d1714
-README.zh.md: 33bd1a3ff4a73f61657c5dc1e5f4b4dac8e1c5d4
+README.md: 9a57c5352781b4b0a49b5b6302a97c403967592e
+README.zh.md: 8c88cfc420415b832ba62ae16686a62cc8302eb9

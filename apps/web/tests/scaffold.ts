@@ -87,13 +87,9 @@ import JsonlSessionPersistence from '@deepseek-ai/dsh-session-persistence-jsonl'
 // Empty type imports carry the Host services used by this fixture.
 import type {} from '@deepseek-ai/dsh-host-webserver'
 import type {} from '@deepseek-ai/dsh-agent'
-import type {} from '@deepseek-ai/dsh-claude-scope'
 import type {} from '@deepseek-ai/dsh-settings'
 import type {} from '@deepseek-ai/dsh-client-connection'
 import { provideCmdline, type AppReady } from '@deepseek-ai/dsh-cmdline'
-import McpClientSetupService, {
-  type Config as McpClientSetupConfig, type McpClientSetupOptions,
-} from '@deepseek-ai/dsh-host-mcp-client-setup'
 import { REPO_ROOT, requireDist } from './support.ts'
 
 // Host-side web e2e cannot import a browser package: doing so would pull that
@@ -410,12 +406,8 @@ export interface LaunchOptions {
   remoteAuthority?: string
   /** Boot a fixture-owned harness home containing preexisting state. */
   harnessHome?: string
-  /** Caller-owned domain storage retained across Host restarts; the caller removes it after every Host closes. */
-  storageRoot?: string
-  /** Share one settings document across independent Hosts without sharing their databases or descriptor leases. */
+  /** Share one settings document across independent Hosts without sharing their databases. */
   settingsPath?: string
-  /** Detect only a fixture Cursor installation and manual-only Doubao, without reading user clients or PATH. */
-  hermeticMcpClients?: boolean
 }
 
 /** Dispose the booted tree and remove both owned temp roots, reporting every independent cleanup failure. */
@@ -548,7 +540,6 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     surfaceContext?: boolean
   } | undefined
   const surfaceContext = webRuntimeConfig?.surfaceContext !== false
-  const mcpFixtureRoot = join(workspaceCwd, '.mcp-client-fixture')
   const patches: PatchOptions[] = [
     ...basePatches,
     ...surfacePatches,
@@ -557,17 +548,6 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
       ? []
       : [{ id: 'agent-default-model', config: { provider: 'deepseek-official', model: 'deepseek-v4-flash' } }],
     ...extraOverlayPatches,
-    ...options.hermeticMcpClients !== true ? [] : [
-      { id: 'mcp-client-setup', disabled: true },
-      { insert: [{
-        id: 'scaffold-mcp-client-setup', name: 'cordis:scaffold-mcp-client-setup',
-        config: {
-          nodePath: process.execPath, dshPath: join(mcpFixtureRoot, 'dsh.mjs'), nodeArgs: [],
-          commandTimeoutMs: 10_000,
-          harnessHome, descriptorPath: join(harnessHome, 'mcp', 'connection.json'),
-        },
-      }] },
-    ],
     // The roster's shipped presets are the plugin's own, bundled inside
     // `dsh-agent-presets` and prepended by it. Pin only the machine-local
     // root away: a developer's own `~/.dsh/.agent-presets` must not be able
@@ -585,8 +565,7 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     // the seeded-session scenarios navigate by content search, and these e2e
     // runs are the assembled coverage for the opt-in search path.
     { id: 'session-query-sqlite', config: { path: ':memory:', openAt: 'first-search' } },
-    // Default storage belongs to this workspace; an explicit root belongs to the restart scenario.
-    { id: 'storage-json', config: { root: options.storageRoot ?? join(workspaceCwd, '.dsh-storages') } },
+    { id: 'storage-json', config: { root: join(workspaceCwd, '.dsh-storages') } },
     // Skill discovery is model-visible input. Pin every host-level root inside
     // the owned temp world so ~/.dsh, ~/.agents, and a bundled-root env setting
     // cannot change replay requests or conversation goldens. Project roots stay
@@ -753,25 +732,6 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
       },
     })
     await ctx.plugin(Loader)
-    if (options.hermeticMcpClients === true) {
-      for (const directory of ['home', 'bin', 'Applications/Cursor.app', 'Applications/Doubao.app']) {
-        await mkdir(join(mcpFixtureRoot, directory), { recursive: true })
-      }
-      // Retain the real service and its filesystem inspection; only launcher
-      // inputs are fixture-owned. The inherited Loader schema stays unchanged.
-      ctx.loader.builtins['scaffold-mcp-client-setup'] = class extends McpClientSetupService {
-        constructor(context: Context, config: McpClientSetupConfig) {
-          const fixtureHome = join(mcpFixtureRoot, 'home')
-          const fixtureBin = join(mcpFixtureRoot, 'bin')
-          const options: McpClientSetupOptions = {
-            ...config, home: fixtureHome, path: fixtureBin, username: 'Browser fixture',
-            environment: { PATH: fixtureBin },
-            applicationRoots: [join(mcpFixtureRoot, 'Applications')],
-          }
-          super(context, options)
-        }
-      }
-    }
     ctx.loader.builtins.include = Include
     // `cordis:group` beside it, exactly as `boot()` registers it: a group row is
     // how a preset gives one `isolate` realm to a provider and its consumers,
@@ -866,7 +826,6 @@ export async function launchWebScaffold(options: LaunchOptions = {}): Promise<We
     }
     if (requestedExit !== undefined) throw requestedExit
     appReady.commit()
-    await ctx.get('claudeScope')?.sessions()
     if (requestedExit !== undefined) throw requestedExit
   } catch (error) {
     if (process.cwd() !== originalCwd) process.chdir(originalCwd)

@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write UPSTREAM.md
-UPSTREAM.md: a563326681051128219e12353fa8a284c70e1acd
-UPSTREAM.zh.md: 87f331aeb4f4d16a8b27d8185894261905510284
+UPSTREAM.md: 4e32bb3c6bdcb3608a8b79e22a22cf98e0c340d7
+UPSTREAM.zh.md: 17071224f2d4eebc8cd38e2d99a70e99bec38535

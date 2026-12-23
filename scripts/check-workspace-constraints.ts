@@ -63,8 +63,6 @@ const localArtifactDirs = new Set(['node_modules'])
 const appPackageFiles: Readonly<Record<string, readonly string[]>> = {
   '@deepseek-ai/dsh': [
     'lib/*.js',
-    'config/examples/scope-context/deadlines.cordis.yml',
-    'config/examples/scope-context/semantic.cordis.yml',
   ],
   '@deepseek-ai/dsh-desktop-host': [
     'lib/index.js',
@@ -189,11 +187,8 @@ const packageFileExtras: Readonly<Record<string, readonly string[]>> = {
   // through a hashed chunk. The committed bin.js is the link target pnpm can
   // resolve at install time, before the build produces lib/bin.js.
   '@deepseek-ai/dsh-experimental-webworker-packer': ['bin.js', 'lib/repository-*.js'],
-  // The bridge's library and stdio entries share private authentication/RPC code.
-  '@deepseek-ai/dsh-agentharness-bridge': ['lib/chunks/*.js'],
-  // These runtime/invariant entry pairs import one private bundled domain schema.
-  '@deepseek-ai/dsh-development-room-storage-domain': ['lib/schema-*.js'],
-  '@deepseek-ai/dsh-development-room-context-storage-domain': ['lib/schema-*.js'],
+  // Live loads its browser and OpenCode adapter by package-relative URL.
+  '@deepseek-ai/dsh-live-context': ['lib/chunks/*.js', 'adapters', 'public'],
 }
 
 function sameStringList(actual: readonly string[] | undefined, expected: readonly string[]): boolean {
@@ -232,8 +227,7 @@ export function expectedDshPackageFiles(manifest: PackageManifest): readonly str
     // A surface bundle's startup row is its own bundle: the Loader imports it
     // as a row module, so it cannot ride inside the package entry.
     ...exportDefault(manifest, './startup') === './lib/startup.js' ? ['lib/startup.js'] : [],
-    // A stdio profile loads its Consumer independently of the package library.
-    ...exportDefault(manifest, './stdio') === './lib/stdio.js' ? ['lib/stdio.js'] : [],
+    ...exportDefault(manifest, './agent') === './lib/agent.js' ? ['lib/agent.js'] : [],
     ...extras,
     // Subpaths whose runtime default is the tsc-emitted tree (lib/types/*.js —
     // browser-safe source channels rehomed off src so plain Node can import

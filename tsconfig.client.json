@@ -123,9 +123,6 @@
       "path": "./packages/client/ui-dev-workbench"
     },
     {
-      "path": "./packages/client/ui-emergence-center"
-    },
-    {
       "path": "./packages/client/ui-input-trigger"
     },
     {

@@ -9,12 +9,13 @@
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
+  composeEntries,
   loadOptionalPatches,
   loadOverlayPatches,
   renderConfigDump,
   type ConfigDumpLayer,
 } from '@deepseek-ai/dsh-app-boot'
-import { homePatchPath, prepareProfile, PROFILE_ROOT_FILENAME } from './profile-boot.ts'
+import { homePatchPath, liveLayer, prepareProfile, PROFILE_ROOT_FILENAME } from './profile-boot.ts'
 
 const NAME = 'dsh'
 
@@ -52,6 +53,8 @@ export function runDumpConfig(
       const absolute = resolve(file)
       layers.push({ label: absolute, patches: loadOverlayPatches(NAME, absolute) })
     }
+    const live = liveLayer(profile, composeEntries(layers.map(layer => layer.patches)))
+    if (live) layers.push(live)
   }
   // The dump anchors on the same empty root file the boot includes.
   process.stdout.write(renderConfigDump(NAME, join(loaded.dir, PROFILE_ROOT_FILENAME), layers))

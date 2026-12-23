@@ -1,0 +1,15 @@
+- insert:
+    - id: live-context
+      name: '@deepseek-ai/dsh-live-context'
+      config:
+        directory: !!js dshHomePath('live')
+        host: '127.0.0.1'
+        port: 43127
+        taskLimit: 12
+        requestTimeoutMs: 15000
+        startupTimeoutMs: 60000
+        modelTimeoutMs: 90000
+        idleDays: 30
+        refreshMs: 2500
+        modelUrl: 'https://api.deepseek.com/chat/completions'
+        modelName: 'deepseek-flash'

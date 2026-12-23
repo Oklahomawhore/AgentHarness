@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/feature/2026-10-07-retain-local-task-during-joint-receiving.md
+2026-10-07-retain-local-task-during-joint-receiving.md: 4a841e736f8280e3c1b955f0798ae45db03d784f
+2026-10-07-retain-local-task-during-joint-receiving.zh.md: 1fb486d8518c82a66020cc34f736298991a3d5cc

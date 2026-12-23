@@ -119,7 +119,7 @@ class Target {
   }
 
   /**
-   * Resolve the host-platform default on Node 24.
+   * Resolve the host target using the same Node major as the published wheel.
    * @returns the host target; throws on an unsupported host platform or arch.
    */
   static host(): Target {
@@ -140,7 +140,9 @@ class Target {
     if (platform === 'win' && arch !== 'x64') {
       throw new Error('build-exe-for-python-sdk: Windows supports x64 only; use an x64 Node process.')
     }
-    return new Target(DEFAULT_NODE_RANGE, platform, arch)
+    // Intel Mac single executables fail to load with Node 24.24 (nodejs/node#68460).
+    const nodeRange = platform === 'macos' && arch === 'x64' ? 'node22' : DEFAULT_NODE_RANGE
+    return new Target(nodeRange, platform, arch)
   }
 }
 
@@ -207,8 +209,8 @@ class BuildCli {
     return [
       'Usage: pnpm exec tsx scripts/build-exe-for-python-sdk.ts [flags]',
       '',
-      '  --targets=<t1,t2,...>  pkg targets, e.g. node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64,node24-win-x64.',
-      '                         Default: the host platform only (on node24).',
+      '  --targets=<t1,t2,...>  pkg targets, e.g. node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node22-macos-x64,node24-win-x64.',
+      '                         Default: the host platform only (Node 22 for macOS x64, Node 24 elsewhere).',
       '  --skip-build           skip `pnpm run build` (lib/ artifacts must already exist).',
       '  --dry-run              print every command and config patch without executing.',
       '  --help                 print this help.',

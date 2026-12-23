@@ -111,7 +111,7 @@ describe('Python release workflows', () => {
     expect(build).toMatchObject({
       uses: './.github/workflows/build-exe-for-python-sdk.yml',
       with: {
-        targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64,node24-win-x64',
+        targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node22-macos-x64,node24-win-x64',
         release: true,
       },
     })
@@ -226,7 +226,7 @@ describe('Python release workflows', () => {
     }
 
     expect(macosX64.tags).toEqual(['macos-x64'])
-    expect(macosX64.variables).toMatchObject({ PKG_TARGET: 'node24-macos-x64', PLATFORM: 'macos-x64' })
+    expect(macosX64.variables).toMatchObject({ PKG_TARGET: 'node22-macos-x64', PLATFORM: 'macos-x64' })
     expect(publish.needs).toContainEqual({ job: 'runtime-macos-x64', artifacts: true })
     expect(JSON.stringify(publish.script)).toContain('macosx_14_0_x86_64.whl')
   })

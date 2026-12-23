@@ -1,0 +1,42 @@
+- id: llm-deepseek
+  disabled: true
+
+- id: plugin-package-inventory-deepseek
+  disabled: true
+
+- insert:
+    - id: llm-replay
+      name: '@deepseek-ai/dsh-llm-replay'
+      config:
+        providers:
+          - id: deepseek-official
+            name: DeepSeek
+            models:
+              - id: deepseek-v4-flash
+              - id: deepseek-v4-pro
+
+- insert:
+    - id: live-task-directory-fixture
+      name: './fixture.mjs'
+      config:
+        invitation: !!js dshHomePath('live-fixture.txt')
+    - id: live-task-directory-agent
+      name: '@deepseek-ai/dsh-live-context/agent'
+      inject: [liveWritingFixture]
+      config:
+        client: DeepSeek Harness
+        invitation: !!js ctx.liveWritingFixture.invitation
+        requestTimeoutMs: 5000
+
+# Keep the text-turn header on both Windows and Unix. This scenario runs no shell commands.
+- id: pwsh-sandbox
+  disabled: true
+
+- id: tool-pwsh
+  disabled: true
+
+- id: bash-sandbox
+  disabled: false
+
+- id: tool-bash
+  disabled: false

@@ -65,13 +65,13 @@ test('staging without installed dependencies generates a packable npm bootstrap 
   try {
     const checkout = join(root, 'checkout')
     await mkdir(join(checkout, 'scripts'), { recursive: true })
-    for (const name of ['agentharness-stage-npx.mjs', 'agentharness-stage-portable-release.mjs', 'agentharness-cluster.mjs', 'agentharness-npx-bin.mjs']) {
+    for (const name of ['agentharness-stage-npx.mjs', 'agentharness-stage-portable-release.mjs', 'agentharness-npx-bin.mjs']) {
       await cp(join(import.meta.dirname, name), join(checkout, 'scripts', name))
     }
     for (const name of ['package.json', 'LICENSE']) await cp(join(import.meta.dirname, '..', name), join(checkout, name))
     const payload = join(root, 'payload')
     await mkdir(payload)
-    await writeFile(join(payload, 'agentharness-portable.json'), JSON.stringify({ product: 'AgentHarness', version: '0.1.7', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' } }))
+    await writeFile(join(payload, 'agentharness-portable.json'), JSON.stringify({ product: 'AgentHarness', formatVersion: 2, profile: 'live', version: '0.1.7', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' } }))
     const archive = join(root, 'portable.tgz')
     const tar = spawnSync('tar', ['-czf', archive, '-C', payload, '.'], { encoding: 'utf8' })
     assert.equal(tar.status, 0, tar.stderr)
@@ -81,10 +81,12 @@ test('staging without installed dependencies generates a packable npm bootstrap 
     const pkg = JSON.parse(await readFile(join(output, 'npm/package.json'), 'utf8'))
     assert.equal(pkg.name, '@sandboxbreak/agentharness')
     assert.equal(pkg.version, '0.1.7')
-    assert.deepEqual(pkg.dependencies, { yaml: '^2.9.0' })
+    assert.equal(pkg.dependencies, undefined)
+    assert.deepEqual(pkg.files, ['bin.mjs', 'install.sh'])
     assert.deepEqual(pkg.bin, { agentharness: 'bin.mjs' })
     assert.equal(pkg.author, 'Wangshu Zhu')
-    const pack = spawnSync('npm', ['pack', './npm', '--json', '--ignore-scripts', '--pack-destination', root], { cwd: output, encoding: 'utf8' })
+    const npm = process.platform === 'win32' ? [process.execPath, join(process.execPath, '../node_modules/npm/bin/npm-cli.js')] : ['npm']
+    const pack = spawnSync(npm[0], [...npm.slice(1), 'pack', './npm', '--json', '--ignore-scripts', '--pack-destination', root], { cwd: output, encoding: 'utf8' })
     assert.equal(pack.status, 0, pack.stderr)
     const packed = JSON.parse(pack.stdout)[0].filename
     const manifest = spawnSync('tar', ['-xOf', join(root, packed), 'package/package.json'], { encoding: 'utf8' })

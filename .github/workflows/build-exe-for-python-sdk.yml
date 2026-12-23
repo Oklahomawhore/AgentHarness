@@ -13,7 +13,7 @@ name: Build single-exe
       targets:
         description: >-
           Comma-separated pkg targets to build. Any subset of: node24-linux-x64,
-          node24-linux-arm64, node24-macos-arm64, node24-macos-x64, node24-win-x64. Empty builds all five.
+          node24-linux-arm64, node24-macos-arm64, node22-macos-x64, node24-win-x64. Empty builds all five.
         type: string
         required: false
         default: ''
@@ -91,14 +91,16 @@ jobs:
           }
           if set(platforms) != set(runners):
               raise SystemExit("Native runner inventory differs from the wheel platform manifest")
+          # Node 24.24 cannot load the Intel Mac SEA (nodejs/node#68460).
+          supported = {("node22-" if name == "macos-x64" else "node24-") + name: name for name in platforms}
           raw = os.environ["TARGETS"].strip()
-          targets = [value.strip() for value in raw.split(",")] if raw else [f"node24-{name}" for name in platforms]
+          targets = [value.strip() for value in raw.split(",")] if raw else list(supported)
           if len(targets) != len(set(targets)):
               raise SystemExit("Duplicate runtime target")
           matrix = []
           for target in targets:
-              platform = target.removeprefix("node24-")
-              if target != f"node24-{platform}" or platform not in platforms:
+              platform = supported.get(target)
+              if platform is None:
                   raise SystemExit(f"Unknown runtime target: {target!r}")
               metadata = platforms[platform]
               matrix.append({"target": target, "platform": platform, "runner": runners[platform],

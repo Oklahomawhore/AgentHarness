@@ -25,10 +25,6 @@ kind: "package-bundle"
 <a id="use-this-package"></a>
 ## 使用本包
 
-组合包挂载[独立 scope 访问](../../collaboration/scope-access/README.zh.md)及其[支持持久设置的 libp2p 传输](../../collaboration/scope-transport/README.zh.md#persistent-listener-settings)。Scope TCP 默认仅监听回环地址；邀请包含持久公开 peer 身份。默认后端文本预算为 6000 字节，位于 Claude 完整输出的 8000 字节预算内。启动不会创建授权。 在线贡献申请的保留容量、请求字节、入口期限与后台查询间隔均为显式组合配置；启动 Web 不会创建申请或来源许可。
-
-组合还挂载[原生 scope 接收](../../collaboration/scope-agent-context/README.zh.md)的认证管理方法。服务启动不创建会话绑定或自动工作许可；每个 Agent 必须单独绑定邀请，并显式选择被动接收或有额度的自动执行。
-
 启动 GUI、打开浏览器，然后开始与 agent（智能体）对话。flag 用于微调本次调用。
 
 ### 启动 Web GUI
@@ -53,15 +49,6 @@ dsh --profile web --no-open --port 8080
 
 生成的[配置目录](../../../docs/config-catalog.zh.md#deepseek-aidsh-web-app)是每个受支持字段及其 JSDoc 的穷尽式真源。
 
-<a id="scope-collaboration-network"></a>
-### Scope 协作网络
-
-在运行设备的本机页面打开“设置 → 插件 → 插件配置 → 协作网络”。仅本机选项将 scope 连接限制在该设备。若要允许其他设备直连，须明确选择该模式并填写固定的非零 TCP 端口。该模式监听所有 IPv4 接口；对方仍需能经局域网或 VPN 路由及防火墙访问。保存后手动重启 Host，再刷新协作面板。刷新浏览器不会应用监听变更。邀请控件仅允许选择重启后的 Host 实际公布的地址。
-
-`scope-network.listenAddresses` 用户设置覆盖组合配置，包括 `AGENTHARNESS_SCOPE_LISTEN` 提供的 JSON 监听数组。使用此 provider 且共用 Harness home 的 profile 共用该设置。保存会修改设置文档，但保持当前 socket 和权限不变。要重新继承组合值，可从设置文档中移除此命名空间的用户覆盖后重启。自定义监听列表保持不变，除非用户明确替换。受设置管理的 provider 要求每个非回环监听使用非零端口；回环可以使用系统分配的端口。
-
-这些控件配置 scope TCP/Noise，与 Web 的 `--host`、`--port`、`--trusted-host` 相互独立。它们不会开放 Web 管理页面、授予 Task 访问权或提供 NAT 穿透。校验与启动失败规则见[传输设置](../../collaboration/scope-transport/README.zh.md#persistent-listener-settings)。
-
 <a id="lan-access-and-trusted-hosts"></a>
 
 ### LAN 访问与可信主机
@@ -76,8 +63,6 @@ dsh --profile web --no-open --port 8080
 
 每个浏览器会话都从随发行版交付的 preset（默认 `standard`）组合自己的 agent（智能体），而不是共享一套进程级工具集。你可以更改默认 preset，或在 `$DSH_HOME/.agent-presets` 下添加自己的 preset。
 
-在 macOS 和 Linux 上，组合包还会挂载 [Claude scope 适配器](../../collaboration/claude-scope/README.zh.md)。安装 Hook 和加入 Task 仍须显式操作；仅启动 Web 不会授予对 Claude 会话或其文件的访问权限。共享上下文后端默认使用 [`/reported`](../../collaboration/development-task-context/README.zh.md#behavior)，可依据完整且获授权的实时 Write/Edit 报告重建文件文本，无须调用模型。Claude 适配器在 Windows 上禁用，因为其私有连接描述文件需要尚不支持的操作系统锁；Web 的其他部分仍可启动。
-
 -----
 
 <a id="understand-the-implementation"></a>
@@ -86,7 +71,7 @@ dsh --profile web --no-open --port 8080
 <details>
 <summary>实现细节——点击展开</summary>
 
-本组合包是一份 patch 加一个运行时粘合插件。存储栈与投影缓存来自 `dsh-base`；Web overlay 的 workspace 与 message-feedback 行消费共享的 `storageDomain` 服务。patch 重述 base 刻意省略的表层专属值，插入仅 Web 使用的宿主行与浏览器名录，然后把 agent 层移到 preset 之后；粘合插件负责 dist 服务、信任采样、提示词段落、bash 变量与就绪宣告。 Task 持久化与升级见 [Task 存储适配器](../../collaboration/development-task-storage-domain/README.zh.md)。
+本组合包是一份 patch 加一个运行时粘合插件。存储栈与投影缓存来自 `dsh-base`；Web overlay 的 workspace 与 message-feedback 行消费共享的 `storageDomain` 服务。patch 重述 base 刻意省略的表层专属值，插入仅 Web 使用的宿主行与浏览器名录，然后把 agent 层移到 preset 之后；粘合插件负责 dist 服务、信任采样、提示词段落、bash 变量与就绪宣告。
 
 ### patch 语义
 
@@ -160,7 +145,6 @@ URL 行与浏览器交接等待启动器的 `appReady` 信号，该信号在 Loa
 
 - **前端必须已构建**——源码 checkout 需要先运行 `pnpm run build`；dist 缺失时启动会以构建提示停止，且没有从源码直接服务的回退路径。
 - **LAN 地址只在启动时采样一次**——启动后的网卡变化不会重新公告；打印的 LAN URL 始终与采样结果一致。
-- **Scope 设置不证明网络连通**——已保存端口可能在重启时被占用或不可用，无效设置会拒绝启动且不回退。应修正设置文档或释放冲突的监听后重启；另一台设备的可达性仍需验证。
 - **只能观察到交接的启动**——GUI 只报告浏览器被请求打开，而不是它确实打开了；之后的浏览器退出永远不会上报，打印的 URL 是你的手动回退路径。
 - **SSH 会话保留 URL 但跳过浏览器交接**——打印的 URL 指向远端宿主机 loopback 端点；SSH 客户端或编辑器必须暴露并打开本地转发地址。
 - **`BROWSER` 覆盖只能来自环境**——被发现的 `.env` 不能设置 `BROWSER`；只有继承值能为自动交接选择可执行文件。

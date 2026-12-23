@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-`dsh-client-ui-settings-models` configures provider API keys, model lists, and custom pi-ai routes. It joins the provider directory, settings, and credential descriptions in one snapshot. In the AgentHarness launcher, activating a conversation input opens the DeepSeek key dialog only if no provider is usable; opening AgentHarness alone asks for no key. Other Web launches retain ordered onboarding.
+`dsh-client-ui-settings-models` configures provider API keys, model lists, and custom pi-ai routes. It joins the provider directory, settings, and credential descriptions in one snapshot.
 
 ## Table of Contents
 

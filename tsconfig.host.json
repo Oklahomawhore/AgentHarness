@@ -8,9 +8,6 @@
     "apps/web/tests/scaffold.ts",
     "apps/web/tests/scaffold-generation.spec.ts",
     "apps/web/tests/support.ts",
-    "apps/web/tests/native-entry-support.ts",
-    "apps/web/tests/two-device-profile-support.ts",
-    "apps/web/tests/contribution-scope-support.ts",
     "apps/web/tests/chat-scroll-fixture.ts",
     "apps/web/stress-tests/reasoning-chunks.stress.ts",
     "apps/cli/tests/**/*.ts",
@@ -721,70 +718,13 @@
       "path": "./apps/desktop"
     },
     {
-      "path": "./packages/collaboration/development-room"
-    },
-    {
-      "path": "./packages/collaboration/development-room-context"
-    },
-    {
-      "path": "./packages/collaboration/development-room-context-storage-domain"
-    },
-    {
-      "path": "./packages/collaboration/development-mesh"
-    },
-    {
-      "path": "./packages/collaboration/development-mesh-websocket"
-    },
-    {
-      "path": "./packages/collaboration/development-task"
-    },
-    {
-      "path": "./packages/collaboration/development-task-context"
-    },
-    {
-      "path": "./packages/collaboration/claude-scope"
-    },
-    {
-      "path": "./packages/collaboration/development-task-mesh"
-    },
-    {
-      "path": "./packages/collaboration/development-task-storage-domain"
-    },
-    {
-      "path": "./packages/collaboration/development-room-mesh"
-    },
-    {
-      "path": "./packages/collaboration/development-room-agent-presence"
-    },
-    {
-      "path": "./packages/collaboration/development-room-storage-domain"
-    },
-    {
       "path": "./packages/mcp/mcp"
     },
     {
-      "path": "./packages/mcp/agentharness-bridge"
+      "path": "./packages/collaboration/live-context"
     },
     {
       "path": "./packages/host/dev-workbench"
-    },
-    {
-      "path": "./packages/host/mcp-client-setup"
-    },
-    {
-      "path": "./packages/collaboration/scope-transport"
-    },
-    {
-      "path": "./packages/collaboration/scope-access"
-    },
-    {
-      "path": "./packages/collaboration/scope-agent-contribution"
-    },
-    {
-      "path": "./packages/collaboration/scope-agent-context"
-    },
-    {
-      "path": "./packages/collaboration/codex-scope"
     }
   ]
 }

@@ -1,6 +1,0 @@
-# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
-# side as of the last confirmed-consistent state. Both languages carry equal authority;
-# after editing either side, bring the other along and re-record with:
-#   pnpm run verify-translation-pairing --write packages/mcp/agentharness-bridge/README.md
-README.md: 354746ff3e21d46e876bad2b949dae5af488e65b
-README.zh.md: 127b4e1eb1213b18570e4c49c3a1ef497556ebd4

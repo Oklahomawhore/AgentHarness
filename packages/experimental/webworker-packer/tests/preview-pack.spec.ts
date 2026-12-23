@@ -1,4 +1,4 @@
-/** Real browser-library and Mesh artifacts retain their deployment ownership during Worker packing. */
+/** Browser library artifacts retain their deployment ownership during Worker packing. */
 import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,7 +17,6 @@ const pageOnlyPackages = new Set(['@deepseek-ai/dsh-client-store', '@deepseek-ai
 const artifacts = [
   'packages/client/store/lib/index.js',
   'packages/client/ui-primitives/lib/index.js',
-  'packages/collaboration/development-mesh-websocket/lib/index.js',
 ].every(path => existsSync(join(root, path)))
 
 afterEach(() => {
@@ -81,13 +80,7 @@ function packHost(source: string) {
     expect(result.files['node_modules/@deepseek-ai/dsh-client-ui-chat/lib/client.js']).toBeDefined()
   })
 
-  it('packs the real Mesh module while UDP socket creation remains explicitly unavailable', () => {
-    const result = packVfsImage({
-      config: '- name: "@deepseek-ai/dsh-development-mesh-websocket"\n', profile: 'preview-mesh',
-      workspaces, resolveFrom: root, entries: [],
-    })
-    expect(result.missing).toEqual([])
-    expect(result.files['node_modules/@deepseek-ai/dsh-development-mesh-websocket/lib/index.js']).toBeDefined()
+  it('rejects UDP socket creation in the browser worker', () => {
     const vfs = new MemoryVfs()
     vfs.seedDirectory('/dsh')
     const loader = new WorkerModuleLoader({ vfs, root: '/dsh', staticModules: createNodeBuiltins() })

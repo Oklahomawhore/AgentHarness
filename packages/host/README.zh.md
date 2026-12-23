@@ -1,5 +1,5 @@
 ---
-description: "Web 宿主、工作区目录选择、本地开发任务、MCP 客户端配置和插件清单的包映射。"
+description: "Web 宿主、工作区目录选择、本地开发任务和插件清单的包映射。"
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ kind: "package-group"
 
 ## 概述
 
-`host/` 组提供 Web 宿主、工作区目录选择器、应用启动路由、插件清单、本地开发任务和 MCP 客户端配置。浏览器传输位于 [`client/`](../client/README.zh.md)；[`apps/cli`](../../apps/cli/README.zh.md) 通过 [`dsh-base` 组合包](../bundle/base/cordis.patch.yml) 装配这些服务。
+`host/` 组提供 Web 宿主、工作区目录选择器、应用启动路由、插件清单和本地开发任务。浏览器传输位于 [`client/`](../client/README.zh.md)；[`apps/cli`](../../apps/cli/README.zh.md) 通过 [`dsh-base` 组合包](../bundle/base/cordis.patch.yml) 装配这些服务。
 
 ## 目录
 
@@ -35,7 +35,6 @@ kind: "package-group"
 | [`open-in-app/`](open-in-app/README.zh.md) | 在已安装应用中打开 workspace 目录的应用探测、图标与启动路由 | 消费 `ctx.webServer` |
 | [`plugin-inventory/`](plugin-inventory/README.zh.md) | 当前 Loader 条目的只读投影 | Remote `pluginInventory/list` |
 | [`dev-workbench/`](dev-workbench/README.zh.md) | 已配置的本地开发任务、有界日志和浏览器视图 | `ctx.devWorkbench` |
-| [`mcp-client-setup/`](mcp-client-setup/README.zh.md) | 检测本地 AI 客户端并配置 AgentHarness bridge | `ctx.mcpClientSetup` |
 
 -----
 

@@ -10,6 +10,7 @@ import { BashCard } from '../src/client/BashCard.tsx'
 import type { BashCardProps } from '../src/client/BashCard.tsx'
 import { ConfigurablePluginsTab } from '../src/client/ConfigurablePluginsTab.tsx'
 import type { ConfigurablePluginsTabProps } from '../src/client/ConfigurablePluginsTab.tsx'
+import { PluginCard } from '../src/client/PluginCard.tsx'
 import { PluginsSettingsSection } from '../src/client/PluginsSettingsSection.tsx'
 import type { PluginsSettingsSectionProps, PluginsSettingsTabEntry } from '../src/client/PluginsSettingsSection.tsx'
 import { SubagentModelSelectionCard } from '../src/client/SubagentModelSelectionCard.tsx'
@@ -203,6 +204,24 @@ describe('ConfigurablePluginsTab', () => {
 
     expect(screen.getAllByRole('listitem').map(item => item.textContent)).toEqual(['shell', 'loop'])
     expect(screen.queryByText(en.empty)).toBeNull()
+  })
+})
+
+describe('PluginCard', () => {
+  it('keeps the confirmation visible when a completed save collapses the controls', () => {
+    const props = {
+      t, titleKey: 'bashTitle', descriptionKey: 'bashDescription', onSave: vi.fn(), onDiscard: vi.fn(),
+    } as const
+    const { rerender } = render(
+      <PluginCard {...props} state={{ ...settled, dirty: true }}>{en.bashTimeoutMs}</PluginCard>,
+    )
+    fireEvent.click(screen.getByText(en.bashTitle))
+    expect(screen.getByText(en.bashTimeoutMs)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: en.save }))
+    expect(props.onSave).toHaveBeenCalledOnce()
+    rerender(<PluginCard {...props} state={settled} savedLabel="Saved">{en.bashTimeoutMs}</PluginCard>)
+    expect(screen.queryByText(en.bashTimeoutMs)).toBeNull()
+    expect(screen.getByRole('status').textContent).toBe('Saved')
   })
 })
 

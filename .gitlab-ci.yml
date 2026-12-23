@@ -109,7 +109,7 @@ runtime-macos-x64:
   extends: .runtime-wheel
   tags: [macos-x64]
   variables:
-    PKG_TARGET: node24-macos-x64
+    PKG_TARGET: node22-macos-x64
     PLATFORM: macos-x64
   needs:
     - job: sdk-wheel

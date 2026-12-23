@@ -64,47 +64,20 @@ async function bootRows(rows: unknown[]): Promise<{ patches: unknown[]; source: 
 }
 
 describe('worker deployment boot patches', () => {
-  it.each([false, true])('disables native integrations before app-boot (nested=%s)', async (nested) => {
-    const mcp = { id: 'mcp-client-setup', name: '@deepseek-ai/dsh-host-mcp-client-setup', disabled: false }
-    const claude = { id: 'claude-scope', name: '@deepseek-ai/dsh-claude-scope', disabled: false }
-    const codex = { id: 'codex-scope', name: '@deepseek-ai/dsh-codex-scope', disabled: false }
-    const remotes = { id: 'remotes', name: '@deepseek-ai/dsh-api-remotes' }
-    const peers = [{ id: 'scope-transport-libp2p', name: '@deepseek-ai/dsh-scope-transport/libp2p' }, { id: 'scope-access', name: '@deepseek-ai/dsh-scope-access' }, { id: 'scope-agent-context', name: '@deepseek-ai/dsh-scope-agent-context' }, { id: 'scope-agent-contribution', name: '@deepseek-ai/dsh-scope-agent-contribution' }]
-    const mesh = ['development-mesh-websocket', 'development-room-mesh', 'development-task-mesh']
-      .map(id => ({ id, name: `@deepseek-ai/dsh-${id}`, disabled: false }))
-    const all = [mcp, claude, codex, ...peers, ...mesh, remotes]
-    const rows = nested ? [{ id: 'host', name: 'cordis:group', config: all }] : all
+  it('overrides only the encoding of a nested session log in the worker image', async () => {
+    const rows = [{
+      id: 'host', name: 'cordis:group', config: [
+        { id: 'session-persistence-jsonl', config: { root: '/sessions', compression: 'zstd' } },
+      ],
+    }]
     const result = await bootRows(rows)
     expect(result.patches).toEqual([
-      { id: 'mcp-client-setup', disabled: true }, { id: 'claude-scope', disabled: true }, { id: 'codex-scope', disabled: true }, ...[...peers, ...mesh].map(({ id }) => ({ id, disabled: true })),
+      { id: 'session-persistence-jsonl', config: { root: '/sessions', compression: 'none' } },
     ])
     expect(result.source).toEqual(rows)
   })
 
-  it('keeps unrelated storage routes while replacing native Task storage and its unsupported UI', async () => {
-    const config = { backend: 'json', routes: { development_context_tasks: 'sqlite', settings: 'custom' } }
-    const rows = [
-      { id: 'storage-domain', config },
-      { id: 'storage-sqlite', name: '@deepseek-ai/dsh-storage-sqlite' },
-      { id: 'page', config: [{ id: 'ui-emergence-center', name: '@deepseek-ai/dsh-client-ui-emergence-center' }] },
-    ]
-    const result = await bootRows(rows)
-    expect(result.patches).toEqual([
-      { id: 'storage-domain', config: { backend: 'json', routes: { development_context_tasks: 'json', settings: 'custom' } } },
-      { id: 'storage-sqlite', disabled: true },
-      { id: 'ui-emergence-center', disabled: true },
-    ])
-    expect(result.source).toEqual(rows)
-  })
-
-  it('preserves a Task storage route that already selects another backend', async () => {
-    const rows = [{ id: 'storage-domain', config: { backend: 'json', routes: { development_context_tasks: 'custom' } } }]
-    const result = await bootRows(rows)
-    expect(result.patches).toEqual([])
-    expect(result.source).toEqual(rows)
-  })
-
-  it('does not invent a Claude entry when the composition omits it', async () => {
+  it('leaves unrelated rows unchanged', async () => {
     const rows = [{ id: 'remotes', name: '@deepseek-ai/dsh-api-remotes' }]
     const result = await bootRows(rows)
     expect(result.patches).toEqual([])

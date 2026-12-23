@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-08-28-task-context-atoms-and-session-bindings.md
+2026-08-28-task-context-atoms-and-session-bindings.md: c8cb44cd0552465bc3d537230642fe9fff29d2f3
+2026-08-28-task-context-atoms-and-session-bindings.zh.md: 6dde1eedc0d915d342064a36307ad255e6760fc6

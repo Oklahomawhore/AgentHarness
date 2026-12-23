@@ -4,181 +4,125 @@ import { withBase } from 'vitepress'
 
 const props = defineProps<{ locale: 'zh' | 'en' }>()
 
+const repository = 'https://github.com/Oklahomawhore/AgentHarness'
+const devices = ['coffee', 'gaming', 'working', 'reading', 'music', 'resting']
 const translations = {
   zh: {
     nav: [
-      { label: '如何协作', href: '#zero' },
-      { label: '共享上下文', href: '#memory' },
-      { label: '由人决定', href: '#loop' },
+      { label: '如何接续', href: '#zero' },
+      { label: '团队协作', href: '#handoff' },
+      { label: '找回任务', href: '#memory' },
     ],
-    docs: '阅读文档',
-    eyebrow: 'AGENTHARNESS / TASK COLLABORATION',
-    titleStart: '一份任务。',
-    titleAccent: '多位 Agent。',
-    titleEnd: '清楚的上下文。',
-    intro: '创建 Task，让各个 Agent Session 主动加入。只发布需要共享的决策与依据，让后来者知道从哪里继续。',
-    primary: '了解协作方式',
-    status: 'TASK / CONTEXT / AGENT SESSIONS',
+    docs: '接入指南',
+    eyebrow: 'AGENTHARNESS LIVE',
+    titleStart: '同一个任务',
+    titleAccent: '无感 handoff',
+    titleEnd: '随时接手。',
+    intro: '在 Codex 里定下试点范围，在 Antigravity 里复核。助手看到任务名，按需读取进度，普通对话留在原窗口。',
+    primary: '连接工具和手机',
+    example: '看协作示例',
     zero: {
-      label: 'PRIMARY PRODUCT FLOW / 00',
-      metricLabel: '段私聊自动发布',
-      heading: '同一份 Task 上下文，\n由参与者主动维护。',
-      body: '每位参与者保留自己的工作方式。Agent Session 明确加入 Task；结论和来源在有人选择发布后才进入共享上下文。',
-      stage: 'TASK COLLABORATION',
-      state: 'ILLUSTRATIVE FLOW',
-      people: [
-        { id: '01', name: 'MIRA', activity: '喝咖啡', role: 'PRODUCT', scene: 'coffee' },
-        { id: '02', name: 'KAI', activity: '打游戏', role: 'ENGINEERING', scene: 'gaming' },
-        { id: '03', name: 'SOL', activity: '在工作', role: 'RESEARCH', scene: 'working' },
-        { id: '04', name: 'NOA', activity: '读一本书', role: 'DESIGN', scene: 'reading' },
-        { id: '05', name: 'LEO', activity: '听音乐', role: 'GROWTH', scene: 'music' },
-        { id: '06', name: 'AYA', activity: '晒太阳', role: 'OPERATIONS', scene: 'resting' },
-      ],
-      rails: ['6 HUMANS', '6 PERSONAL AGENTS', '1 SHARED STATE'],
-      caption: '不同 Session 可以围绕同一个 Task 工作，私人对话不会自动进入共享上下文。',
+      metricLabel: '条自动转发的对话',
+      heading: '换个工具，\n进度还在。',
+      body: '把结论和下一步写进任务。即使当前工具额度用完，另一端也能读到最近提交的进度。',
+      caption: '钩子只列出任务名。模型选中任务后，结束前可补交进度或确认本轮无变化。',
     },
-    manifestoLabel: 'COLLABORATION, AS A LIVING SYSTEM',
-    manifestoTitle: '少一点重复解释。\n多一点可追溯的进展。',
-    manifestoBody: 'AgentHarness 让 Task 保留主动发布的上下文。后来加入的 Session 可以看到任务目标、来源和已有结论，再由人决定下一步。',
-    room: {
-      number: '01',
-      overline: 'LIVE COLLABORATION ROOM',
-      heading: '所有参与者，\n共享同一个「现在」。',
-      body: '人和 Agent 同时进入一个任务现场。进展、分工、问题与决策实时可见；没有上下文转述，也不再等待交接。',
-      note: '4 个协作者 · 1 份实时上下文',
-      panelTitle: 'Launch room / Product narrative',
-      live: 'LIVE',
+    manifestoTitle: '新同事也能接着做。',
+    manifestoBody: '销售在手机上更新客户要求，工程师和营销同事在各自的工具里查同一个任务。',
+    handoff: {
+      heading: '三个人，\\n同一次验收。',
+      body: '客户临时调整试点范围。FDE 在 Codex 查阅验收任务，复核数据后提交结果。营销同事在 Claude Code 里确认发布限制。',
+      note: '销售 · FDE · 营销',
+      panelTitle: '青禾家居 / 试点验收',
       activities: [
-        { actor: '你', meta: '09:41', text: '把新首页的品牌感放在功能说明之前。' },
-        { actor: 'Mira', meta: 'Agent · 09:41', text: '正在统一品牌语言，并保留文档入口。' },
-        { actor: 'Scout', meta: 'Agent · 09:42', text: '发现三处叙事可以合并为同一条主线。' },
+        { actor: '销售', avatar: '销', meta: '手机 · 09:41', text: '只看两家门店的物流工单。客户要求暂停宣传。' },
+        { actor: 'FDE', avatar: '工', meta: 'Codex · 09:48', text: '核对过了，50 条建议采纳了 41 条，采纳率 82%。' },
+        { actor: '营销', avatar: '营', meta: 'Claude Code · 09:52', text: '已核对销售原话，暂停发布客户案例。' },
       ],
-      composing: 'Loop 正在整理下一步…',
-      members: ['你', 'MI', 'SC', 'LO'],
     },
     memory: {
-      number: '02',
-      overline: 'SHARED TASK CONTEXT',
-      heading: '上下文离开一个窗口，\n仍可留在 Task 中。',
-      body: '参与者主动发布任务目标、关键决策和必要来源。新的 Agent Session 可以从已共享的内容继续，而不必读取所有人的私人对话。',
-      note: '每一次协作，都让下一次更聪明',
-      center: 'TASK\nCONTEXT',
-      nodes: ['产品意图', '代码库', '关键决策', '用户反馈', '团队偏好', '运行结果'],
-      fact: '持续更新',
-      facts: ['可追溯', '可继承', '可共享'],
+      heading: '记得任务名，\n就能找回进度。',
+      body: '搜索「青禾」找到试点验收任务。一个窗口可以处理多个任务，已完成的任务仍可查阅。',
+      note: '普通对话无需创建任务。',
+      nodes: ['任务名', '最新进度', '范围', '结论', '下一步', '来源'],
+      facts: ['查目录', '选任务', '读进度'],
     },
     loop: {
-      number: '03',
-      overline: 'HUMAN · AGENT · AGENT · HUMAN',
-      heading: '把控制权留给人，\n把可能性交给群体智能。',
-      body: '人定义意图，Agent 并行探索与互相校验，结果回到人类判断。不是自动化替代，而是一条更短、更透明、更有复利的合作回路。',
-      note: '判断有归属 · 行动可观察 · 结果能修正',
+      heading: '从电脑开始，\\n带上手机。',
+      body: '启动 Live，在可信局域网或 VPN 内扫码加入。电脑需要保持在线。共享服务本身无需模型密钥。',
+      note: '默认仅本机可用。请妥善保管邀请链接。',
       steps: [
-        { index: 'H₁', role: 'HUMAN', verb: '设定意图', detail: '明确目标、边界与品味。' },
-        { index: 'A₁', role: 'AGENT 01', verb: '探索与构建', detail: '把意图转化为可运行的工作。' },
-        { index: 'A₂', role: 'AGENT 02', verb: '校验与综合', detail: '挑战假设，合并证据与方案。' },
-        { index: 'H₂', role: 'HUMAN', verb: '判断与引导', detail: '接受、修正，再开启更好的下一轮。' },
+        { role: 'HOST', verb: '启动 Live', detail: '在源码根目录运行 pnpm start，服务会在后台常驻。' },
+        { role: 'TOOLS', verb: '选择任务', detail: '本机工具自动接入。若工具提示信任钩子，请先确认。' },
+        { role: 'PHONE', verb: '连接手机', detail: '开启局域网监听，在网页中选择「连接设备」并扫码。' },
+        { role: 'TASK', verb: '更新进度', detail: '在手机上给任务补充要求，电脑上的助手按需读取。' },
       ],
-      loopLabel: 'ONE ACCOUNTABLE LOOP',
     },
     vision: {
-      label: 'OUR NORTH STAR',
-      prefix: 'Git 让代码拥有共同历史。',
-      title: 'Shared context\nfor agent work.',
-      body: '让 Task 的目标、决策与来源可协作、可追溯、可派生；发布与使用始终由参与者决定。',
-      cta: '进入 AgentHarness',
-      footnote: 'BUILT FOR WORK THAT THINKS WITH YOU',
+      title: '无感 handoff',
+      body: '持有链接即可读写全部共享历史。Live 不采集私有推理、未发送的草稿、文件或工具日志。',
     },
   },
   en: {
     nav: [
       { label: 'How it works', href: '#zero' },
-      { label: 'Shared context', href: '#memory' },
-      { label: 'Human choice', href: '#loop' },
+      { label: 'Team example', href: '#handoff' },
+      { label: 'Find a task', href: '#memory' },
     ],
-    docs: 'Read the docs',
-    eyebrow: 'AGENTHARNESS / TASK COLLABORATION',
-    titleStart: 'One task.',
-    titleAccent: 'Many agents.',
-    titleEnd: 'Clear context.',
-    intro: 'Create a Task and let Agent sessions join explicitly. Publish only the decisions and sources that collaborators need to continue.',
-    primary: 'See how it works',
-    status: 'TASK / CONTEXT / AGENT SESSIONS',
+    docs: 'Setup guide',
+    eyebrow: 'AGENTHARNESS LIVE',
+    titleStart: 'Seamless',
+    titleAccent: 'handoff',
+    titleEnd: 'across tools.',
+    intro: 'Set the pilot scope in Codex and review it in Antigravity. Assistants see task names and fetch progress as needed. Conversations stay in their original windows.',
+    primary: 'Connect your tools',
+    example: 'See an example',
     zero: {
-      label: 'PRIMARY PRODUCT FLOW / 00',
-      metricLabel: 'private chats shared automatically',
-      heading: 'One Task context,\nmaintained by its participants.',
-      body: 'People keep their own tools and workflows. Agent sessions join a Task explicitly; decisions and sources enter shared context only when someone chooses to publish them.',
-      stage: 'TASK COLLABORATION',
-      state: 'ILLUSTRATIVE FLOW',
-      people: [
-        { id: '01', name: 'MIRA', activity: 'COFFEE BREAK', role: 'PRODUCT', scene: 'coffee' },
-        { id: '02', name: 'KAI', activity: 'PLAYING A GAME', role: 'ENGINEERING', scene: 'gaming' },
-        { id: '03', name: 'SOL', activity: 'DEEP WORK', role: 'RESEARCH', scene: 'working' },
-        { id: '04', name: 'NOA', activity: 'READING', role: 'DESIGN', scene: 'reading' },
-        { id: '05', name: 'LEO', activity: 'LISTENING', role: 'GROWTH', scene: 'music' },
-        { id: '06', name: 'AYA', activity: 'IN THE SUN', role: 'OPERATIONS', scene: 'resting' },
-      ],
-      rails: ['6 HUMANS', '6 PERSONAL AGENTS', '1 SHARED STATE'],
-      caption: 'Separate sessions can work around one Task without publishing private conversations automatically.',
+      metricLabel: 'chats forwarded automatically',
+      heading: 'Switch tools.\nKeep your progress.',
+      body: 'Record decisions and next steps under a task name. If one tool runs out of quota, another can pick up from the latest saved update.',
+      caption: 'Hooks list task names. After selecting a task, the agent can post progress or confirm that nothing changed.',
     },
-    manifestoLabel: 'COLLABORATION, AS A LIVING SYSTEM',
-    manifestoTitle: 'Less repeated explanation.\nMore traceable progress.',
-    manifestoBody: 'AgentHarness keeps deliberately published context with a Task. A new session can see its objective, sources, and decisions, while people decide what happens next.',
-    room: {
-      number: '01',
-      overline: 'LIVE COLLABORATION ROOM',
-      heading: 'Every participant shares\nthe same now.',
-      body: 'People and agents enter the same task space. Progress, ownership, questions, and decisions stay visible in real time—without context relays or handoff delay.',
-      note: '4 collaborators · 1 live context',
-      panelTitle: 'Launch room / Product narrative',
-      live: 'LIVE',
+    manifestoTitle: 'Bring a teammate up to speed.',
+    manifestoBody: 'Sales posts a task update by phone. Engineering and marketing can check the same task in their own tools.',
+    handoff: {
+      heading: 'Three people.\\nOne pilot.',
+      body: 'The customer changes the scope. The FDE opens the pilot task in Codex, checks the data and posts the result. Marketing checks the restriction in Claude Code.',
+      note: 'Sales · FDE · Marketing',
+      panelTitle: 'Qinghe / Pilot review',
       activities: [
-        { actor: 'You', meta: '09:41', text: 'Let the brand lead before we explain the features.' },
-        { actor: 'Mira', meta: 'Agent · 09:41', text: 'Unifying the narrative while keeping docs one step away.' },
-        { actor: 'Scout', meta: 'Agent · 09:42', text: 'Found three messages that resolve into one story.' },
+        { actor: 'Sales', avatar: 'S', meta: 'Phone · 09:41', text: 'Only logistics tickets from two stores count. The customer paused publicity.' },
+        { actor: 'FDE', avatar: 'F', meta: 'Codex · 09:48', text: 'Checked the data. Staff accepted 41 of 50 suggestions, or 82%.' },
+        { actor: 'Marketing', avatar: 'M', meta: 'Claude Code · 09:52', text: 'I checked the original message and put the case study on hold.' },
       ],
-      composing: 'Loop is composing the next move…',
-      members: ['YOU', 'MI', 'SC', 'LO'],
     },
     memory: {
-      number: '02',
-      overline: 'SHARED TASK CONTEXT',
-      heading: 'Context leaves a window.\nIt can stay with the Task.',
-      body: 'Participants publish the objective, key decisions, and relevant sources. New Agent sessions can continue from what was shared without reading everyone’s private chats.',
-      note: 'Every collaboration makes the next one smarter',
-      center: 'TASK\nCONTEXT',
-      nodes: ['Product intent', 'Codebase', 'Key decisions', 'User signals', 'Team taste', 'Run results'],
-      fact: 'Always learning',
-      facts: ['Traceable', 'Inheritable', 'Shareable'],
+      heading: 'Find a task\nby name.',
+      body: 'Search for “Qinghe” to find the pilot review. Follow several tasks in one window or look up a completed task.',
+      note: 'Ordinary chats need no task.',
+      nodes: ['Task name', 'Progress', 'Scope', 'Decisions', 'Next steps', 'Source'],
+      facts: ['Browse', 'Select', 'Read'],
     },
     loop: {
-      number: '03',
-      overline: 'HUMAN · AGENT · AGENT · HUMAN',
-      heading: 'Keep judgment human.\nGive possibility to the collective.',
-      body: 'A person sets intent. Agents explore in parallel and challenge one another. The work returns to human judgment—not automation as replacement, but a shorter, visible, compounding loop.',
-      note: 'Owned judgment · Observable action · Correctable outcomes',
+      heading: 'Start on a computer.\\nBring your phone.',
+      body: 'Start Live and scan the QR code on a trusted LAN or VPN. Keep the computer online. The sharing service needs no model key.',
+      note: 'Local access only by default. Keep your invitation private.',
       steps: [
-        { index: 'H₁', role: 'HUMAN', verb: 'Set intent', detail: 'Define the objective, boundaries, and taste.' },
-        { index: 'A₁', role: 'AGENT 01', verb: 'Explore + build', detail: 'Turn intent into working reality.' },
-        { index: 'A₂', role: 'AGENT 02', verb: 'Review + synthesize', detail: 'Challenge assumptions and combine evidence.' },
-        { index: 'H₂', role: 'HUMAN', verb: 'Judge + direct', detail: 'Accept, reshape, and begin a better loop.' },
+        { role: 'HOST', verb: 'Start Live', detail: 'Prepare a source checkout and run pnpm start at the repository root.' },
+        { role: 'TOOLS', verb: 'Select a task', detail: 'Live connects local editors automatically. Review any trust prompts in your editor.' },
+        { role: 'PHONE', verb: 'Pair a phone', detail: 'Enable LAN access, choose Connect device and scan the code.' },
+        { role: 'TASK', verb: 'Update progress', detail: 'Post a task update from your phone and check it with your desktop assistant.' },
       ],
-      loopLabel: 'ONE ACCOUNTABLE LOOP',
     },
     vision: {
-      label: 'OUR NORTH STAR',
-      prefix: 'Git gave code a shared history.',
-      title: 'Shared context\nfor agent work.',
-      body: 'Keep a Task’s objective, decisions, and sources collaborative, traceable, and forkable. Participants decide what to publish and use.',
-      cta: 'Enter AgentHarness',
-      footnote: 'BUILT FOR WORK THAT THINKS WITH YOU',
+      title: 'Seamless handoff',
+      body: 'Anyone with the link can read and write the entire shared history. Live excludes private reasoning, unsent drafts, files and tool logs.',
     },
   },
 } as const
 
 const copy = computed(() => translations[props.locale])
-const guideLink = computed(() => withBase(props.locale === 'zh' ? '/guide/quickstart' : '/en/guide/quickstart'))
+const guideLink = computed(() => repository + '/blob/main/packages/collaboration/live-context/README' + (props.locale === 'zh' ? '.zh' : '') + '.md')
 const homeLink = computed(() => withBase(props.locale === 'zh' ? '/' : '/en/'))
 const alternateLink = computed(() => withBase(props.locale === 'zh' ? '/en/' : '/'))
 const activeLoopStep = ref(0)
@@ -215,38 +159,38 @@ function moveAtmosphere(event: PointerEvent): void {
           <h1>{{ copy.titleStart }}<em>{{ copy.titleAccent }}</em>{{ copy.titleEnd }}</h1>
           <p class="agentharness-intro">{{ copy.intro }}</p>
           <div class="agentharness-actions">
-            <a class="agentharness-button agentharness-button-primary" href="#zero">{{ copy.primary }} <span aria-hidden="true">↓</span></a>
-            <a class="agentharness-button agentharness-button-quiet" :href="guideLink">{{ copy.docs }} <span aria-hidden="true">↗</span></a>
+            <a class="agentharness-button agentharness-button-primary" :href="guideLink">{{ copy.primary }} <span aria-hidden="true">↗</span></a>
+            <a class="agentharness-button agentharness-button-quiet" href="#handoff">{{ copy.example }} <span aria-hidden="true">↓</span></a>
           </div>
         </div>
         <div class="agentharness-hero-object">
           <img :src="withBase('/agentharness-hero.png')" :alt="locale === 'zh' ? '人和多个 Agent 围绕共享任务协作' : 'People and agents collaborating around a shared task'">
         </div>
-        <p class="agentharness-status">{{ copy.status }}</p>
+        <p class="agentharness-status">DESKTOP / PHONE / LAN / VPN</p>
       </section>
 
       <section id="zero" class="agentharness-zero">
         <div class="agentharness-zero-copy">
-          <p class="agentharness-section-label">{{ copy.zero.label }}</p>
+          <p class="agentharness-section-label">HANDOFF / 00</p>
           <div class="agentharness-zero-metric"><strong>0</strong><span>{{ copy.zero.metricLabel }}</span></div>
           <h2>{{ copy.zero.heading }}</h2>
           <p>{{ copy.zero.body }}</p>
         </div>
         <div class="agentharness-zero-console">
           <div class="agentharness-zero-console-head">
-            <span>{{ copy.zero.stage }}</span>
-            <strong><i />{{ copy.zero.state }}</strong>
+            <span>CONNECTED CLIENTS</span>
+            <strong><i />EXAMPLE</strong>
           </div>
           <div class="agentharness-zero-network" aria-hidden="true">
-            <div class="agentharness-zero-mesh" />
-            <div v-for="(person, index) in copy.zero.people" :key="`spoke-${person.id}`" :class="['agentharness-star-spoke', `agentharness-star-spoke-${index}`]">
+            <div class="agentharness-zero-grid" />
+            <div v-for="(scene, index) in devices" :key="`spoke-${scene}`" :class="['agentharness-star-spoke', `agentharness-star-spoke-${index}`]">
               <i class="agentharness-star-signal agentharness-star-signal-out" />
               <i class="agentharness-star-signal agentharness-star-signal-in" />
-              <span class="agentharness-star-agent"><i /><b>A{{ person.id }}</b></span>
+              <span class="agentharness-star-agent"><i /><b>A0{{ index + 1 }}</b></span>
             </div>
-            <div v-for="(person, index) in copy.zero.people" :key="person.id" :class="['agentharness-human-node', `agentharness-human-node-${index}`]">
+            <div v-for="(scene, index) in devices" :key="scene" :class="['agentharness-human-node', `agentharness-human-node-${index}`]">
               <div class="agentharness-person-scene">
-                <div :class="['agentharness-person-model', `agentharness-person-${person.scene}`]">
+                <div :class="['agentharness-person-model', `agentharness-person-${scene}`]">
                   <i class="agentharness-person-shadow" />
                   <span class="agentharness-person-head"><i /><b /></span>
                   <span class="agentharness-person-neck" />
@@ -258,61 +202,60 @@ function moveAtmosphere(event: PointerEvent): void {
                   <span class="agentharness-person-prop"><i /><b /><em /></span>
                 </div>
               </div>
-              <div class="agentharness-human-label"><small>H{{ person.id }} · {{ person.role }}</small><strong>{{ person.name }} / {{ person.activity }}</strong></div>
+              <div class="agentharness-human-label"><strong>CLIENT 0{{ index + 1 }}</strong></div>
             </div>
             <div class="agentharness-star-harness">
               <i class="agentharness-star-ring agentharness-star-ring-a" />
               <i class="agentharness-star-ring agentharness-star-ring-b" />
               <span>AgentHarness</span>
-              <strong>HARNESS</strong>
-              <small>SHARED STATE</small>
+              <strong>LIVE</strong>
+              <small>SHARED TASKS</small>
             </div>
           </div>
           <div class="agentharness-zero-console-foot">
-            <span v-for="rail in copy.zero.rails" :key="rail"><i />{{ rail }}</span>
+            <span v-for="rail in ['TASK NAMES', 'PROGRESS', 'NEXT STEPS']" :key="rail"><i />{{ rail }}</span>
           </div>
         </div>
         <p class="agentharness-zero-caption"><span>00</span>{{ copy.zero.caption }}</p>
       </section>
 
       <section class="agentharness-manifesto">
-        <p class="agentharness-section-label">{{ copy.manifestoLabel }}</p>
+        <p class="agentharness-section-label">SHARED TASKS</p>
         <h2>{{ copy.manifestoTitle }}</h2>
         <p>{{ copy.manifestoBody }}</p>
       </section>
 
-      <section id="room" class="agentharness-feature agentharness-feature-room">
+      <section id="handoff" class="agentharness-feature agentharness-feature-handoff">
         <div class="agentharness-feature-copy">
-          <div class="agentharness-feature-index"><span>{{ copy.room.number }}</span><i /></div>
-          <p class="agentharness-overline">{{ copy.room.overline }}</p>
-          <h2>{{ copy.room.heading }}</h2>
-          <p class="agentharness-feature-body">{{ copy.room.body }}</p>
-          <p class="agentharness-feature-note"><span />{{ copy.room.note }}</p>
+          <div class="agentharness-feature-index"><span>01</span><i /></div>
+          <p class="agentharness-overline">TEAM HANDOFF</p>
+          <h2>{{ copy.handoff.heading }}</h2>
+          <p class="agentharness-feature-body">{{ copy.handoff.body }}</p>
+          <p class="agentharness-feature-note"><span />{{ copy.handoff.note }}</p>
         </div>
-        <div class="agentharness-room-frame">
+        <div class="agentharness-handoff-frame">
           <div class="agentharness-frame-top">
             <div><i /><i /><i /></div>
-            <span>{{ copy.room.panelTitle }}</span>
-            <strong><i /> {{ copy.room.live }}</strong>
+            <span>{{ copy.handoff.panelTitle }}</span>
+            <strong><i /> EXAMPLE</strong>
           </div>
-          <div class="agentharness-room-main">
+          <div class="agentharness-handoff-main">
             <aside class="agentharness-member-rail" aria-hidden="true">
-              <span v-for="(member, index) in copy.room.members" :key="member" :class="`agentharness-avatar agentharness-avatar-${index}`">{{ member }}</span>
+              <span v-for="(member, index) in copy.handoff.activities" :key="member.actor" :class="`agentharness-avatar agentharness-avatar-${index}`">{{ member.avatar }}</span>
               <i />
-              <small>04</small>
+              <small>03</small>
             </aside>
-            <div class="agentharness-room-stream">
-              <div v-for="(activity, index) in copy.room.activities" :key="activity.actor" class="agentharness-message">
-                <span :class="`agentharness-avatar agentharness-avatar-${index}`">{{ copy.room.members[index] }}</span>
+            <div class="agentharness-handoff-stream">
+              <div v-for="(activity, index) in copy.handoff.activities" :key="activity.actor" class="agentharness-message">
+                <span :class="`agentharness-avatar agentharness-avatar-${index}`">{{ activity.avatar }}</span>
                 <div>
                   <p><strong>{{ activity.actor }}</strong><small>{{ activity.meta }}</small></p>
                   <span>{{ activity.text }}</span>
                 </div>
               </div>
-              <div class="agentharness-composing"><i /><i /><i /> {{ copy.room.composing }}</div>
             </div>
           </div>
-          <div class="agentharness-frame-foot"><span>CONTEXT SYNCED</span><span>ROOM 7F-2A</span></div>
+          <div class="agentharness-frame-foot"><span>TASK UPDATES</span><span>03 CLIENTS</span></div>
         </div>
       </section>
 
@@ -320,16 +263,16 @@ function moveAtmosphere(event: PointerEvent): void {
         <div class="agentharness-memory-map" aria-hidden="true">
           <div class="agentharness-memory-halo agentharness-memory-halo-a" />
           <div class="agentharness-memory-halo agentharness-memory-halo-b" />
-          <div class="agentharness-memory-center"><span>{{ copy.memory.center }}</span><i /></div>
+          <div class="agentharness-memory-center"><span>LIVE</span><i /></div>
           <span v-for="(node, index) in copy.memory.nodes" :key="node" :class="`agentharness-memory-node agentharness-memory-node-${index}`"><i />{{ node }}</span>
           <div class="agentharness-memory-facts">
-            <strong>{{ copy.memory.fact }}</strong>
+            <strong>TASKS</strong>
             <span v-for="fact in copy.memory.facts" :key="fact">{{ fact }}</span>
           </div>
         </div>
         <div class="agentharness-feature-copy">
-          <div class="agentharness-feature-index"><span>{{ copy.memory.number }}</span><i /></div>
-          <p class="agentharness-overline">{{ copy.memory.overline }}</p>
+          <div class="agentharness-feature-index"><span>02</span><i /></div>
+          <p class="agentharness-overline">TASK DIRECTORY</p>
           <h2>{{ copy.memory.heading }}</h2>
           <p class="agentharness-feature-body">{{ copy.memory.body }}</p>
           <p class="agentharness-feature-note"><span />{{ copy.memory.note }}</p>
@@ -338,29 +281,29 @@ function moveAtmosphere(event: PointerEvent): void {
 
       <section id="loop" class="agentharness-feature agentharness-feature-loop">
         <div class="agentharness-feature-copy">
-          <div class="agentharness-feature-index"><span>{{ copy.loop.number }}</span><i /></div>
-          <p class="agentharness-overline">{{ copy.loop.overline }}</p>
+          <div class="agentharness-feature-index"><span>03</span><i /></div>
+          <p class="agentharness-overline">SETUP</p>
           <h2>{{ copy.loop.heading }}</h2>
           <p class="agentharness-feature-body">{{ copy.loop.body }}</p>
           <p class="agentharness-feature-note"><span />{{ copy.loop.note }}</p>
         </div>
         <div class="agentharness-loop-panel">
-          <div class="agentharness-loop-orbit" aria-hidden="true"><i /><i /><span>{{ copy.loop.loopLabel }}</span></div>
+          <div class="agentharness-loop-orbit" aria-hidden="true"><i /><i /><span>GET STARTED</span></div>
           <button
             v-for="(step, index) in copy.loop.steps"
-            :key="step.index"
+            :key="step.role"
             type="button"
             :class="['agentharness-loop-step', `agentharness-loop-step-${index}`, { active: activeLoopStep === index }]"
             @mouseenter="activeLoopStep = index"
             @focus="activeLoopStep = index"
             @click="activeLoopStep = index"
           >
-            <span>{{ step.index }}</span>
+            <span>0{{ index + 1 }}</span>
             <small>{{ step.role }}</small>
             <strong>{{ step.verb }}</strong>
           </button>
           <div class="agentharness-loop-detail" aria-live="polite">
-            <span>{{ copy.loop.steps[activeLoopStep].index }}</span>
+            <span>0{{ activeLoopStep + 1 }}</span>
             <p>{{ copy.loop.steps[activeLoopStep].detail }}</p>
           </div>
         </div>
@@ -368,19 +311,19 @@ function moveAtmosphere(event: PointerEvent): void {
 
       <section class="agentharness-vision">
         <div class="agentharness-vision-wash" aria-hidden="true"><i /><i /><i /></div>
-        <p class="agentharness-section-label">{{ copy.vision.label }}</p>
-        <p class="agentharness-vision-prefix">{{ copy.vision.prefix }}</p>
+        <p class="agentharness-section-label">AGENTHARNESS LIVE</p>
+
         <h2>{{ copy.vision.title }}</h2>
         <p class="agentharness-vision-body">{{ copy.vision.body }}</p>
-        <a class="agentharness-vision-cta" :href="guideLink"><span>{{ copy.vision.cta }}</span><i aria-hidden="true">↗</i></a>
-        <small>{{ copy.vision.footnote }}</small>
+        <a class="agentharness-vision-cta" :href="guideLink"><span>{{ copy.primary }}</span><i aria-hidden="true">↗</i></a>
+
       </section>
     </main>
 
     <footer class="agentharness-footer">
-      <a class="agentharness-brand" :href="homeLink"><span class="agentharness-brand-mark">AgentHarness</span><span class="agentharness-brand-name">HARNESS</span></a>
+      <a class="agentharness-brand" :href="homeLink"><span class="agentharness-brand-mark">AH</span><span class="agentharness-brand-name">AgentHarness</span></a>
       <p>© {{ new Date().getFullYear() }} AgentHarness</p>
-      <div><a :href="guideLink">{{ copy.docs }}</a><a href="https://github.com/deepseek-ai/deepseek-harness">GitHub ↗</a></div>
+      <div><a :href="guideLink">{{ copy.docs }}</a><a :href="repository">GitHub ↗</a></div>
     </footer>
   </div>
 </template>

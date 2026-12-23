@@ -2,8 +2,9 @@
 /** Build a source-free, relocatable AgentHarness directory and tar archive. */
 
 import { spawnSync } from 'node:child_process'
-import { globSync } from 'node:fs'
-import { chmod, cp, lstat, mkdir, readFile, readdir, realpath, rm, symlink, writeFile } from 'node:fs/promises'
+import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { chmod, cp, mkdir, readdir, rm, writeFile } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -11,41 +12,6 @@ const root = resolve(import.meta.dirname, '..')
 const HOST_TARGET = `${process.platform}-${process.arch}`
 const DEFAULT_OUTPUT = join(root, 'dist', 'agentharness-portable', HOST_TARGET)
 const SUPPORTED_TARGETS = new Set(['darwin-arm64', 'darwin-x64', 'linux-arm64', 'linux-x64', 'win32-x64'])
-const REQUIRED_ASSETS = [
-  { label: 'CLI', paths: ['lib/bin.js'] },
-  { label: 'bundled Node license', paths: ['runtime/NODE_LICENSE'] },
-  { label: 'installed command', paths: ['agentharness.mjs'] },
-  { label: 'cluster credential helper', paths: ['agentharness-cluster.mjs'] },
-  { label: 'stable collaboration node identity', paths: ['agentharness-node-identity.mjs'] },
-  {
-    label: 'Web frontend',
-    paths: [
-      'node_modules/@deepseek-ai/dsh-web-frontend/dist/index.html',
-      'node_modules/.pnpm/node_modules/@deepseek-ai/dsh-web-frontend/dist/index.html',
-    ],
-  },
-  { label: 'Web bundle', paths: ['node_modules/@deepseek-ai/dsh-web-app/package.json'] },
-  { label: 'AgentHarness MCP bridge', paths: ['node_modules/@deepseek-ai/dsh-agentharness-bridge/lib/stdio.js'] },
-]
-/** @type {Readonly<Record<string, readonly string[]>>} */
-const TARGET_NATIVE_PACKAGES = {
-  'win32-x64': [
-    '@img/sharp-win32-x64',
-    '@koromix/koffi-win32-x64',
-    '@vscode/ripgrep-win32-x64',
-    'node-addon-require-builtin-win32-x64-msvc',
-  ],
-}
-const RUNTIME_SOURCE_ALLOWLIST = new Set([
-  // Native package sources are runtime inputs for platform fallback builds,
-  // not Harness workspace application source.
-  'node_modules/@deepseek-ai/node-addon-landlock-run/src',
-])
-
-function isAllowedRuntimeSource(path) {
-  return RUNTIME_SOURCE_ALLOWLIST.has(path)
-    || path.endsWith('/@deepseek-ai/node-addon-landlock-run/src')
-}
 
 /** Parse portable-pack flags without accepting ambiguous positional input. */
 export function parsePortableArguments(args) {
@@ -118,7 +84,9 @@ function runChecked(command, args, dryRun) {
     process.stdout.write(`${[command, ...args].map(value => JSON.stringify(value)).join(' ')}\n`)
     return
   }
-  const invocation = portableCommand(command, args)
+  const invocation = command === 'pnpm' && /pnpm\.[cm]?js$/u.test(process.env.npm_execpath ?? '')
+    ? { command: process.execPath, args: [process.env.npm_execpath, ...args] }
+    : portableCommand(command, args)
   const result = spawnSync(invocation.command, invocation.args, { cwd: root, stdio: 'inherit' })
   if (result.error !== undefined || result.status !== 0) {
     const detail = result.error === undefined ? `exit code ${String(result.status)}` : result.error.message
@@ -126,195 +94,120 @@ function runChecked(command, args, dryRun) {
   }
 }
 
-async function pathExists(path) {
-  try {
-    await lstat(path)
-    return true
-  } catch (error) {
-    if (error?.code === 'ENOENT') return false
-    throw error
-  }
+const cli = join(root, 'apps', 'cli')
+const live = 'node_modules/@deepseek-ai/dsh-live-context'
+// The launcher imports these packages directly or through its profile loader.
+const imports = [
+  'commander',
+  '@deepseek-ai/cordis',
+  '@deepseek-ai/cordis-plugin-hmr',
+  '@deepseek-ai/cordis-plugin-timer',
+  '@deepseek-ai/dsh-app-boot',
+  '@deepseek-ai/dsh-cmdline',
+  '@deepseek-ai/dsh-home-paths',
+  '@deepseek-ai/dsh-http-proxy',
+  '@deepseek-ai/dsh-launch-environment',
+  '@deepseek-ai/dsh-live-context',
+]
+
+function manifest(directory) {
+  return JSON.parse(readFileSync(join(directory, 'package.json'), 'utf8'))
 }
 
-async function workspaceRuntimeClosure() {
-  const manifests = new Map()
-  for (const relativePath of globSync(['packages/*/*/package.json', 'vendor/*/package.json'], { cwd: root })) {
-    const path = join(root, relativePath)
-    const manifest = JSON.parse(await readFile(path, 'utf8'))
-    if (typeof manifest.name === 'string') manifests.set(manifest.name, { directory: dirname(path), manifest })
-  }
-  const cli = JSON.parse(await readFile(join(root, 'apps', 'cli', 'package.json'), 'utf8'))
-  const queue = Object.keys(cli.dependencies ?? {}).filter(name => manifests.has(name))
-  const closure = new Set(queue)
-  for (let index = 0; index < queue.length; index += 1) {
-    const current = manifests.get(queue[index])?.manifest
-    if (current === undefined) continue
-    const candidates = {
-      ...current.dependencies,
-      ...current.optionalDependencies,
-      ...Object.fromEntries(Object.entries(current.peerDependencies ?? {})
-        .filter(([name]) => current.peerDependenciesMeta?.[name]?.optional !== true)),
-    }
-    for (const name of Object.keys(candidates)) {
-      if (!manifests.has(name) || closure.has(name)) continue
-      closure.add(name)
-      queue.push(name)
-    }
-  }
-  return { manifests, names: [...closure].sort() }
-}
-
-/**
- * Flatten deployed workspace packages and overlay their complete built `lib`.
- *
- * pnpm deploy follows each package's publish `files` list. That is useful for
- * npm publication, but a tsdown chunk can be runtime-required without being a
- * named public entry. The flat link is also the installation-owned resolution
- * layer used by profile Loader entries. Replacing only `lib` makes the portable
- * runtime closed over the build plane while retaining pnpm's isolated
- * dependency links and package-owned runtime assets.
- */
-export async function materializePortableWorkspaceClosure(output, target = HOST_TARGET) {
-  const closure = await workspaceRuntimeClosure()
-  for (const name of closure.names) {
-    const destination = join(output, 'node_modules', ...name.split('/'))
-    const canonical = join(output, 'node_modules', '.pnpm', 'node_modules', ...name.split('/'))
-    if (!await pathExists(destination) && await pathExists(canonical)) {
-      await mkdir(dirname(destination), { recursive: true })
-      if (target.startsWith('win32-')) await cp(canonical, destination, { recursive: true, dereference: true })
-      else await symlink(relative(dirname(destination), canonical), destination, 'dir')
-    }
-    const source = closure.manifests.get(name)?.directory
-    if (source === undefined) throw new Error(`portable workspace package cannot be resolved: ${name}`)
-    if (!await pathExists(destination)) {
-      // pnpm omits a peer-only workspace package from the production graph.
-      // These contract packages have no third-party runtime dependencies; the
-      // flattened workspace closure satisfies their workspace peers.
-      await mkdir(dirname(destination), { recursive: true })
-      await cp(source, destination, {
-        recursive: true,
-        dereference: true,
-        filter(path) {
-          const first = relative(source, path).split(sep)[0]
-          return first === '' || !['.git', 'node_modules', 'src', 'tests'].includes(first)
-        },
-      })
-    }
-    // `destination` is normally a pnpm symlink. Replace only its real `lib`
-    // directory so generated node_modules dependency links stay intact. pnpm
-    // may hard-link published files to the workspace, so unlink before copy.
-    const deployedPackage = await realpath(destination)
-    const builtLibrary = join(source, 'lib')
-    if (!await pathExists(builtLibrary)) continue
-    await rm(join(deployedPackage, 'lib'), { recursive: true, force: true })
-    await cp(builtLibrary, join(deployedPackage, 'lib'), { recursive: true, dereference: true })
-  }
-}
-
-/**
- * Reject missing runtime assets, source-control metadata, and workspace source trees.
- * @param {string} output - Extracted portable root.
- * @param {readonly string[]} [expectedWorkspacePackages] - Injectable closure for focused tests; production derives the complete closure.
- */
-export async function verifyPortablePayload(output, expectedWorkspacePackages, target = HOST_TARGET) {
-  const missing = []
-  const runtimeName = target.startsWith('win32-') ? 'node.exe' : 'node'
-  for (const asset of [{ label: 'bundled Node runtime', paths: [`runtime/${runtimeName}`] }, ...REQUIRED_ASSETS]) {
-    if (!(await Promise.all(asset.paths.map(path => pathExists(join(output, path))))).some(Boolean)) {
-      missing.push(asset.label)
-    }
-  }
-  if (missing.length > 0) throw new Error(`portable payload is missing: ${missing.join(', ')}`)
-
-  const missingNativePackages = (TARGET_NATIVE_PACKAGES[target] ?? []).filter(name =>
-    !globSync(join(output, 'node_modules', ...name.split('/'))).length
-    && !globSync(join(output, 'node_modules', '.pnpm', `${name.replace('/', '+')}@*`)).length)
-  if (missingNativePackages.length > 0) {
-    throw new Error(`portable payload is missing ${target} native packages: ${missingNativePackages.join(', ')}`)
-  }
-
-  const workspacePackages = expectedWorkspacePackages ?? (await workspaceRuntimeClosure()).names
-  const missingWorkspacePackages = workspacePackages.filter(name =>
-    !globSync(join(output, 'node_modules', ...name.split('/'))).length)
-  if (missingWorkspacePackages.length > 0) {
-    throw new Error(`portable payload is missing workspace runtime packages: ${missingWorkspacePackages.join(', ')}`)
-  }
-
-  const pending = [output]
-  while (pending.length > 0) {
-    const directory = pending.pop()
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const path = join(directory, entry.name)
-      const local = relative(output, path).split(sep).join('/')
-      if (entry.name === '.git' || local.includes('/.git/')) {
-        throw new Error(`portable payload contains Git metadata: ${local}`)
-      }
-      if (entry.isDirectory()) {
-        if (/(?:^|\/)node_modules\/@deepseek-ai\/[^/]+\/src(?:\/|$)/u.test(`${local}/`)
-          && !isAllowedRuntimeSource(local)) {
-          throw new Error(`portable payload contains workspace source: ${local}`)
+// Resolve against the installed lockfile. Hoist a single copy of shared peers
+// and keep conflicting versions under the requesting package.
+async function copyLiveRuntime(output) {
+  const installed = new Map()
+  async function copy(name, sourceParent, targetParent) {
+    const require = createRequire(join(sourceParent, 'package.json'))
+    const path = require.resolve.paths(name).map(dir => join(dir, name)).find(dir => existsSync(join(dir, 'package.json')))
+    if (!path) throw new Error(`missing Live dependency ${name} at ${sourceParent}`)
+    const source = realpathSync(path)
+    const pkg = manifest(source)
+    const shared = join(output, 'node_modules', name)
+    const destination = installed.has(shared) && installed.get(shared) !== source
+      ? join(targetParent, 'node_modules', name)
+      : shared
+    if (installed.has(destination)) return
+    installed.set(destination, source)
+    if (name.startsWith('@deepseek-ai/')) {
+      await mkdir(destination, { recursive: true })
+      await cp(join(source, 'package.json'), join(destination, 'package.json'))
+      await cp(join(source, 'lib'), join(destination, 'lib'), { recursive: true, filter: runtimeFile })
+      if (name === '@deepseek-ai/dsh-live-context') {
+        for (const asset of ['adapters', 'public', 'cordis.patch.yml']) {
+          await cp(join(source, asset), join(destination, asset), { recursive: true, filter: runtimeFile })
         }
-        pending.push(path)
       }
+    } else {
+      await cp(source, destination, { recursive: true, filter: path => basename(path) !== 'node_modules' })
+    }
+    for (const dep of Object.keys({ ...pkg.dependencies, ...pkg.peerDependencies })) {
+      if (pkg.peerDependenciesMeta?.[dep]?.optional && !(dep in (pkg.dependencies ?? {}))) continue
+      await copy(dep, source, destination)
     }
   }
+  const { name, version, type, license, bin, dependencies } = manifest(cli)
+  const published = Object.fromEntries(imports.map(dep => [dep, dependencies[dep]]))
+  await writeFile(join(output, 'package.json'), JSON.stringify({ name, version, type, license, bin, dependencies: published }, null, 2) + '\n')
+  await cp(join(root, 'LICENSE'), join(output, 'LICENSE'))
+  await cp(join(cli, 'lib'), join(output, 'lib'), { recursive: true, filter: runtimeFile })
+  for (const dep of imports) await copy(dep, cli, output)
 }
 
-/** Remove build-time workspace sources while retaining native fallback inputs. */
-export async function prunePortableSources(output) {
-  const sources = globSync([
-    'node_modules/@deepseek-ai/*/src',
-    'node_modules/.pnpm/*/node_modules/@deepseek-ai/*/src',
-  ], { cwd: output })
-  for (const local of sources) {
-    if (isAllowedRuntimeSource(local)) continue
-    await rm(join(output, local), { recursive: true, force: true })
+// The mobile page uses Live HTTP. The Harness Web RPC registry is generated separately.
+const webRpc = /^typert\.(?:host|remote-client)\.js$/u
+
+function runtimeFile(path) {
+  if (webRpc.test(basename(path))) return false
+  return !/(?:\.d\.ts|\.tsbuildinfo|\.map|\.pyc|__pycache__)$/u.test(path)
+}
+
+/** Reject incomplete, linked or source-bearing payloads before creating a portable archive. */
+export async function verifyPortablePayload(output, target = HOST_TARGET) {
+  const runtime = target.startsWith('win32-') ? 'node.exe' : 'node'
+  for (const path of [
+    'lib/bin.js', 'start.sh', 'start.cmd', 'runtime/NODE_LICENSE', 'runtime/' + runtime,
+    live + '/lib/index.js', live + '/public/index.html', live + '/cordis.patch.yml',
+    live + '/adapters/opencode.mjs', live + '/adapters/client.py',
+  ]) {
+    if (!existsSync(join(output, path))) throw new Error('portable payload is missing ' + path)
   }
-}
-
-async function rejectPortableLinks(output) {
-  const pending = [output]
-  while (pending.length > 0) {
-    const directory = pending.pop()
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      const path = join(directory, entry.name)
-      if (entry.isSymbolicLink()) throw new Error(`Windows portable payload contains a symbolic link: ${relative(output, path)}`)
-      if (entry.isDirectory()) pending.push(path)
+  for (const file of await readdir(output, { recursive: true, withFileTypes: true })) {
+    const path = relative(output, join(file.parentPath, file.name)).split(sep).join('/')
+    if (webRpc.test(file.name)) throw new Error('portable payload contains a Web RPC registry: ' + path)
+    if (file.isSymbolicLink()) throw new Error('portable payload contains a link: ' + path)
+    if (file.name === '.git' || /^(?:node_modules\/@deepseek-ai\/[^/]+\/)?src$/u.test(path)) {
+      throw new Error('portable payload contains workspace source: ' + path)
     }
   }
 }
 
 async function writeLaunchers(output, options) {
-  await cp(join(root, 'scripts', 'agentharness-portable-start.mjs'), join(output, 'start.mjs'))
-  await cp(join(root, 'scripts', 'agentharness-cluster.mjs'), join(output, 'agentharness-cluster.mjs'))
-  await cp(join(root, 'scripts', 'agentharness-node-identity.mjs'), join(output, 'agentharness-node-identity.mjs'))
-  await cp(join(root, 'scripts', 'agentharness-portable-command.mjs'), join(output, 'agentharness.mjs'))
   const [platform, arch] = options.target.split('-')
   const runtimeName = platform === 'win32' ? 'node.exe' : 'node'
-  const licenseCandidates = [
-    options.runtimeLicense,
-    join(dirname(process.execPath), 'LICENSE'),
-    resolve(dirname(process.execPath), '..', 'LICENSE'),
-  ].filter(path => path !== undefined)
-  const nodeLicense = (await Promise.all(licenseCandidates.map(async path => await pathExists(path) ? path : undefined)))
-    .find(path => path !== undefined)
-  if (nodeLicense === undefined) throw new Error(`cannot locate the Node.js LICENSE beside ${process.execPath}`)
+  const executable = options.runtimeExecutable ?? process.execPath
+  const license = options.runtimeLicense ?? [
+    join(dirname(executable), 'LICENSE'),
+    resolve(dirname(executable), '..', 'LICENSE'),
+  ].find(existsSync)
+  if (!license) throw new Error(`cannot locate the Node.js LICENSE beside ${executable}`)
   await mkdir(join(output, 'runtime'), { recursive: true })
-  await cp(options.runtimeExecutable ?? process.execPath, join(output, 'runtime', runtimeName))
-  await cp(nodeLicense, join(output, 'runtime', 'NODE_LICENSE'))
+  await cp(executable, join(output, 'runtime', runtimeName))
+  await cp(license, join(output, 'runtime', 'NODE_LICENSE'))
   await chmod(join(output, 'runtime', runtimeName), 0o755)
-  await writeFile(join(output, 'start.sh'), '#!/bin/sh\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$root/runtime/node" "$root/start.mjs" "$@"\n', { mode: 0o755 })
-  await writeFile(join(output, 'start.cmd'), '@echo off\r\n"%~dp0runtime\\node.exe" "%~dp0start.mjs" %*\r\n')
-  const manifest = JSON.parse(await readFile(join(output, 'package.json'), 'utf8'))
-  await writeFile(join(output, 'agentharness-portable.json'), `${JSON.stringify({
-    formatVersion: 1,
+  await writeFile(join(output, 'start.sh'), '#!/bin/sh\nroot=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)\nexec "$root/runtime/node" "$root/lib/bin.js" --profile live "$@"\n', { mode: 0o755 })
+  await writeFile(join(output, 'start.cmd'), '@echo off\r\n"%~dp0runtime\\node.exe" "%~dp0lib\\bin.js" --profile live %*\r\n')
+  await writeFile(join(output, 'agentharness-portable.json'), JSON.stringify({
+    formatVersion: 2,
     product: 'AgentHarness',
-    version: process.env.AGENTHARNESS_RELEASE_VERSION ?? manifest.version,
+    profile: 'live',
+    version: process.env.AGENTHARNESS_RELEASE_VERSION ?? manifest(cli).version,
     platform,
     arch,
-    entry: 'start.mjs',
-    runtime: { node: `runtime/${runtimeName}` },
-  }, null, 2)}\n`)
+    entry: 'lib/bin.js',
+    runtime: { node: 'runtime/' + runtimeName },
+  }, null, 2) + '\n')
 }
 
 /** Build and archive one portable runtime, with native execution smoke on the host target. */
@@ -324,53 +217,24 @@ export async function buildPortable(options) {
   }
   const output = validatePortableOutput(options.out)
   const archive = resolve(dirname(output), `agentharness-${options.target}.tgz`)
-  if (!options.skipBuild) runChecked('pnpm', ['run', 'build'], options.dryRun)
+  if (!options.skipBuild) runChecked('pnpm', ['run', 'build:lib:host'], options.dryRun)
   if (options.dryRun) {
-    process.stdout.write(`prepare ${JSON.stringify(output)}\n`)
-  } else {
-    await rm(output, { recursive: true, force: true })
-    await mkdir(dirname(output), { recursive: true })
-  }
-  runChecked('pnpm', [
-    '--filter', '@deepseek-ai/dsh',
-    'deploy', '--prod',
-    '--config.inject-workspace-packages=true',
-    // The workspace postinstall identity becomes an absolute file URL inside
-    // pnpm deploy and no longer matches the reviewed workspace allowBuilds
-    // key. Keep third-party allowBuilds enforcement, then execute that one
-    // reviewed chmod-only script explicitly after materialization below.
-    '--config.strict-dep-builds=false',
-    ...options.target.startsWith('win32-') ? ['--config.node-linker=hoisted'] : [],
-    output,
-  ], options.dryRun)
-  if (options.dryRun) {
-    process.stdout.write(`write portable launchers in ${JSON.stringify(output)}\n`)
-    process.stdout.write(`archive ${JSON.stringify(archive)}\n`)
+    process.stdout.write('pack Live from ' + cli + '\narchive ' + archive + '\n')
     return { output, archive }
   }
-  await materializePortableWorkspaceClosure(output, options.target)
-  const spawnHelperCandidates = [
-    join(output, 'node_modules', '@deepseek-ai', 'dsh-subprocess-local', 'scripts', 'ensure-spawn-helper.mjs'),
-    join(output, 'node_modules', '.pnpm', 'node_modules', '@deepseek-ai', 'dsh-subprocess-local', 'scripts', 'ensure-spawn-helper.mjs'),
-  ]
-  const spawnHelper = (await Promise.all(spawnHelperCandidates.map(async path => await pathExists(path) ? path : undefined)))
-    .find(path => path !== undefined)
-  if (spawnHelper === undefined) throw new Error('portable payload is missing the subprocess spawn-helper installer')
-  runChecked(process.execPath, [spawnHelper], false)
-  if (options.target.startsWith('win32-')) {
-    for (const binDirectory of globSync(['node_modules/.bin', 'node_modules/**/.bin'], { cwd: output })) {
-      await rm(join(output, binDirectory), { recursive: true, force: true })
+  if (existsSync(output)) {
+    const marker = join(output, 'agentharness-portable.json')
+    if (lstatSync(output).isSymbolicLink() || !existsSync(marker) || JSON.parse(readFileSync(marker, 'utf8')).profile !== 'live') {
+      throw new Error('refusing to replace unowned portable directory: ' + output)
     }
+    await rm(output, { recursive: true })
   }
-  await prunePortableSources(output)
+  await mkdir(output, { recursive: true })
   await writeLaunchers(output, options)
-  await verifyPortablePayload(output, undefined, options.target)
-  if (options.target.startsWith('win32-')) await rejectPortableLinks(output)
+  await copyLiveRuntime(output)
+  await verifyPortablePayload(output, options.target)
   if (options.target === HOST_TARGET) {
-    runChecked(process.execPath, [
-      join(root, 'apps', 'web', 'tests', 'portable-onboarding.smoke.mjs'),
-      output,
-    ], false)
+    runChecked(process.execPath, [join(import.meta.dirname, 'agentharness-portable-live-e2e.mjs'), output], false)
   }
   await rm(archive, { force: true })
   runChecked('tar', ['-czf', archive, '-C', output, '.'], false)

@@ -104,14 +104,10 @@ function dirOf(url: string): string {
 interface SdkAssertions {
   /** Accepted provider titles observed before submitting a later turn. */
   afterTurnTitles?: readonly { turn: number; title: string }[]
-  /** Observe completed background evaluations before issuing the next fixture prompt. */
-  afterTurnEvaluations?: readonly { turn: number; taskRevision: number; decision: 'suppress-unchanged' | 'blocked-current' }[]
   /** Additional profile patches applied after the shared composition. */
   patches?: readonly string[]
   /** Final response required from a completed turn before updating goldens. */
   expectedFinalResponse?: string
-  /** Explicit terminal reasons for scenarios that intentionally stop an automatic turn. */
-  expectedTurnReasons?: readonly ('completed' | 'blocked' | 'aborted' | 'error')[]
   /** Environment overrides passed to the runtime subprocess. */
   environment?: Readonly<Record<string, string>>
   /** A separate DSH SDK child whose persisted session joins the evidence. */
@@ -135,91 +131,6 @@ const SDK_ASSERTIONS: Readonly<Record<string, SdkAssertions>> = {
   'session-title-unchanged-route': {
     afterTurnTitles: [{ turn: 1, title: 'Initial scope title' }],
     expectedFinalResponse: 'SECOND_TITLE_DONE',
-  },
-  'scope-unload-claim': {
-    expectedFinalResponse: 'EXPLICIT_CONTINUATION_AFTER_SCOPE_UNLOAD',
-    expectedTurnReasons: ['blocked', 'completed', 'completed'],
-  },
-  'task-context-failure-recovery': {
-    expectedFinalResponse: 'RECOVERED_ORIGINAL_REQUEST',
-    expectedTurnReasons: ['error', 'completed'],
-  },
-  'task-lineage-parent-revisions': {
-    expectedFinalResponse: 'LINEAGE_PARENT_VERIFIED: FROZEN_PARENT_FACT',
-  },
-  'scope-claude-work': {
-    expectedFinalResponse: 'The Claude reports are withdrawn; original review history remains.',
-  },
-  'scope-native-work': {
-    expectedFinalResponse: 'All contributions from the combined permission are withdrawn.',
-  },
-  'scope-initialization-reservations': {
-    expectedFinalResponse: 'The initialized file is withdrawn; the independent answer remains.',
-  },
-  'scope-mixed-source': {
-    expectedFinalResponse: 'The completed answer is withdrawn; command reports remain.',
-  },
-  'scope-turn-outcomes': {
-    expectedFinalResponse: 'Revoked completed answers no longer enter current context.',
-  },
-  'scope-command-outcomes': {
-    expectedFinalResponse: 'Stopped command sharing no longer supplies command outcomes.',
-  },
-  'scope-completed-file': {
-    expectedFinalResponse: 'Withdrawn completed file is no longer shared context.',
-  },
-  'scope-reported-file': {
-    expectedFinalResponse: 'Withdrawn reported file is no longer current context.',
-  },
-  'scope-history-capacity': {
-    expectedFinalResponse: 'The corrected policy arrived without repeating superseded history.',
-  },
-  'scope-automatic-withdrawal': {
-    expectedFinalResponse: 'Ordinary local work continues without the revoked shared facts.',
-    expectedTurnReasons: ['completed', 'aborted', 'completed'],
-  },
-  'scope-semantic-idle': {
-    expectedFinalResponse: 'Semantic idle evidence verified; the Task was left without renewing automatic permission.',
-  },
-  'scope-joint-automatic': {
-    expectedFinalResponse: 'Original automatic permission remained paused until this read connection was left.',
-  },
-  'scope-owner-idle': {
-    expectedFinalResponse: 'Local Task left; automatic work and local sharing ended.',
-    afterTurnEvaluations: [{ turn: 2, taskRevision: 6, decision: 'blocked-current' }],
-  },
-  'scope-recipient-budget': {
-    expectedFinalResponse: 'Shared context fit my original budget; my local responsibility remains.',
-  },
-  'scope-prejoin-initialization': {
-    expectedFinalResponse: 'Recorded and live sharing ended; my local responsibility and the other member remain.',
-  },
-  'scope-capture-self-omission': {
-    expectedFinalResponse: 'B left the shared goal; its original local work and the other members remain.',
-  },
-  'scope-group-join': {
-    expectedFinalResponse: 'B left the shared goal; C remains joined and B local work is saved.',
-  },
-  'scope-local-joint': {
-    expectedFinalResponse: 'The shared scope is left; my original local policy remains paused and local work is saved.',
-  },
-  'scope-dual-contribution': {
-    expectedFinalResponse: 'Both captures ended independently; the local Task and history remain.',
-  },
-  'scope-owner-participation': {
-    expectedFinalResponse: 'Both source captures ended; historical evidence remains.',
-  },
-  'scope-route-recovery': {
-    afterTurnEvaluations: [
-      { turn: 2, taskRevision: 4, decision: 'suppress-unchanged' },
-      { turn: 2, taskRevision: 5, decision: 'suppress-unchanged' },
-    ],
-  },
-  'scope-context-live': {
-    afterTurnEvaluations: [
-      { turn: 2, taskRevision: 4, decision: 'suppress-unchanged' },
-      { turn: 2, taskRevision: 5, decision: 'suppress-unchanged' },
-    ],
   },
   'ptc-turn': {
     patches: [fileURLToPath(new URL('./ptc-turn/runtime.cordis.yml', import.meta.url))],
@@ -435,11 +346,12 @@ async function fixtureFiles(scenario: CorpusScenario): Promise<string[]> {
 }
 
 async function hydrateReplayFixtures(scenario: CorpusScenario, cwd: string): Promise<string[]> {
+  const jsonCwd = JSON.stringify(cwd).slice(1, -1)
   const root = join(cwd, '.replay-fixtures')
   await mkdir(root, { recursive: true })
   return Promise.all((await fixtureFiles(scenario)).map(async (source) => {
     const destination = join(root, basename(source))
-    await writeFile(destination, (await readFile(source, 'utf8')).replaceAll('{{cwd}}', cwd))
+    await writeFile(destination, (await readFile(source, 'utf8')).replaceAll('{{cwd}}', () => jsonCwd))
     return destination
   }))
 }
@@ -569,33 +481,6 @@ async function waitForRootEvent(
   }
 }
 
-async function waitForScopeEvaluations(
-  subscription: NotificationSubscription,
-  sessionId: string,
-  targets: NonNullable<SdkAssertions['afterTurnEvaluations']>,
-  observe: (notification: HarnessNotification) => void,
-): Promise<void> {
-  if (targets.length === 0) return
-  const observed: unknown[] = []
-  let expired = false
-  const deadline = setTimeout(() => { expired = true; subscription.close() }, 110_000)
-  try {
-    for (const target of targets) {
-      await waitForRootEvent(subscription, sessionId, event => {
-        if (event.type !== 'scope-agent-context/evaluation') return false
-        const data = event.data as JsonObject | undefined
-        const projection = data?.projection as JsonObject | undefined
-        observed.push({ decision: data?.decision, taskRevision: projection?.taskRevision })
-        return data?.decision === target.decision && projection?.taskRevision === target.taskRevision
-      }, observe)
-    }
-  } catch (error) {
-    throw new Error(`SDK background evaluation ${expired ? 'deadline expired' : 'stream ended'}; expected ${JSON.stringify(targets)}, observed ${JSON.stringify(observed)}`, { cause: error })
-  } finally {
-    clearTimeout(deadline)
-  }
-}
-
 function authoredPatches(scenario: CorpusScenario, replaying: boolean): string[] {
   const owner = compositionOwner(scenario)
   if (scenario.manifest.composition.startsWith('sdk-')) {
@@ -714,8 +599,6 @@ async function runScenario(scenario: CorpusScenario): Promise<{
             event => event.type === 'turn/end' && (event.data as JsonObject | undefined)?.turn === action.turn,
             observe,
           )
-          await waitForScopeEvaluations(subscription, sessionId,
-            assertions.afterTurnEvaluations?.filter(target => target.turn === action.turn) ?? [], observe)
           continue
         }
         const result = await session.run(materializeInput(action.content, scenario, cwd, liveSessions), {
@@ -725,21 +608,6 @@ async function runScenario(scenario: CorpusScenario): Promise<{
           },
         })
         results.push(result)
-        if (assertions.expectedTurnReasons !== undefined) {
-          for (const ended of result.events.filter(event => event.type === 'turn/end')) {
-            expect(ended.data.reason.kind, `${scenario.name}: turn ${ended.data.turn} before continuing: ${JSON.stringify(ended.data)}`)
-              .toBe(assertions.expectedTurnReasons[ended.data.turn - 1])
-          }
-        }
-        if (scenario.name === 'scope-local-joint' || scenario.name === 'scope-group-join') {
-          const ended = result.events.findLast(event => event.type === 'turn/end')
-          expect(ended?.data, 'joined owner turn before automatic wait').toEqual({ turn: action.turn, reason: { kind: 'completed' } })
-        }
-        if (scenario.name === 'scope-semantic-idle' && action.turn === 1) {
-          // Subsequent automatic turns require this setup turn to finish successfully.
-          const setupEnd = result.events.findLast(event => event.type === 'turn/end')
-          expect(setupEnd?.data, 'semantic idle setup turn').toEqual({ turn: 1, reason: { kind: 'completed' } })
-        }
         if (scenario.manifest.environment?.DSH_SNAPSHOT_FEEDBACK === '1') {
           const feedback = result.events.filter(event => event.type.startsWith('feedback/'))
           expect(feedback.map(event => event.type)).toEqual([
@@ -752,8 +620,6 @@ async function runScenario(scenario: CorpusScenario): Promise<{
           event => event.type === 'turn/end' && (event.data as JsonObject | undefined)?.turn === action.turn,
           observe,
         )
-        await waitForScopeEvaluations(subscription, sessionId,
-          assertions.afterTurnEvaluations?.filter(target => target.turn === action.turn) ?? [], observe)
         for (const target of assertions.afterTurnTitles?.filter(item => item.turn === action.turn) ?? []) {
           await waitForRootEvent(subscription, sessionId, event => {
             const data = event.data as JsonObject | undefined
@@ -941,10 +807,8 @@ describe('TypeScript SDK snapshots over the jsonrpc runtime', () => {
         if (parent === undefined || expected === undefined) throw new Error(`${scenario.name}: no primary session log`)
         const turnEnds = records(parent.content).filter(record => record.type === 'turn/end')
         expect(turnEnds, `${scenario.name}: completed turns`).toHaveLength(turnActions(expected).length)
-        const reasons = assertions.expectedTurnReasons ?? turnEnds.map(() => 'completed')
-        expect(reasons, `${scenario.name}: expected turn reasons`).toHaveLength(turnEnds.length)
         for (const [index, turnEnd] of turnEnds.entries()) {
-          expect(turnEnd, `${scenario.name}: turn ${index + 1}: ${JSON.stringify(turnEnd)}`).toMatchObject({ data: { reason: { kind: reasons[index] } } })
+          expect(turnEnd, `${scenario.name}: turn ${index + 1}: ${JSON.stringify(turnEnd)}`).toMatchObject({ data: { reason: { kind: 'completed' } } })
         }
         expect(results.at(-1)?.finalResponse, `${scenario.name}: final response`).toBe(assertions.expectedFinalResponse)
       }

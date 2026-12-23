@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-09-23-public-npx-distribution.md
+2026-09-23-public-npx-distribution.md: 43d041229ca4d1397540f3807f8d3922be6bf978
+2026-09-23-public-npx-distribution.zh.md: 09aa30ecd014c217bbdb412c71c2a420c1fe5739

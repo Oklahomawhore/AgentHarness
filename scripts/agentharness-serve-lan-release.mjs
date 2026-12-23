@@ -8,7 +8,6 @@ import { createServer } from 'node:http'
 import { networkInterfaces } from 'node:os'
 import { extname, resolve, sep } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { ensureClusterCredential } from './agentharness-cluster.mjs'
 import { stagePortableRelease } from './agentharness-stage-portable-release.mjs'
 
 const root = resolve(import.meta.dirname, '..')
@@ -108,7 +107,7 @@ export function parseLanArguments(args) {
   if (!Number.isInteger(port) || port < 1 || port > 65_535) throw new Error(`invalid LAN release port ${JSON.stringify(port)}`)
   if (token !== undefined && !/^[a-zA-Z0-9_-]{12,64}$/u.test(token)) throw new Error('LAN path token must contain 12-64 URL-safe characters')
   if (artifacts.length === 0) artifacts.push(resolve(root, 'dist', 'agentharness-portable', `agentharness-${process.platform}-${process.arch}.tgz`))
-  return { artifact: artifacts[0], artifacts, out, port, bindHost, advertiseHost, token }
+  return { artifacts, out, port, bindHost, advertiseHost, token }
 }
 
 /** Stage and serve a portable release until the process receives a signal. */
@@ -119,8 +118,7 @@ export async function serveLanRelease(options) {
   }
   const token = options.token ?? randomBytes(12).toString('base64url')
   const baseUrl = `http://${advertiseHost}:${options.port}/${token}`
-  const cluster = await ensureClusterCredential(options.environment ?? process.env)
-  const release = await stagePortableRelease({ artifacts: options.artifacts ?? [options.artifact], out: options.out, baseUrl, clusterSecret: cluster.secret })
+  const release = await stagePortableRelease({ artifacts: options.artifacts, out: options.out, baseUrl })
   const server = createLanReleaseServer(release.output, token)
   await new Promise((resolvePromise, reject) => {
     server.once('error', reject)
@@ -134,8 +132,7 @@ export async function serveLanRelease(options) {
     release.installers.powershell === undefined ? undefined : `Windows PowerShell: irm ${baseUrl}/install.ps1 | iex`,
   ].filter(Boolean)
   process.stdout.write([
-    `AgentHarness ${release.version} LAN release is available at ${baseUrl}`,
-    `Cluster: ${cluster.clusterId} (${cluster.fingerprint})`,
+    `AgentHarness Live ${release.version} LAN release is available at ${baseUrl}`,
     'Send this command to a trusted peer on the same LAN:',
     ...commands,
     'Warning: private-LAN HTTP does not authenticate the server. Stop this process when distribution is complete.',

@@ -1,24 +1,24 @@
-# Public release preparation
+# AgentHarness Live releases
 
 English | [中文](public-release.zh.md)
 
-This reference covers the AgentHarness npm bootstrap and publication of this fork. The public repository is [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness); npm name ownership and authentication remain separate release prerequisites.
+This reference covers the Live installer, portable archives and npm bootstrap for [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness).
 
 ## User installation
 
-`npx --yes @sandboxbreak/agentharness` installs a pinned portable release containing this fork's DeepSeek Harness runtime and Node.js, then starts the local Web UI. It requires Node.js to run npx, plus the platform utilities listed in the [root README](../README.md). DeepSeek Harness is included in the portable dependency closure; users do not install the upstream npm package separately. There is no npm postinstall hook.
+`npx --yes @sandboxbreak/agentharness` downloads the archive pinned by that npm version and checks its SHA-256 digest before installation. Running npx requires Node.js. macOS and Linux also require curl, tar and either sha256sum or shasum. Windows x64 requires PowerShell and tar. The archive includes Node.js, the `dsh --profile live` runtime, mobile page and client adapters. A direct download can run from the extracted directory with `./start.sh` or `start.cmd`.
 
-Fresh installs generate independent cluster credentials. Existing credentials remain unchanged; joining another team uses `agentharness cluster join --secret-stdin`. Users supply their own model API keys. Supported MCP clients are configured by the installer, and conflicts remain untouched. Repeated runs of the same bootstrap download its pinned portable release again. Installed commands manage status, logs and shutdown.
+Run `agentharness` to start the background host on `127.0.0.1:43127` and configure installed editors. Use `agentharness status` to check the host and `agentharness stop` to remove unchanged entries and stop sharing. For other devices on a trusted LAN or VPN, restart with `agentharness start --host 0.0.0.0` and open the private browser shortcut. Anyone with the invitation can read and write the shared history. See the [Live guide](../packages/collaboration/live-context/README.md) for client settings.
 
 ## Automatic releases
 
-The [AgentHarness release workflow](../.github/workflows/agentharness-release.yml) publishes new versions only when a stable `vMAJOR.MINOR.PATCH` tag is pushed. It rejects a tag whose commit is not reachable from `main`; the [branch workflow](development.md#agentharness-branch-workflow) places that tag on an exact reviewed and verified `main` commit. That commit may precede the current tip; it need not be a release-branch merge. The tag supplies the artifact and npm version, and rerunning the same run keeps that version. Branch pushes and pull requests do not start this release matrix; it does not commit version changes to source.
+The [release workflow](../.github/workflows/agentharness-release.yml) publishes stable `vMAJOR.MINOR.PATCH` tags. It checks that the tagged commit is reachable from `main`. Follow the [branch workflow](development.md#agentharness-branch-workflow) to tag the exact reviewed and verified commit. The tag supplies the archive and npm version on each run.
 
-Five targets build and run the packaging smoke on native runners: macOS arm64/x64, Linux arm64/x64 and Windows x64. After all succeed, the workflow creates a draft Release, uploads portable archives, both installers, the npm tarball, manifest and SHA256SUMS, then publishes the pushed tag. It reads the dedicated Release-assets endpoint to verify file names and retries only absent files; an already complete version is left unchanged. Only the Release job gets release-write permission. Other CI workflows keep their existing triggers; AgentHarness publication does not depend on upstream runners or accounts.
+The [portable workflow](../.github/workflows/agentharness-portable.yml) builds on macOS arm64/x64, Linux arm64/x64 and Windows x64. Each runner installs its own archive over loopback, verifies access to the mobile page and reads a note from another client using a generated MCP command. After all five pass, the release job uploads the archives, installers, npm tarball, manifest and SHA256SUMS to a draft GitHub Release, publishes it and checks the asset names.
 
 If the published Release is missing assets, dispatch the same workflow manually with the successful tag run ID as `repair_run_id` and its stable tag as `repair_tag`. The repair job downloads the five successful build artifacts, recreates the npm bootstrap and checksums, uploads only absent files, and verifies the asset names. Manual dispatch does not rebuild the runtime or publish a new version.
 
-Artifacts live in this repository's GitHub Releases. The npm bootstrap's installers use `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/` and pin archive checksums. To reproduce staging manually:
+The npm bootstrap’s installers download archives from `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/`. To reproduce staging locally, supply a Live archive from `pnpm run pack:agentharness-portable`.
 
 ```sh
 pnpm run stage:agentharness-npx -- \
@@ -27,7 +27,7 @@ pnpm run stage:agentharness-npx -- \
   --base-url https://github.com/Oklahomawhore/AgentHarness --github
 ```
 
-Repeat `--artifact` for other targets. Local builds can set `AGENTHARNESS_RELEASE_VERSION` for the portable distribution without changing workspace package versions. Omitting `--github` retains the static-host directory layout.
+Repeat `--artifact` for other targets. Local builds can set `AGENTHARNESS_RELEASE_VERSION` without changing workspace package versions. Omit `--github` for static hosting. To share an installer over trusted LAN HTTP, use `pnpm run serve:agentharness-portable`. Share the private Live invitation separately.
 
 ## npm authentication
 
