@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/** Build a source-free, relocatable AgentHarness directory and tar archive. */
+/** Build a source-free, relocatable Harness³ directory and tar archive. */
 
 import { spawnSync } from 'node:child_process'
 import { existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs'
@@ -200,7 +200,7 @@ async function writeLaunchers(output, options) {
   await writeFile(join(output, 'start.cmd'), '@echo off\r\n"%~dp0runtime\\node.exe" "%~dp0lib\\bin.js" --profile live %*\r\n')
   await writeFile(join(output, 'agentharness-portable.json'), JSON.stringify({
     formatVersion: 2,
-    product: 'AgentHarness',
+    product: 'harness3',
     profile: 'live',
     version: process.env.AGENTHARNESS_RELEASE_VERSION ?? manifest(cli).version,
     platform,
@@ -238,8 +238,8 @@ export async function buildPortable(options) {
   }
   await rm(archive, { force: true })
   runChecked('tar', ['-czf', archive, '-C', output, '.'], false)
-  process.stdout.write(`AgentHarness portable directory: ${output}\n`)
-  process.stdout.write(`AgentHarness portable archive: ${archive}\n`)
+  process.stdout.write(`Harness³ portable directory: ${output}\n`)
+  process.stdout.write(`Harness³ portable archive: ${archive}\n`)
   return { output, archive }
 }
 

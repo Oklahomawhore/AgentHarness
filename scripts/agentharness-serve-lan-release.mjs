@@ -132,7 +132,7 @@ export async function serveLanRelease(options) {
     release.installers.powershell === undefined ? undefined : `Windows PowerShell: irm ${baseUrl}/install.ps1 | iex`,
   ].filter(Boolean)
   process.stdout.write([
-    `AgentHarness Live ${release.version} LAN release is available at ${baseUrl}`,
+    `Harness³ Live ${release.version} LAN release is available at ${baseUrl}`,
     'Send this command to a trusted peer on the same LAN:',
     ...commands,
     'Warning: private-LAN HTTP does not authenticate the server. Stop this process when distribution is complete.',

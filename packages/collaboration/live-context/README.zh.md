@@ -3,7 +3,7 @@ description: "用 live profile 在不同 AI 工具和设备间实现无感 hando
 kind: "package-bundle"
 ---
 
-# AgentHarness Live · 无感 handoff
+# Harness³ Live · 无感 handoff
 
 [English](README.md) | 中文
 
@@ -27,21 +27,21 @@ Live 让 AI 工具和手机共用任务目录。人或模型选择任务名并�
 
 ### 连接电脑和手机
 
-[安装](../../../docs/public-release.zh.md)后运行 `agentharness`。便携包用 `start.cmd` 或 `./start.sh`，源码仓库用 `pnpm start`。后台服务默认监听 `127.0.0.1:43127`，可以关闭终端。电脑重启后需再次启动 Live。
+[安装](../../../docs/public-release.zh.md)后运行 `harness3`。便携包用 `start.cmd` 或 `./start.sh`，源码仓库用 `pnpm start`。后台服务默认监听 `127.0.0.1:43127`，可以关闭终端。电脑重启后需再次启动 Live。
 
 Live 通过用户配置目录和 PATH 查找 Codex、Antigravity、Claude Code、WorkBuddy 和 OpenCode，安装用户级钩子或插件和 MCP 设置。必要时重启工具。冲突或不可读的设置会跳过。完整版 DeepSeek Harness CLI 的新会话自动读取本机配置。
 
 在 Codex 输入 `/hooks`，确认两条命令都指向 Live 安装目录。`UserPromptSubmit` 提供目录，`Stop` 检查已选任务的进度。信任状态由 Codex 保存，确认后启动和 `status` 仍会显示提示。
 
-重复启动可扫描新工具。`agentharness status` 查看状态，`agentharness stop` 停止共享并撤回未经修改的 Live 条目。源码环境在 `pnpm start` 后加 `status` 或 `stop`。历史记录保留。若需本机浏览器，打开启动时列出的私有文件 `open.html` 即可，无需配对。
+重复启动可扫描新工具。`harness3 status` 查看状态，`harness3 stop` 停止共享并撤回未经修改的 Live 条目。源码环境在 `pnpm start` 后加 `status` 或 `stop`。历史记录保留。若需本机浏览器，打开启动时列出的私有文件 `open.html` 即可，无需配对。
 
-连接手机时，先停止已有服务，再执行 `agentharness start --host 0.0.0.0` 或 `pnpm start --host 0.0.0.0`。打开 `open.html`，点击**连接设备**，选择手机能访问的地址并扫码。电脑需保持唤醒。
+连接手机时，先停止已有服务，再执行 `harness3 start --host 0.0.0.0` 或 `pnpm start --host 0.0.0.0`。打开 `open.html`，点击**连接设备**，选择手机能访问的地址并扫码。电脑需保持唤醒。
 
 **持有邀请链接即可读写全部历史。** 请妥善保管本机入口文件、邀请链接和二维码。HTTP 明文传输，限可信局域网或加密 VPN 使用。停止服务、移除 `invite.txt` 并重启后，全部旧链接失效。
 
 ### 接入编辑器
 
-需要手动配置时，用 `agentharness serve` 在前台启动，再单独运行 `agentharness setup`。源码环境可用下方命令生成模板。命令会在 Live 数据目录下创建独立的模板目录。再次生成时，使用 `--out` 指定一个新目录。把对应条目合入客户端配置并在客户端启用。命令不会改写现有的编辑器设置。
+需要手动配置时，用 `harness3 serve` 在前台启动，再单独运行 `harness3 setup`。源码环境可用下方命令生成模板。命令会在 Live 数据目录下创建独立的模板目录。再次生成时，使用 `--out` 指定一个新目录。把对应条目合入客户端配置并在客户端启用。命令不会改写现有的编辑器设置。
 
 ```sh
 pnpm dsh --profile live setup --source .

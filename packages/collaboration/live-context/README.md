@@ -3,7 +3,7 @@ description: "Seamless handoff across AI tools and devices with the live profile
 kind: "package-bundle"
 ---
 
-# AgentHarness Live · Seamless handoff
+# Harness³ Live · Seamless handoff
 
 English | [中文](README.zh.md)
 
@@ -27,21 +27,21 @@ Live connects AI tools and phones to a shared task directory. A person or model 
 
 ### Connect a computer and phone
 
-Run `agentharness` after [installation](../../../docs/public-release.md), `start.cmd` or `./start.sh` in a portable archive, or `pnpm start` in a source checkout. The command starts a background process on `127.0.0.1:43127`. You can close the terminal. After a reboot, start Live again.
+Run `harness3` after [installation](../../../docs/public-release.md), `start.cmd` or `./start.sh` in a portable archive, or `pnpm start` in a source checkout. The command starts a background process on `127.0.0.1:43127`. You can close the terminal. After a reboot, start Live again.
 
 Live checks user settings directories and PATH for Codex, Antigravity, Claude Code, WorkBuddy and OpenCode. It installs user-level hooks or a plugin and MCP settings. Reopen the editor if necessary. Live skips conflicting or unreadable settings. New sessions launched by the full DeepSeek Harness CLI read the local configuration automatically.
 
 In Codex, open `/hooks` and verify both commands point to the Live installation. `UserPromptSubmit` supplies a directory. `Stop` checks progress on selected tasks. Codex stores your trust decision. Startup and `status` keep displaying the reminder after approval.
 
-Run the command again to discover new tools. Use `agentharness status` to check the host and `agentharness stop` to end sharing and remove unchanged Live entries. In a checkout, append `status` or `stop` to `pnpm start`. The history persists. The private `open.html` shortcut opens this computer's browser without pairing.
+Run the command again to discover new tools. Use `harness3 status` to check the host and `harness3 stop` to end sharing and remove unchanged Live entries. In a checkout, append `status` or `stop` to `pnpm start`. The history persists. The private `open.html` shortcut opens this computer's browser without pairing.
 
-For a phone, stop the existing host, then run `agentharness start --host 0.0.0.0` or `pnpm start --host 0.0.0.0`. Open `open.html`, choose **Connect device**, select a reachable address and scan the QR code. Keep the computer awake.
+For a phone, stop the existing host, then run `harness3 start --host 0.0.0.0` or `pnpm start --host 0.0.0.0`. Open `open.html`, choose **Connect device**, select a reachable address and scan the QR code. Keep the computer awake.
 
 **Anyone with the invitation can read and write the entire history.** Keep the shortcut, invitation and QR code private. HTTP is unencrypted. Use a trusted LAN or an encrypted VPN. Stop the host, remove `invite.txt` and restart to invalidate old invitations.
 
 ### Connect an editor
 
-For manual installation, use `agentharness serve` in the foreground and run `agentharness setup` separately. From a checkout, generate templates with the command below. The command creates a separate directory under the Live data directory. Use a fresh `--out` directory to generate another set. Merge the relevant entries into the editor settings and activate them there. No editor settings are changed by the command.
+For manual installation, use `harness3 serve` in the foreground and run `harness3 setup` separately. From a checkout, generate templates with the command below. The command creates a separate directory under the Live data directory. Use a fresh `--out` directory to generate another set. Merge the relevant entries into the editor settings and activate them there. No editor settings are changed by the command.
 
 ```sh
 pnpm dsh --profile live setup --source .

@@ -36,10 +36,10 @@ try {
       '$ErrorActionPreference = "Stop"',
       '$ProgressPreference = "SilentlyContinue"',
       'Invoke-RestMethod ' + baseUrl + '/install.ps1 | Invoke-Expression',
-      '& (Join-Path $env:AGENTHARNESS_BIN_DIR "agentharness.cmd") status',
+      '& (Join-Path $env:AGENTHARNESS_BIN_DIR "harness3.cmd") status',
       'exit $LASTEXITCODE',
     ].join('\n')], options)
-    : await run('sh', ['-ec', 'curl -fsSL ' + baseUrl + '/install.sh | sh\n"$AGENTHARNESS_BIN_DIR/agentharness" status'], options)
+    : await run('sh', ['-ec', 'curl -fsSL ' + baseUrl + '/install.sh | sh\n"$AGENTHARNESS_BIN_DIR/harness3" status'], options)
   assert.match(check.stdout, /Live stopped/u)
   const { stdout } = await run(process.execPath, [
     join(import.meta.dirname, 'agentharness-portable-live-e2e.mjs'), join(install, 'current'),

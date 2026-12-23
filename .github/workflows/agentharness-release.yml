@@ -1,4 +1,4 @@
-name: AgentHarness Live release
+name: Harness³ Live release
 
 'on':
   push:
@@ -103,7 +103,7 @@ jobs:
           if gh release view "$tag" --json isDraft > release-state.json 2>/dev/null; then
             draft=$(node -p "JSON.parse(require('fs').readFileSync('release-state.json')).isDraft")
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "AgentHarness Live $VERSION" --generate-notes
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Harness³ Live $VERSION" --generate-notes
             draft=true
           fi
           if [ "$draft" = true ]; then

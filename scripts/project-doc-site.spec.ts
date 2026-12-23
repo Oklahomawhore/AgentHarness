@@ -369,7 +369,7 @@ describe('docsPages locale routes', () => {
       const projected = projectedPageContent(source, page)
       expect(projected).toContain('layout: false')
       expect(projected).toContain(`<LandingPage locale="${page.locale === 'root' ? 'zh' : 'en'}" />`)
-      expect(projected).toContain('title: AgentHarness')
+      expect(projected).toContain('title: Harness³')
       expect(projected).not.toContain('http-equiv: refresh')
     }
   })

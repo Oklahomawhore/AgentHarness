@@ -19,7 +19,7 @@ test('bootstrap runs the platform installer and returns its status', async () =>
     assert.equal(run().status, 0)
     assert.equal(run([], { AGENTHARNESS_TEST_EXIT: '7' }).status, 7)
     assert.equal(run(['--unknown']).status, 1)
-    assert.match(run(['--help']).stdout, /AgentHarness Live/)
+    assert.match(run(['--help']).stdout, /Harness³ Live/)
     assert.match(run(['--help']).stdout, /@sandboxbreak\/agentharness/)
   } finally {
     await rm(directory, { recursive: true, force: true })

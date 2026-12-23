@@ -1,4 +1,4 @@
-# Use AgentHarness Live
+# Use Harness³ Live
 
 English | [中文](index.zh.md)
 
@@ -6,17 +6,17 @@ Share a named task across tools. Live saves explicit task updates. Your question
 
 ## 1. Start Live
 
-Run `agentharness`, or use `start.cmd` on Windows and `./start.sh` on macOS or Linux from a portable archive. From a [source checkout](../../development.md), run `pnpm start`.
+Run `harness3`, or use `start.cmd` on Windows and `./start.sh` on macOS or Linux from a portable archive. From a [source checkout](../../development.md), run `pnpm start`.
 
 The terminal lists detected editors. Reload them if necessary. In Codex, open `/hooks`, verify the installation path and trust `UserPromptSubmit` and `Stop`. Only task names appear automatically. Use the Live tools for details.
 
 ## 2. Manage the background process
 
-Use `agentharness status` to check it. Run `agentharness` again to find newly installed tools. Use `agentharness stop` to stop sharing and remove unchanged Live entries. In a checkout, use `pnpm start status` and `pnpm start stop`. The [Live guide](../../../packages/collaboration/live-context/README.md) covers conflicts and manual settings.
+Use `harness3 status` to check it. Run `harness3` again to find newly installed tools. Use `harness3 stop` to stop sharing and remove unchanged Live entries. In a checkout, use `pnpm start status` and `pnpm start stop`. The [Live guide](../../../packages/collaboration/live-context/README.md) covers conflicts and manual settings.
 
 ## 3. Pair a phone or another computer
 
-On a trusted LAN or VPN, stop the current host and run `agentharness start --host 0.0.0.0` or `pnpm start --host 0.0.0.0`. Open the private `open.html` shortcut, choose **Connect device** and scan the QR code. Keep the computer awake. HTTP traffic is unencrypted. **Anyone with the invitation can read and write the entire history.**
+On a trusted LAN or VPN, stop the current host and run `harness3 start --host 0.0.0.0` or `pnpm start --host 0.0.0.0`. Open the private `open.html` shortcut, choose **Connect device** and scan the QR code. Keep the computer awake. HTTP traffic is unencrypted. **Anyone with the invitation can read and write the entire history.**
 
 ## 4. Check a handoff
 

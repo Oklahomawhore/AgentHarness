@@ -1,14 +1,14 @@
-# AgentHarness Live 发行
+# Harness³ Live 发行
 
 [English](public-release.md) | 中文
 
-本文说明 [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness) 的 Live 安装器、便携包和 npm 启动包。
+本文说明 [Oklahomawhore/harness3](https://github.com/Oklahomawhore/harness3) 的 Live 安装器、便携包和 npm 启动包。
 
 ## 用户安装
 
 `npx --yes @sandboxbreak/agentharness` 下载该 npm 版本指定的归档，安装前校验 SHA-256。npx 需要 Node.js。macOS 和 Linux 还需 curl、tar 和 sha256sum 或 shasum。Windows x64 需要 PowerShell 和 tar。归档内含 Node.js、`dsh --profile live` 运行时、手机页面和客户端适配器。直接下载便携包时，可在解压目录运行 `./start.sh` 或 `start.cmd`。
 
-运行 `agentharness`，在后台监听 `127.0.0.1:43127` 并自动配置已安装的编辑器。`agentharness status` 查看状态，`agentharness stop` 停止共享并撤回未经修改的配置。在可信局域网或 VPN 中连接其他设备时，用 `agentharness start --host 0.0.0.0` 重启，打开私有的本机入口。持有邀请链接即可读写全部共享历史。各客户端的设置见 [Live 指南](../packages/collaboration/live-context/README.zh.md)。
+Harness³ 安装器提供 `harness3` 命令。旧版 AgentHarness 使用 `agentharness`。运行 `harness3`，在后台监听 `127.0.0.1:43127` 并自动配置已安装的编辑器。`harness3 status` 查看状态，`harness3 stop` 停止共享并撤回未经修改的配置。在可信局域网或 VPN 中连接其他设备时，用 `harness3 start --host 0.0.0.0` 重启，打开私有的本机入口。持有邀请链接即可读写全部共享历史。各客户端的设置见 [Live 指南](../packages/collaboration/live-context/README.zh.md)。
 
 ## 自动发行
 
@@ -18,20 +18,20 @@
 
 如果已公开的 Release 缺少附件，可以手动运行同一工作流，填写成功的 tag run ID 作为 `repair_run_id`、稳定版本 tag 作为 `repair_tag`。修复 job 下载五个平台已通过的构建产物，重新生成 npm 启动包和校验文件，只上传缺失文件并核验附件名称。手动运行不会重新构建运行时，也不会发布新版本。
 
-npm 启动包的安装器从 `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/` 下载归档。要在本地生成待发布文件，可使用 `pnpm run pack:agentharness-portable` 构建的 Live 归档。
+npm 启动包的安装器从 `https://github.com/Oklahomawhore/harness3/releases/download/v<version>/` 下载归档。要在本地生成待发布文件，可使用 `pnpm run pack:agentharness-portable` 构建的 Live 归档。
 
 ```sh
 pnpm run stage:agentharness-npx -- \
   --artifact dist/agentharness-portable/agentharness-darwin-arm64.tgz \
   --out dist/agentharness-public-release \
-  --base-url https://github.com/Oklahomawhore/AgentHarness --github
+  --base-url https://github.com/Oklahomawhore/harness3 --github
 ```
 
 其他目标重复传入 `--artifact`。本地构建可通过 `AGENTHARNESS_RELEASE_VERSION` 指定发行版本，源码工作区包版本不变。静态托管时省略 `--github`。在可信局域网内，可用 `pnpm run serve:agentharness-portable` 通过 HTTP 分发安装器。私密的 Live 邀请需单独分享。
 
 ## npm 认证
 
-GitHub Release 自动发布不需要个人令牌，使用工作流的 `GITHUB_TOKEN`。npm 用户 `sandboxbreak` 拥有 `@sandboxbreak` scope。npm 的 Trusted Publisher 授权 `Oklahomawhore/AgentHarness` 的 `agentharness-release.yml` 直接发布 `@sandboxbreak/agentharness`。npm job 具有 `id-token: write` 权限，不接收 `NPM_TOKEN`；将仓库变量 `AGENTHARNESS_NPM_PUBLISH` 设为 `true` 即可在版本 tag 触发时启用它。
+GitHub Release 自动发布不需要个人令牌，使用工作流的 `GITHUB_TOKEN`。npm 用户 `sandboxbreak` 拥有 `@sandboxbreak` scope。更名后首次发布前，核对 npm 的 [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) 是否授权 `Oklahomawhore/harness3` 的 `agentharness-release.yml` 直接发布 `@sandboxbreak/agentharness`。npm job 具有 `id-token: write` 权限，不接收 `NPM_TOKEN`；将仓库变量 `AGENTHARNESS_NPM_PUBLISH` 设为 `true` 即可在版本 tag 触发时启用它。
 
 npm job 在 GitHub Release 成功后下载已发布的原始 tarball，核验 SHA256SUMS，再以 provenance 和 `latest` tag 发布。版本已存在时，只有 registry 完整性与发布包一致才通过。npm 失败不会删除 GitHub Release，配置修复后可重跑失败 job。npm 扫描新发布的版本时，公开安装可能需要等待数分钟。认证规则见 [npm Trusted Publishing 文档](https://docs.npmjs.com/trusted-publishers/)。
 

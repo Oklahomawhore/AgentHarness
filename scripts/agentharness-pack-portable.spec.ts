@@ -31,7 +31,7 @@ async function portableFixture(target = `${process.platform}-${process.arch}`): 
   return root
 }
 
-describe('AgentHarness portable release', () => {
+describe('Harness³ portable release', () => {
   it('parses an explicit output and safe defaults', () => {
     expect(parsePortableArguments(['--out', '/tmp/agentharness-artifact', '--skip-build'])).toEqual({
       out: resolve('/tmp/agentharness-artifact'), target: `${process.platform}-${process.arch}`, runtimeExecutable: undefined, runtimeLicense: undefined, skipBuild: true, dryRun: false,

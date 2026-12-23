@@ -88,7 +88,7 @@ function editToml(source: string, owned: Receipt, template: unknown, remove: boo
   } else if (current !== undefined) {
     throw new Error('existing server')
   }
-  const block = remove ? '' : '\n# AgentHarness Live\n' + z.string().parse(template).trimEnd() + '\n'
+  const block = remove ? '' : '\n# Harness³ Live\n' + z.string().parse(template).trimEnd() + '\n'
   const updated = previous ? source.replace(previous, () => block) : source + block
   parseToml(updated)
   if (remove) delete owned.entries.toml
