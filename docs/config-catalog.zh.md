@@ -951,7 +951,7 @@ export interface DevWorkbenchReadinessConfig {
 }
 ```
 
-Source: [`packages/host/dev-workbench/src/index.ts:63`](../packages/host/dev-workbench/src/index.ts)
+Source: [`packages/host/dev-workbench/src/index.ts:64`](../packages/host/dev-workbench/src/index.ts)
 
 <a id="deepseek-aidsh-host-directory-picker-browse"></a>
 
