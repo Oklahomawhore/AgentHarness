@@ -16,7 +16,7 @@ The [release workflow](../.github/workflows/agentharness-release.yml) publishes 
 
 The [portable workflow](../.github/workflows/agentharness-portable.yml) builds on macOS arm64/x64, Linux arm64/x64 and Windows x64. Each runner installs its own archive over loopback, verifies access to the mobile page and reads a note from another client using a generated MCP command. After all five pass, the release job uploads the archives, installers, npm tarball, manifest and SHA256SUMS to a draft GitHub Release, publishes it and checks the asset names.
 
-If the published Release is missing assets, dispatch the same workflow manually with the successful tag run ID as `repair_run_id` and its stable tag as `repair_tag`. The repair job downloads the five successful build artifacts, recreates the npm bootstrap and checksums, uploads only absent files, and verifies the asset names. Manual dispatch does not rebuild the runtime or publish a new version.
+If the published Release is missing assets, dispatch the same workflow manually with the successful tag run ID as `repair_run_id` and its stable tag as `repair_tag`. The repair job verifies that the release is public, checks out its tag and uses that version’s staging scripts to process the five original archives. It recreates the npm bootstrap and checksums, uploads only absent files and verifies the asset names. Manual dispatch does not rebuild the runtime or publish a new version.
 
 The npm bootstrap’s installers download archives from `https://github.com/Oklahomawhore/harness3/releases/download/v<version>/`. To reproduce staging locally, supply a Live archive from `pnpm run pack:agentharness-portable`.
 

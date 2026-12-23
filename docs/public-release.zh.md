@@ -16,7 +16,7 @@ Harness³ 安装器提供 `harness3` 命令。旧版 AgentHarness 使用 `agenth
 
 [便携包工作流](../.github/workflows/agentharness-portable.yml)在 macOS arm64/x64、Linux arm64/x64 和 Windows x64 上构建。各平台通过本机回环地址安装刚生成的归档，检查手机页面，并通过生成的 MCP 命令读取另一客户端写入的笔记。五个平台全部通过后，发行任务把归档、安装器、npm 包、清单和 SHA256SUMS 上传到 GitHub Release 草稿，发布并核对附件名称。
 
-如果已公开的 Release 缺少附件，可以手动运行同一工作流，填写成功的 tag run ID 作为 `repair_run_id`、稳定版本 tag 作为 `repair_tag`。修复 job 下载五个平台已通过的构建产物，重新生成 npm 启动包和校验文件，只上传缺失文件并核验附件名称。手动运行不会重新构建运行时，也不会发布新版本。
+如果已公开的 Release 缺少附件，可以手动运行同一工作流，填写成功的 tag run ID 作为 `repair_run_id`、稳定版本 tag 作为 `repair_tag`。修复任务先确认该版本已公开，再检出对应标签，用该版本的打包脚本处理五个平台的原始归档。随后重新生成 npm 启动包和校验文件，只上传缺失文件并核验附件名称。手动运行不会重新构建运行时，也不会发布新版本。
 
 npm 启动包的安装器从 `https://github.com/Oklahomawhore/harness3/releases/download/v<version>/` 下载归档。要在本地生成待发布文件，可使用 `pnpm run pack:agentharness-portable` 构建的 Live 归档。
 
