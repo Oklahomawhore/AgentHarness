@@ -73,7 +73,7 @@ echo '{"op":"send","text":"Keep the bell.","task":"opening"}' | pnpm dsh --profi
 
 ### Resume work
 
-Save a task with `live_send` and a short reusable name. The next directory includes names, the number omitted and a temporary `ref`. An agent selects relevant tasks with `live_read` and the current `ref`. Merely seeing the directory never selects a task.
+Create a task with `live_send` and a short name. The hook lists names, the omitted count and a temporary `ref`. Use `live_read` with this `ref` to select a task for the turn. Without `ref`, the read leaves every window’s progress check unchanged, even when another window uses the same client name. Live rejects a reference if it has expired or the client name differs from the one that received it.
 
 For each selected task, use `live_send` with the same `ref`, `task` and a short `text`. To acknowledge no change, omit `text` and set `status` to `unchanged`. This adds no entry. Use `done` with a final update to close the task. Posting new progress reopens it.
 

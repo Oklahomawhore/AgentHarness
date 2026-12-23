@@ -38,12 +38,10 @@ export class Live {
   }
 
   private selection(input: Extract<Request, { op: 'read' | 'send' }>) {
-    for (const round of this.rounds.values()) {
-      if (round.client !== input.client) continue
-      if (round.ref === input.ref) return round
-      if (!input.ref && input.op === 'read') throw new LiveError(400, 'Select a task using ref from the current Live hook')
-    }
     if (!input.ref) return
+    for (const round of this.rounds.values()) {
+      if (round.client === input.client && round.ref === input.ref) return round
+    }
     throw new LiveError(409, 'Use the Live ref from the current turn')
   }
 

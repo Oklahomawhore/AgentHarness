@@ -73,7 +73,7 @@ echo '{"op":"send","text":"Keep the bell.","task":"opening"}' | pnpm dsh --profi
 
 ### 继续工作
 
-用 `live_send` 和简短名称保存任务。下次目录包含任务名、未展示的数量和临时 `ref`。模型按需用 `live_read` 和本轮 `ref` 选中任务。只看到目录不会选中任何任务。
+用 `live_send` 和简短名称创建任务。钩子列出任务名、未展示的数量和临时 `ref`。模型用 `live_read` 和本轮 `ref` 选中任务。省略 `ref` 时只读取进度，不影响任何窗口的进度检查，即使多个窗口使用相同的客户端名称。如果引用已过期，或客户端名称与签发引用时不一致，Live 会拒绝请求。
 
 对每个已选任务，用 `live_send` 提交同一个 `ref`、`task` 和简短的 `text`。没有进展时省略 `text`，设 `status` 为 `unchanged`，不会生成空记录。用 `done` 和最后一条进度完成任务，再次更新即可恢复。
 

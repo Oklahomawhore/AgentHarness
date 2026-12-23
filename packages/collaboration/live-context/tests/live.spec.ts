@@ -122,6 +122,27 @@ async function tool(client: Client, name: string, args: Record<string, unknown>)
   return JSON.parse(text) as unknown
 }
 
+it('lets an MCP-only client read without selecting work in a hook window with the same label', async () => {
+  const host = await start()
+  const hooked = await host.connect('WorkBuddy')
+  const standalone = await host.connect('WorkBuddy')
+  await host.call(sendText('old'))
+  const begin = async () => directory((await host.editor('WorkBuddy', submit('w', 'test'))).hookSpecificOutput?.additionalContext)
+  const finish = () => host.editor('WorkBuddy', stop('w', 'private'))
+
+  const first = await begin()
+  expect(await tool(standalone, 'live_read', { task })).toMatchObject({ messages: [{ text: 'old' }] })
+  expect(await finish()).toEqual({})
+
+  const { ref } = await begin()
+  expect((await standalone.callTool({ name: 'live_read', arguments: { task, ref: first.ref } })).isError).toBe(true)
+  await tool(hooked, 'live_read', { task, ref })
+  await tool(standalone, 'live_send', { task, text: 'new' })
+  expect((await finish()).decision).toBe('block')
+  await tool(hooked, 'live_send', { task, ref, status: 'unchanged' })
+  expect(await finish()).toEqual({})
+})
+
 it('checks only selected tasks in the correct window and requests at most one continuation', async () => {
   const host = await start()
   const client = await host.connect('Codex')
@@ -155,6 +176,7 @@ it('never counts a failed write, another window or another task as progress', as
   const { ref } = directory((await host.editor('Codex', submit('w', 'test'))).hookSpecificOutput?.additionalContext)
   await tool(c, 'live_read', { ref, task })
   const wrong = await host.connect('Other')
+  expect((await wrong.callTool({ name: 'live_read', arguments: { task, ref } })).isError).toBe(true)
   expect((await wrong.callTool({ name: 'live_send', arguments: { task, ref, status: 'unchanged' } })).isError).toBe(true)
   expect((await c.callTool({ name: 'live_send', arguments: { task, ref } })).isError).toBe(true)
   await tool(c, 'live_send', { task: 'unrelated', text: 'new', ref })
@@ -185,7 +207,6 @@ it('Antigravity and Codex share only task names and independently fetch progress
   expect(JSON.stringify(response)).not.toMatch(/East and West|secret/)
   const { hookSpecificOutput } = z.object({ hookSpecificOutput: z.object({ additionalContext: z.string() }) }).parse(response)
   const selected = directory(hookSpecificOutput.additionalContext)
-  expect((await writer.callTool({ name: 'live_read', arguments: { task } })).isError).toBe(true)
   expect(await tool(writer, 'live_read', { task, ref: selected.ref })).toMatchObject({
     messages: [{ text: 'Only two stores' }, { text: 'East and West' }],
   })
