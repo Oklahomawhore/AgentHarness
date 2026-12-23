@@ -1,14 +1,14 @@
-# AgentHarness Live releases
+# Harness³ Live releases
 
 English | [中文](public-release.zh.md)
 
-This reference covers the Live installer, portable archives and npm bootstrap for [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness).
+This reference covers the Live installer, portable archives and npm bootstrap for [Oklahomawhore/harness3](https://github.com/Oklahomawhore/harness3).
 
 ## User installation
 
 `npx --yes @sandboxbreak/agentharness` downloads the archive pinned by that npm version and checks its SHA-256 digest before installation. Running npx requires Node.js. macOS and Linux also require curl, tar and either sha256sum or shasum. Windows x64 requires PowerShell and tar. The archive includes Node.js, the `dsh --profile live` runtime, mobile page and client adapters. A direct download can run from the extracted directory with `./start.sh` or `start.cmd`.
 
-Run `agentharness` to start the background host on `127.0.0.1:43127` and configure installed editors. Use `agentharness status` to check the host and `agentharness stop` to remove unchanged entries and stop sharing. For other devices on a trusted LAN or VPN, restart with `agentharness start --host 0.0.0.0` and open the private browser shortcut. Anyone with the invitation can read and write the shared history. See the [Live guide](../packages/collaboration/live-context/README.md) for client settings.
+The Harness³ installer provides `harness3`. Earlier AgentHarness releases use `agentharness`. Run `harness3` to start the background host on `127.0.0.1:43127` and configure installed editors. Use `harness3 status` to check the host and `harness3 stop` to remove unchanged entries and stop sharing. For other devices on a trusted LAN or VPN, restart with `harness3 start --host 0.0.0.0` and open the private browser shortcut. Anyone with the invitation can read and write the shared history. See the [Live guide](../packages/collaboration/live-context/README.md) for client settings.
 
 ## Automatic releases
 
@@ -16,22 +16,22 @@ The [release workflow](../.github/workflows/agentharness-release.yml) publishes 
 
 The [portable workflow](../.github/workflows/agentharness-portable.yml) builds on macOS arm64/x64, Linux arm64/x64 and Windows x64. Each runner installs its own archive over loopback, verifies access to the mobile page and reads a note from another client using a generated MCP command. After all five pass, the release job uploads the archives, installers, npm tarball, manifest and SHA256SUMS to a draft GitHub Release, publishes it and checks the asset names.
 
-If the published Release is missing assets, dispatch the same workflow manually with the successful tag run ID as `repair_run_id` and its stable tag as `repair_tag`. The repair job downloads the five successful build artifacts, recreates the npm bootstrap and checksums, uploads only absent files, and verifies the asset names. Manual dispatch does not rebuild the runtime or publish a new version.
+If the published Release is missing assets, dispatch the same workflow manually with the successful tag run ID as `repair_run_id` and its stable tag as `repair_tag`. The repair job verifies that the release is public, checks out its tag and uses that version’s staging scripts to process the five original archives. It recreates the npm bootstrap and checksums, uploads only absent files and verifies the asset names. Manual dispatch does not rebuild the runtime or publish a new version.
 
-The npm bootstrap’s installers download archives from `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/`. To reproduce staging locally, supply a Live archive from `pnpm run pack:agentharness-portable`.
+The npm bootstrap’s installers download archives from `https://github.com/Oklahomawhore/harness3/releases/download/v<version>/`. To reproduce staging locally, supply a Live archive from `pnpm run pack:agentharness-portable`.
 
 ```sh
 pnpm run stage:agentharness-npx -- \
   --artifact dist/agentharness-portable/agentharness-darwin-arm64.tgz \
   --out dist/agentharness-public-release \
-  --base-url https://github.com/Oklahomawhore/AgentHarness --github
+  --base-url https://github.com/Oklahomawhore/harness3 --github
 ```
 
 Repeat `--artifact` for other targets. Local builds can set `AGENTHARNESS_RELEASE_VERSION` without changing workspace package versions. Omit `--github` for static hosting. To share an installer over trusted LAN HTTP, use `pnpm run serve:agentharness-portable`. Share the private Live invitation separately.
 
 ## npm authentication
 
-Automatic GitHub Releases use the workflow's `GITHUB_TOKEN`, without a personal token. The npm user `sandboxbreak` owns the `@sandboxbreak` scope. npm's Trusted Publisher authorizes `Oklahomawhore/AgentHarness` and `agentharness-release.yml` to publish `@sandboxbreak/agentharness` directly. The npm job has `id-token: write` and does not receive `NPM_TOKEN`; set the repository variable `AGENTHARNESS_NPM_PUBLISH` to `true` to enable it on tag runs.
+Automatic GitHub Releases use the workflow's `GITHUB_TOKEN`, without a personal token. The npm user `sandboxbreak` owns the `@sandboxbreak` scope. Before the first npm release after the rename, verify that the package’s [Trusted Publisher](https://docs.npmjs.com/trusted-publishers/) authorizes `Oklahomawhore/harness3` and `agentharness-release.yml` to publish `@sandboxbreak/agentharness` directly. The npm job has `id-token: write` and does not receive `NPM_TOKEN`; set the repository variable `AGENTHARNESS_NPM_PUBLISH` to `true` to enable it on tag runs.
 
 The npm job downloads the exact released tarball after GitHub publication, checks SHA256SUMS and publishes with provenance and the `latest` tag. An existing version passes only when its registry integrity matches the released tarball. npm failure does not delete the GitHub Release; rerun the failed job after correcting authentication. Newly published versions may take several minutes to become installable while npm scans them. See [npm Trusted Publishing documentation](https://docs.npmjs.com/trusted-publishers/) for authentication rules.
 

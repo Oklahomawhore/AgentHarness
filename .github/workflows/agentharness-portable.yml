@@ -1,4 +1,4 @@
-name: AgentHarness Live portable acceptance
+name: Harness³ Live portable acceptance
 
 'on':
   workflow_dispatch: {}

@@ -60,7 +60,7 @@ async function portableArchive(root: string, version = '1.2.3', platform = proce
   await writeFile(join(payload, 'lib', 'bin.js'), 'console.log(JSON.stringify(process.argv.slice(2)))')
   await writeFile(join(payload, 'agentharness-portable.json'), `${JSON.stringify({
     formatVersion: 2, profile: 'live',
-    product: 'AgentHarness',
+    product: 'harness3',
     version,
     platform,
     arch,
@@ -95,7 +95,7 @@ async function runCommand(
   return { status, stdout, stderr }
 }
 
-describe('AgentHarness portable release staging', () => {
+describe('Harness³ portable release staging', () => {
   // Match the Windows coverage lane's process-case budget; the child owns its earlier deadline.
   it.skipIf(process.platform !== 'win32')('PowerShell archive paths accept tar roots and reject escapes', () => {
     const cases = [
@@ -170,10 +170,10 @@ describe('AgentHarness portable release staging', () => {
     const archive = join(fixture, 'unsupported.tgz')
     await mkdir(payload)
     await writeFile(join(payload, 'agentharness-portable.json'), JSON.stringify({
-      product: 'AgentHarness', version: '1.2.3', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' },
+      product: 'harness3', version: '1.2.3', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' },
     }))
     execFileSync('tar', ['-czf', archive, '-C', payload, '.'])
-    await expect(inspectPortableArchive(archive)).rejects.toThrow('not an AgentHarness Live archive')
+    await expect(inspectPortableArchive(archive)).rejects.toThrow('not a Harness³ Live archive')
   })
 
   it('stages separate shell and PowerShell installers for one cross-platform release', async () => {
@@ -223,15 +223,15 @@ describe('AgentHarness portable release staging', () => {
     const first = await runCommand('sh', ['-c', command], env)
     expect(first.status).toBe(0)
     expect(first.stderr).toContain('trusted-LAN HTTP')
-    expect(first.stdout).toContain('Installed AgentHarness 1.2.3')
-    const cli = await runCommand(join(bin, 'agentharness'), ['setup', '--out', 'with spaces'], env)
+    expect(first.stdout).toContain('Installed Harness³ 1.2.3')
+    const cli = await runCommand(join(bin, 'harness3'), ['setup', '--out', 'with spaces'], env)
     expect(JSON.parse(cli.stdout)).toEqual(['--profile', 'live', 'setup', '--out', 'with spaces'])
     const currentBefore = await readlink(join(data, 'agentharness', 'current'))
     const second = await runCommand('sh', ['-c', command], env)
     expect(second.status).toBe(0)
-    expect(second.stdout).toContain('Installed AgentHarness 1.2.3')
+    expect(second.stdout).toContain('Installed Harness³ 1.2.3')
     expect(await readlink(join(data, 'agentharness', 'current'))).toBe(currentBefore)
-    expect((await lstat(join(bin, 'agentharness'))).mode & 0o111).not.toBe(0)
+    expect((await lstat(join(bin, 'harness3'))).mode & 0o111).not.toBe(0)
 
     const upgradeRoot = join(fixture, 'upgrade')
     const upgradeArchive = await portableArchive(upgradeRoot, '1.2.4')
@@ -247,7 +247,7 @@ describe('AgentHarness portable release staging', () => {
     await listen(createLanReleaseServer(upgrade.output, upgradeToken), upgradePort)
     const upgraded = await runCommand('sh', ['-c', `curl -fsSL ${upgradeBaseUrl}/install.sh | sh`], env)
     expect(upgraded.status).toBe(0)
-    expect(upgraded.stdout).toContain('Installed AgentHarness 1.2.4')
+    expect(upgraded.stdout).toContain('Installed Harness³ 1.2.4')
     expect(await readlink(join(data, 'agentharness', 'current'))).toContain('versions/1.2.4-')
   })
 

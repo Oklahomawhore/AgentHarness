@@ -1,53 +1,63 @@
-# AgentHarness · 无感 handoff
+# ![Harness³](assets/harness3.webp)
 
 [English](README.md) | 中文
 
-**让不同 AI 工具、电脑和手机围绕同一个任务协作。**
+<p align="center"><strong>无感 handoff，让不同 AI 工具、同事和设备接着做同一个任务。</strong></p>
+<p align="center">
+  <a href="https://github.com/Oklahomawhore/harness3/actions/workflows/ci.yml"><img alt="主分支 CI" src="https://github.com/Oklahomawhore/harness3/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="docs/user/guide/index.zh.md"><img alt="快速上手" src="https://img.shields.io/badge/Guide-Quick_start-265DE8"></a>
+  <a href="docs/whitepaper.zh.md"><img alt="工作原理" src="https://img.shields.io/badge/Design-How_it_works-F05A2A"></a>
+  <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-F5BC18"></a>
+</p>
 
-给任务取个名字，同事就能从列表找到它，按需读决策、补进度。**普通对话留在原工具里。** Live 只保存主动写入具名任务的更新。
+**在 Codex 开始，在 Antigravity 接着做，拿起手机看结果。** Harness³ 在电脑上运行一个轻量服务 Live。给任务取个名字，换个工具就能找到你分享的决策、结果和待办。普通对话留在各自的窗口里。
 
-[接入工具和手机](packages/collaboration/live-context/README.zh.md) · [设计白皮书](docs/whitepaper.zh.md) · [参与贡献](CONTRIBUTING.zh.md)
+![销售在手机上划定青禾试点范围，FDE 在 Codex 写入 50 条中通过 41 条的结果，营销在 Antigravity 确认暂缓发布。](assets/handoff.zh.svg)
 
-## 从电脑开始
+<a id="run-from-source"></a>
+## 快速上手
 
-按[开发指南](docs/development.zh.md)准备源码环境，在仓库根目录启动 Live。
+在准备运行 Live 的电脑上安装 [Node.js 和 pnpm](docs/development.zh.md)。
 
 ```sh
+git clone https://github.com/Oklahomawhore/harness3.git
+cd harness3
+pnpm install
 pnpm start
 ```
 
-Live 自动发现 Codex、Antigravity、Claude Code、OpenCode 和 WorkBuddy，新的 DeepSeek Harness 会话也会接入。可以关闭终端。在 Codex 输入 `/hooks` 核对 Live 路径，信任 `UserPromptSubmit` 获取任务名，信任 `Stop` 启用进度检查。
-
-用 `pnpm start status` 查看状态，用 `pnpm start stop` 停止服务并撤回未经修改的 Live 配置。安装新工具后，再运行一次 `pnpm start` 就会重新扫描。
-
-**只有跨设备才需要配对。** 手机和电脑在同一可信局域网或 VPN 时，先停止本机服务，改用 `pnpm start --host 0.0.0.0`。在电脑上打开启动时列出的私有文件 `open.html`，选择「连接设备」扫码。持有链接即可读写全部共享历史。
-
-## 三个人怎么接着做
-
-| 谁在工作 | 发生了什么 |
-|---|---|
-| 销售在手机上 | 创建「青禾试点」，写明只看两家门店的物流工单，暂停对外宣传。|
-| FDE 在 Codex 里 | 选中「青禾试点」，读取范围，写入复核结果 41/50。|
-| 营销在 Antigravity 里 | 按名读取同一个任务，确认宣传仍暂停。没有新进展时可标记「无变化」。|
-
-模型用 `live_send` 创建任务，或用 `live_read` 选定任务。只看到目录不会触发检查。已选任务缺少进度时，支持继续执行的结束钩子最多提醒一次。已完成或 30 天未更新的任务退出默认列表，仍可搜索。
+Live 在后台常驻，自动发现 **Codex、Antigravity、Claude Code、OpenCode、WorkBuddy**，并接入新的 **DeepSeek Harness** 会话。在 Codex 打开 `/hooks`，核对 Live 的安装路径，按提示信任 `UserPromptSubmit` 和 `Stop`。已打开的编辑器可能需要重新加载。
 
 <a id="run"></a>
-## 其他运行方式
 
-从[发布页](https://github.com/Oklahomawhore/AgentHarness/releases)选择标有 Live 的便携包。解压后在 Windows 运行 `start.cmd`，在 macOS 或 Linux 运行 `./start.sh`。安装后直接运行 `agentharness`。详见[接力示例](docs/user/guide/index.zh.md)和[发行说明](docs/public-release.zh.md)。
+运行 `pnpm start status` 查看状态，安装新工具后用 `pnpm start` 重新发现，运行 `pnpm start stop` 断开连接。若使用[便携版](https://github.com/Oklahomawhore/harness3/releases)，请解压标有 Live 的包，在 Windows 运行 `start.cmd`，在 macOS 或 Linux 运行 `./start.sh`。安装命令见[发行指南](docs/public-release.zh.md)。
 
-## 项目与上游
+## 用三个窗口试一次协作
 
-AgentHarness 是由初创公司算法工程师 **Wangshu Zhu** 独立维护的项目。**本项目及作者均不隶属于 DeepSeek，也未获得 DeepSeek 的官方背书。**
+在每个窗口里提到同一个任务名。下面的试点和数据均为虚构示例。
 
-项目基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 和 [Cordis](https://github.com/cordiverse/cordis) 构建，保留上游包名与插件架构；[上游来源说明](UPSTREAM.zh.md)记录固定的版本和归属信息。模型访问使用你自己的凭据。
+| 工作场景 | 可以这样说 |
+| --- | --- |
+| 销售 · 手机 | “创建任务 **青禾试点**。范围是两家门店的物流工单。客户批准前暂停对外宣传。” |
+| FDE · Codex | “读取 **青禾试点**，补上抽检结果。50 条工单通过了 41 条，剩下 9 条待复核。” |
+| 营销 · Antigravity | “读取 **青禾试点**，现在能对外发布结果吗？如果进度没变，就标记本轮无变化。” |
 
-<a id="run-from-source"></a>
-## 参与和开发
+营销可以直接说清楚**为什么还不能发布**，无需翻看销售的聊天记录。三个窗口可以同时保持打开。
 
-从源码运行见[开发指南](docs/development.zh.md)。短期主题分支通过 PR（Pull Request）合入唯一开发主线 `main`；发布时为经过验证的提交打版本 tag。[贡献指南](CONTRIBUTING.zh.md)说明具体流程。欢迎提供可复现的上下文交接示例、安装问题报告，以及文档改进。在 [Issue](https://github.com/Oklahomawhore/AgentHarness/issues) 和 [PR](https://github.com/Oklahomawhore/AgentHarness/pulls) 中请移除密钥及私人数据。Agent 应遵守 [AGENTS.md](AGENTS.md)。
+## 哪些内容会共享
 
-## 许可证
+- **发现任务**。提问时，钩子只带入活跃任务名。已完成或 30 天没有更新的任务仍可用 `live_list` 搜索。
+- **选择任务**。模型用 `live_read` 读取指定任务，或用 `live_send` 创建任务。同一个窗口可以参与多个任务。
+- **更新进度**。只有主动提交的任务更新会进入共享记录。选中任务后若缺少进度，支持继续执行的结束钩子会提醒一次。模型也可以说明本轮无变化。
 
-[MIT](LICENSE) · AgentHarness 版权所有 © 2026 **Wangshu Zhu**。上游及第三方版权声明见 [Third-Party Notices](THIRD_PARTY_NOTICES.md)。
+## 连接手机或另一台电脑
+
+本机工具无需配对。在可信局域网或 VPN 内，先停止服务，再运行 `pnpm start --host 0.0.0.0`。打开启动时列出的私有 `open.html` 文件，选择「连接设备」。保持电脑唤醒。**持有邀请链接的人可以读写全部共享任务。** HTTP 流量未经加密。
+
+[客户端接入](packages/collaboration/live-context/README.zh.md) · [任务协议](docs/whitepaper.zh.md) · [参与贡献](CONTRIBUTING.zh.md) · [反馈问题](https://github.com/Oklahomawhore/harness3/issues)
+
+## 项目与许可
+
+Harness³ 原名 AgentHarness，由 **Wangshu Zhu** 独立维护，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 和 [Cordis](https://github.com/cordiverse/cordis) 构建。项目及作者均不隶属于 DeepSeek 或 Google，也未获得其官方背书。各工具沿用你自己的模型凭据。
+
+[MIT 许可证](LICENSE) · [上游来源](UPSTREAM.zh.md) · [第三方声明](THIRD_PARTY_NOTICES.md) · [Agent 指南](AGENTS.md)

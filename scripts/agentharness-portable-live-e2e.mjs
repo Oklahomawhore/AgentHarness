@@ -139,7 +139,7 @@ try {
   cli(['stop'])
   assert.match(cli(['status']), /Live stopped/u)
   assert.equal((await readFile(codex, 'utf8')).trim(), previous.trim())
-  process.stdout.write('AgentHarness Live passed Codex and Antigravity task checks, background, mobile, pipe, MCP and detach checks.\n')
+  process.stdout.write('Harness³ Live passed Codex and Antigravity task checks, background, mobile, pipe, MCP and detach checks.\n')
 } finally {
   await Promise.all(children.map(stop => stop()))
   cli(['stop'])

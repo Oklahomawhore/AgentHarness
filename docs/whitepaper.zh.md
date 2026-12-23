@@ -1,4 +1,4 @@
-# AgentHarness · 无感 handoff
+# Harness³ · 无感 handoff
 
 [English](whitepaper.md) | 中文
 
@@ -35,6 +35,6 @@ Live 只保存带任务名的显式更新。提问钩子获取活跃任务名和
 
 开发者可以参与本地基础、上下文分享设计、互操作实验与可复现评估。设计师和研究者可以帮助检验：系统是否在让参与保持清晰、自愿的同时，改善了理解。具体场景与失败案例，同代码一样是有价值的贡献。
 
-请阅读[贡献指南](../CONTRIBUTING.zh.md)与[开发指南](development.zh.md)。通过仓库 [Issues](https://github.com/Oklahomawhore/AgentHarness/issues) 讨论提案，使用合成示例，不提交私人会话或凭据。
+请阅读[贡献指南](../CONTRIBUTING.zh.md)与[开发指南](development.zh.md)。通过仓库 [Issues](https://github.com/Oklahomawhore/harness3/issues) 讨论提案，使用合成示例，不提交私人会话或凭据。
 
-AgentHarness 由 **Wangshu Zhu** 发起与维护。项目改动保留该署名，同时依照仓库 [MIT 许可证](../LICENSE)保留 DeepSeek 与第三方声明。项目帮助协作者在工具与 Session 之间传递有用的上下文，并让相关负责人掌握协作范围与权限。
+Harness³ 由 **Wangshu Zhu** 发起与维护。项目改动保留该署名，同时依照仓库 [MIT 许可证](../LICENSE)保留 DeepSeek 与第三方声明。项目帮助协作者在工具与 Session 之间传递有用的上下文，并让相关负责人掌握协作范围与权限。

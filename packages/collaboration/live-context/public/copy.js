@@ -1,7 +1,7 @@
 // @ts-check
 /** Browser strings. The selected locale covers accessible names and visible controls together. */
 const zh = {
-  title: 'AgentHarness Live · 无感 handoff',
+  title: 'Harness³ Live · 无感 handoff',
   join: '连接任务列表', consent: '连接后可读写全部任务进度。仅连接你信任的电脑。',
   nickname: '显示名', nicknamePhone: '我的手机', nicknameDesktop: '我的电脑', invite: '邀请链接',
   paste: '粘贴电脑提供的邀请链接', connect: '连接并共享', connecting: '正在连接…',
@@ -27,7 +27,7 @@ const zh = {
 
 /** @type {Record<keyof typeof zh, string>} */
 const en = {
-  title: 'AgentHarness Live · Seamless handoff',
+  title: 'Harness³ Live · Seamless handoff',
   join: 'Connect to shared tasks', consent: 'Everyone connected can read and update all tasks. Only join a computer you trust.',
   nickname: 'Display name', nicknamePhone: 'My phone', nicknameDesktop: 'My computer', invite: 'Invitation link',
   paste: 'Paste the invitation from your computer', connect: 'Connect and share', connecting: 'Connecting…',

@@ -1,6 +1,6 @@
 # Native npm release tooling
 
-This reference covers the `@deepseek-ai/node-addon-system` family. The [AgentHarness portable release](../../../docs/public-release.md) has its own artifacts and workflow; it does not publish this native npm family.
+This reference covers the `@deepseek-ai/node-addon-system` family. The [Harness³ portable release](../../../docs/public-release.md) has its own artifacts and workflow; it does not publish this native npm family.
 
 ## Versioning
 

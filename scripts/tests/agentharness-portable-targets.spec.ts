@@ -22,6 +22,9 @@ const directory = resolve(import.meta.dirname, '../../.github/workflows')
 const workflow = load(readFileSync(resolve(directory, 'agentharness-portable.yml'), 'utf8')) as {
   jobs: { live: Job }
 }
+const release = load(readFileSync(resolve(directory, 'agentharness-release.yml'), 'utf8')) as {
+  jobs: { build: { uses: string }; repair: { env: Record<string, string>; steps: Step[] } }
+}
 const job = workflow.jobs.live
 const targetVariable = '${{ matrix.target }}'
 
@@ -35,10 +38,19 @@ it('checks each Live archive on its own runner before publication', () => {
     { runner: 'macos-15-intel', target: 'darwin-x64' },
     { runner: 'windows-2025', target: 'win32-x64' },
   ])
-  const release = load(readFileSync(resolve(directory, 'agentharness-release.yml'), 'utf8')) as {
-    jobs: { build: { uses: string } }
-  }
   expect(release.jobs.build.uses).toBe('./.github/workflows/agentharness-portable.yml')
+})
+
+it('repairs published archives with the staging scripts from their own tag', () => {
+  const repair = release.jobs.repair
+  expect(repair.env.REPAIR_TAG).toBe('${{ inputs.repair_tag }}')
+  const validate = repair.steps.findIndex(step => step.run?.includes('gh release view "$REPAIR_TAG"'))
+  const checkout = repair.steps.findIndex(step => step.uses?.startsWith('actions/checkout@'))
+  const stage = repair.steps.findIndex(step => step.run?.includes('node scripts/agentharness-stage-npx.mjs'))
+  expect(validate).toBeGreaterThanOrEqual(0)
+  expect(checkout).toBeGreaterThan(validate)
+  expect(repair.steps[checkout]?.with?.ref).toBe('refs/tags/${{ inputs.repair_tag }}')
+  expect(stage).toBeGreaterThan(checkout)
 })
 
 it('uploads only the archive verified through the platform installer', () => {

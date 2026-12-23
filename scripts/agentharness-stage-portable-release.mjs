@@ -78,11 +78,11 @@ async function resetStageOutput(output) {
       if (error?.code === 'ENOENT') throw new Error(`refusing to replace unowned release output: ${output}`)
       throw error
     }
-    if (marker !== 'AgentHarness static release directory\n') throw new Error(`refusing to replace unowned release output: ${output}`)
+    if (marker !== 'Harness³ static release directory\n') throw new Error(`refusing to replace unowned release output: ${output}`)
     await rm(output, { recursive: true, force: true })
   }
   await mkdir(output, { recursive: true })
-  await writeFile(resolve(output, '.agentharness-release-root'), 'AgentHarness static release directory\n')
+  await writeFile(resolve(output, '.agentharness-release-root'), 'Harness³ static release directory\n')
 }
 
 async function sha256(path) {
@@ -100,8 +100,8 @@ export async function inspectPortableArchive(path) {
     throw new Error(`cannot read agentharness-portable.json from ${path}: ${error instanceof Error ? error.message : String(error)}`)
   }
   const manifest = JSON.parse(raw)
-  if (manifest.product !== 'AgentHarness' || manifest.profile !== 'live' || manifest.formatVersion !== 2 || typeof manifest.version !== 'string' || !/^[0-9A-Za-z][0-9A-Za-z.+-]*$/u.test(manifest.version)) {
-    throw new Error(`${path} is not an AgentHarness Live archive`)
+  if (manifest.product !== 'harness3' || manifest.profile !== 'live' || manifest.formatVersion !== 2 || typeof manifest.version !== 'string' || !/^[0-9A-Za-z][0-9A-Za-z.+-]*$/u.test(manifest.version)) {
+    throw new Error(`${path} is not a Harness³ Live archive`)
   }
   const target = portableTarget(manifest.platform, manifest.arch)
   const expectedNode = `runtime/${manifest.platform === 'win32' ? 'node.exe' : 'node'}`
@@ -132,7 +132,7 @@ export function renderInstallScript({ baseUrl, version, artifacts, artifactBaseU
     `base_url=${shellLiteral(normalizedBaseUrl)}`,
     `version=${shellLiteral(version)}`,
     '',
-    'fail() { printf \'agentharness installer: %s\\n\' "$*" >&2; exit 1; }',
+    'fail() { printf \'harness3 installer: %s\\n\' "$*" >&2; exit 1; }',
     'need() { command -v "$1" >/dev/null 2>&1 || fail "missing required command: $1"; }',
     'case "$base_url" in http://*) printf \'Warning: installing over trusted-LAN HTTP; the connection does not authenticate the release server.\\n\' >&2 ;; esac',
     '',
@@ -156,7 +156,7 @@ export function renderInstallScript({ baseUrl, version, artifacts, artifactBaseU
     'target="$os-$arch"',
     'case "$target" in',
     ...targetCases,
-    '  *) fail "no AgentHarness $version artifact was published for $target" ;;',
+    '  *) fail "no Harness³ $version artifact was published for $target" ;;',
     'esac',
     '',
     'install_root=${AGENTHARNESS_INSTALL_ROOT:-${XDG_DATA_HOME:-$HOME/.local/share}/agentharness}',
@@ -167,7 +167,7 @@ export function renderInstallScript({ baseUrl, version, artifacts, artifactBaseU
     'trap cleanup EXIT HUP INT TERM',
     'archive_path="$temp_dir/$archive"',
     '',
-    'printf \'Downloading AgentHarness %s for %s...\\n\' "$version" "$target"',
+    'printf \'Downloading Harness³ %s for %s...\\n\' "$version" "$target"',
     `curl -fsSL --retry 2 --connect-timeout 10 --max-time 300 ${shellLiteral(archiveBaseUrl)}/"$archive" -o "$archive_path"`,
     'if command -v sha256sum >/dev/null 2>&1; then',
     '  checksum_output=$(sha256sum "$archive_path")',
@@ -194,7 +194,7 @@ export function renderInstallScript({ baseUrl, version, artifacts, artifactBaseU
     "import { readFileSync } from 'node:fs'",
     'const [path, version, platform, arch] = process.argv.slice(2)',
     "const manifest = JSON.parse(readFileSync(path, 'utf8'))",
-    "if (manifest.product !== 'AgentHarness' || manifest.profile !== 'live' || manifest.formatVersion !== 2 || manifest.version !== version || manifest.platform !== platform || manifest.arch !== arch) process.exit(1)",
+    "if (manifest.product !== 'harness3' || manifest.profile !== 'live' || manifest.formatVersion !== 2 || manifest.version !== version || manifest.platform !== platform || manifest.arch !== arch) process.exit(1)",
     "if (manifest.runtime?.node !== 'runtime/node') process.exit(1)",
     'AGENTHARNESS_MANIFEST_CHECK',
     'then',
@@ -231,10 +231,10 @@ export function renderInstallScript({ baseUrl, version, artifacts, artifactBaseU
     'exec "$install_root/current/runtime/node" "$install_root/current/lib/bin.js" --profile live "$@"',
     'AGENTHARNESS_SHIM',
     'chmod 755 "$shim_tmp"',
-    'mv -f "$shim_tmp" "$bin_dir/agentharness"',
+    'mv -f "$shim_tmp" "$bin_dir/harness3"',
     '',
-    'command_path="$bin_dir/agentharness"',
-    'printf \'Installed AgentHarness %s at %s\\n\' "$version" "$release_dir"',
+    'command_path="$bin_dir/harness3"',
+    'printf \'Installed Harness³ %s at %s\\n\' "$version" "$release_dir"',
     'case ":$PATH:" in *":$bin_dir:"*) ;; *) printf \'Add %s to PATH, or use %s directly.\\n\' "$bin_dir" "$command_path" ;; esac',
     'printf \'Run %s to connect local editors in the background. Use %s stop to disconnect.\\n\' "$command_path" "$command_path"',
     '',
@@ -251,7 +251,7 @@ export function renderPowerShellInstallScript({ baseUrl, version, artifacts, art
   if (!/^agentharness-win32-x64\.tgz$/u.test(artifact.file)) throw new Error('invalid archive filename for win32-x64')
   if (!/^[0-9a-f]{64}$/u.test(artifact.sha256)) throw new Error('invalid SHA-256 for win32-x64')
   return [
-    '# AgentHarness immutable Windows x64 installer.',
+    '# Harness³ immutable Windows x64 installer.',
     '$ErrorActionPreference = "Stop"',
     '$ProgressPreference = "SilentlyContinue"',
     `$BaseUrl = ${powershellLiteral(normalizedBaseUrl)}`,
@@ -267,7 +267,7 @@ export function renderPowerShellInstallScript({ baseUrl, version, artifacts, art
     'New-Item -ItemType Directory -Path $TempDir | Out-Null',
     'try {',
     '  $ArchivePath = Join-Path $TempDir $Archive',
-    '  Write-Host "Downloading AgentHarness $Version for win32-x64..."',
+    '  Write-Host "Downloading Harness³ $Version for win32-x64..."',
     `  Invoke-WebRequest -UseBasicParsing -Uri (${powershellLiteral(archiveBaseUrl + "/")} + $Archive) -OutFile $ArchivePath`,
     '  $Hash = [Security.Cryptography.SHA256]::Create()',
     '  $Stream = [IO.File]::OpenRead($ArchivePath)',
@@ -288,7 +288,7 @@ export function renderPowerShellInstallScript({ baseUrl, version, artifacts, art
     '  $CommandEntry = Join-Path $Payload "lib/bin.js"',
     '  foreach ($Required in @($NodePath, $CommandEntry)) { if (-not (Test-Path -LiteralPath $Required -PathType Leaf)) { throw "archive is missing $Required" } }',
     '  $Portable = Get-Content -LiteralPath (Join-Path $Payload "agentharness-portable.json") -Raw | ConvertFrom-Json',
-    '  if ($Portable.product -ne "AgentHarness" -or $Portable.profile -ne "live" -or $Portable.formatVersion -ne 2 -or $Portable.version -ne $Version -or $Portable.platform -ne "win32" -or $Portable.arch -ne "x64" -or $Portable.runtime.node -ne "runtime/node.exe") { throw "portable manifest does not match the selected release" }',
+    '  if ($Portable.product -ne "harness3" -or $Portable.profile -ne "live" -or $Portable.formatVersion -ne 2 -or $Portable.version -ne $Version -or $Portable.platform -ne "win32" -or $Portable.arch -ne "x64" -or $Portable.runtime.node -ne "runtime/node.exe") { throw "portable manifest does not match the selected release" }',
     '  New-Item -ItemType Directory -Force -Path $VersionsDir, $BinDir | Out-Null',
     '  $ReleaseId = "$Version-win32-x64-$ExpectedSha"',
     '  $ReleaseDir = Join-Path $VersionsDir $ReleaseId',
@@ -303,14 +303,14 @@ export function renderPowerShellInstallScript({ baseUrl, version, artifacts, art
     '    Remove-Item -LiteralPath $Current -Force',
     '  }',
     '  Move-Item -LiteralPath $CurrentNext -Destination $Current',
-    '  $CommandPath = Join-Path $BinDir "agentharness.cmd"',
+    '  $CommandPath = Join-Path $BinDir "harness3.cmd"',
     '  $Shim = "@echo off`r`n`"$Current\\runtime\\node.exe`" `"$Current\\lib/bin.js`" --profile live %*`r`n"',
     '  [IO.File]::WriteAllText($CommandPath, $Shim, [Text.UTF8Encoding]::new($false))',
     '  $UserPath = [Environment]::GetEnvironmentVariable("Path", "User")',
     '  $PathParts = @($UserPath -split ";" | Where-Object { $_ })',
     '  if (-not $env:AGENTHARNESS_BIN_DIR -and -not ($PathParts | Where-Object { $_.TrimEnd("\\") -ieq $BinDir.TrimEnd("\\") })) { [Environment]::SetEnvironmentVariable("Path", (($PathParts + $BinDir) -join ";"), "User") }',
     '  if (-not (($env:Path -split ";") | Where-Object { $_.TrimEnd("\\") -ieq $BinDir.TrimEnd("\\") })) { $env:Path = "$BinDir;$env:Path" }',
-    '  Write-Host "Installed AgentHarness $Version at $ReleaseDir"',
+    '  Write-Host "Installed Harness³ $Version at $ReleaseDir"',
     '  Write-Host "Run $CommandPath to connect local editors in the background. Use $CommandPath stop to disconnect."',
     '} finally {',
     '  if (Test-Path -LiteralPath $TempDir) { Remove-Item -LiteralPath $TempDir -Recurse -Force }',
@@ -364,7 +364,7 @@ export async function stagePortableRelease(options) {
   const versionDirectory = resolve(output, 'releases', version)
   await mkdir(versionDirectory, { recursive: true })
   for (const item of inspected) await cp(item.path, resolve(versionDirectory, artifacts[item.target].file))
-  const manifest = { formatVersion: 4, profile: 'live', product: 'AgentHarness', version, artifacts }
+  const manifest = { formatVersion: 4, profile: 'live', product: 'harness3', version, artifacts }
   await writeFile(resolve(versionDirectory, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`)
   const installers = {}
   if (Object.keys(artifacts).some(target => /^(?:darwin|linux)-/u.test(target))) {
@@ -382,7 +382,7 @@ const invokedPath = process.argv[1]
 if (invokedPath !== undefined && import.meta.url === pathToFileURL(resolve(invokedPath)).href) {
   stagePortableRelease(parseStageArguments(process.argv.slice(2))).then((result) => {
     const installers = [result.installers.shell === undefined ? undefined : `Shell installer: ${result.baseUrl}/install.sh`, result.installers.powershell === undefined ? undefined : `PowerShell installer: ${result.baseUrl}/install.ps1`].filter(Boolean)
-    process.stdout.write(`AgentHarness release ${result.version}: ${result.output}\n${installers.join('\n')}\n`)
+    process.stdout.write(`Harness³ release ${result.version}: ${result.output}\n${installers.join('\n')}\n`)
   }).catch((error) => {
     process.stderr.write(`agentharness-stage-portable-release: ${error instanceof Error ? error.message : String(error)}\n`)
     process.exitCode = 1

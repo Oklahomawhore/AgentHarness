@@ -1,4 +1,4 @@
-# AgentHarness Live
+# Harness³ Live
 
 English | [中文](README.zh.md)
 

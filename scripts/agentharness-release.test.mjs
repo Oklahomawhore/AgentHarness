@@ -8,15 +8,15 @@ import { join } from 'node:path'
 import { parseStageArguments, renderInstallScript, renderPowerShellInstallScript, stagePortableRelease } from './agentharness-stage-portable-release.mjs'
 import { assertReleaseCommitOnMain, versionFromReleaseRef } from './agentharness-release-ref.mjs'
 
-const baseUrl = 'https://github.com/Oklahomawhore/AgentHarness'
+const baseUrl = 'https://github.com/Oklahomawhore/harness3'
 const artifacts = Object.fromEntries(['darwin-arm64', 'linux-x64', 'win32-x64'].map(target => [target, { file: `agentharness-${target}.tgz`, sha256: 'a'.repeat(64), size: 10 }]))
-test('AgentHarness release identity accepts only stable version tags', () => {
+test('Harness³ release identity accepts only stable version tags', () => {
   assert.equal(versionFromReleaseRef('refs/tags/v0.1.9'), '0.1.9')
   for (const ref of ['refs/heads/main', 'refs/tags/v0.01.9', 'refs/tags/v0.1.9-rc.1', 'refs/tags/vnext']) {
     assert.throws(() => versionFromReleaseRef(ref), /stable vMAJOR\.MINOR\.PATCH tag/)
   }
 })
-test('AgentHarness release commit must be checked out and reachable from main', async () => {
+test('Harness³ release commit must be checked out and reachable from main', async () => {
   const root = await mkdtemp(join(tmpdir(), 'agentharness-release-ref-'))
   const git = (...args) => {
     const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' })
@@ -26,7 +26,7 @@ test('AgentHarness release commit must be checked out and reachable from main', 
   try {
     git('init', '-q')
     git('symbolic-ref', 'HEAD', 'refs/heads/main')
-    git('config', 'user.name', 'AgentHarness Test')
+    git('config', 'user.name', 'Harness³ Test')
     git('config', 'user.email', 'agentharness-test@example.invalid')
     await writeFile(join(root, 'release.txt'), 'base\n')
     git('add', 'release.txt')
@@ -49,6 +49,7 @@ test('GitHub downloads pin a release tag on both installer platforms', () => {
   const options = { baseUrl, version: '0.1.7', artifacts, artifactBaseUrl: `${baseUrl}/releases/download/v0.1.7` }
   for (const render of [renderInstallScript, renderPowerShellInstallScript]) {
     const script = render(options)
+    assert.ok(script.includes(render === renderInstallScript ? '$bin_dir/harness3' : 'harness3.cmd'))
     assert.ok(script.includes(`${baseUrl}/releases/download/v0.1.7/`) || script.includes(`${baseUrl}/releases/download/v0.1.7'`))
     assert.ok(script.includes('a'.repeat(64)))
     assert.throws(() => render({ ...options, artifactBaseUrl: 'http://untrusted.example.com' }), /HTTPS/)
@@ -71,7 +72,7 @@ test('staging without installed dependencies generates a packable npm bootstrap 
     for (const name of ['package.json', 'LICENSE']) await cp(join(import.meta.dirname, '..', name), join(checkout, name))
     const payload = join(root, 'payload')
     await mkdir(payload)
-    await writeFile(join(payload, 'agentharness-portable.json'), JSON.stringify({ product: 'AgentHarness', formatVersion: 2, profile: 'live', version: '0.1.7', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' } }))
+    await writeFile(join(payload, 'agentharness-portable.json'), JSON.stringify({ product: 'harness3', formatVersion: 2, profile: 'live', version: '0.1.7', platform: 'linux', arch: 'x64', runtime: { node: 'runtime/node' } }))
     const archive = join(root, 'portable.tgz')
     const tar = spawnSync('tar', ['-czf', archive, '-C', payload, '.'], { encoding: 'utf8' })
     assert.equal(tar.status, 0, tar.stderr)
@@ -81,9 +82,11 @@ test('staging without installed dependencies generates a packable npm bootstrap 
     const pkg = JSON.parse(await readFile(join(output, 'npm/package.json'), 'utf8'))
     assert.equal(pkg.name, '@sandboxbreak/agentharness')
     assert.equal(pkg.version, '0.1.7')
+    assert.equal(pkg.repository.url, `git+${baseUrl}.git`)
+    assert.match(pkg.description, /^Harness³ Live/u)
     assert.equal(pkg.dependencies, undefined)
     assert.deepEqual(pkg.files, ['bin.mjs', 'install.sh'])
-    assert.deepEqual(pkg.bin, { agentharness: 'bin.mjs' })
+    assert.deepEqual(pkg.bin, { harness3: 'bin.mjs' })
     assert.equal(pkg.author, 'Wangshu Zhu')
     const npm = process.platform === 'win32' ? [process.execPath, join(process.execPath, '../node_modules/npm/bin/npm-cli.js')] : ['npm']
     const pack = spawnSync(npm[0], [...npm.slice(1), 'pack', './npm', '--json', '--ignore-scripts', '--pack-destination', root], { cwd: output, encoding: 'utf8' })

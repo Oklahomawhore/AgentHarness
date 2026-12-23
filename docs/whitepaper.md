@@ -1,4 +1,4 @@
-# AgentHarness · Seamless handoff
+# Harness³ · Seamless handoff
 
 English | [中文](whitepaper.zh.md)
 
@@ -35,6 +35,6 @@ Verify that unrelated chats create no updates, a selection in one window does no
 
 Developers can contribute to the local foundation, context-sharing design, interoperability experiments, and reproducible evaluations. Designers and researchers can help test whether the system improves understanding while keeping participation legible and voluntary. Concrete scenarios and failure cases are useful contributions alongside code.
 
-Use the [contribution guide](../CONTRIBUTING.md) and [development guide](development.md). Discuss proposals through the repository's [Issues](https://github.com/Oklahomawhore/AgentHarness/issues), using synthetic examples instead of private conversations or credentials.
+Use the [contribution guide](../CONTRIBUTING.md) and [development guide](development.md). Discuss proposals through the repository's [Issues](https://github.com/Oklahomawhore/harness3/issues), using synthetic examples instead of private conversations or credentials.
 
-AgentHarness is initiated and maintained by **Wangshu Zhu**. Its modifications retain that attribution alongside DeepSeek and third-party notices under the repository's [MIT license](../LICENSE). The aim is to help collaborators carry useful context between their tools and sessions while keeping collaboration scope and authority with the people responsible.
+Harness³ is initiated and maintained by **Wangshu Zhu**. Its modifications retain that attribution alongside DeepSeek and third-party notices under the repository's [MIT license](../LICENSE). The aim is to help collaborators carry useful context between their tools and sessions while keeping collaboration scope and authority with the people responsible.

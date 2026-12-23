@@ -51,7 +51,7 @@ Setup is complete when `pnpm run typecheck` exits successfully.
 
 <a id="agentharness-branch-workflow"></a>
 
-### AgentHarness branch workflow
+### Harness³ branch workflow
 
 `main` is the default branch and the only long-lived development line. It contains reviewed work for the next version; published tags and artifacts identify released versions. Contributors create short-lived `feature/<topic>`, `fix/<topic>`, or `docs/<topic>` branches from current `origin/main`; agents use `codex/<topic>` unless another name is requested. Ordinary pull requests target `main`. The workflow has no `develop` integration branch, dated release-candidate branches, or release back-merges.
 
@@ -64,13 +64,13 @@ A release owner selects an exact reviewed commit reachable from `origin/main`, v
 ```sh
 git fetch origin main --tags
 git merge-base --is-ancestor <verified-main-commit-sha> origin/main
-git tag -a v1.2.3 <verified-main-commit-sha> -m "AgentHarness v1.2.3"
+git tag -a v1.2.3 <verified-main-commit-sha> -m "Harness³ v1.2.3"
 git push origin v1.2.3
 ```
 
-The ancestry command must succeed before tagging. The tag push starts a new release in the [AgentHarness release workflow](../.github/workflows/agentharness-release.yml); branch pushes and pull requests do not. Never move or reuse a published tag. The workflow retains its manual repair path for existing Release assets. The [release guide](public-release.md) owns artifact and npm publication details. Keyless CI validates pull requests and main pushes; publication remains owned by the tag or manual release workflows.
+The ancestry command must succeed before tagging. The tag push starts a new release in the [Harness³ release workflow](../.github/workflows/agentharness-release.yml); branch pushes and pull requests do not. Never move or reuse a published tag. The workflow retains its manual repair path for existing Release assets. The [release guide](public-release.md) owns artifact and npm publication details. Keyless CI validates pull requests and main pushes; publication remains owned by the tag or manual release workflows.
 
-AgentHarness currently maintains one development line. Supporting an older version independently would require a separate maintenance policy and a release-guard change: the current guard rejects commits outside `main`. The [single-main decision](../.agents/notes/implemented/process/2026-09-26-agentharness-single-main-development.md) records this scope and its trade-offs.
+Harness³ currently maintains one development line. Supporting an older version independently would require a separate maintenance policy and a release-guard change: the current guard rejects commits outside `main`. The [single-main decision](../.agents/notes/implemented/process/2026-09-26-agentharness-single-main-development.md) records this scope and its trade-offs.
 
 ### TypeScript project layout
 
@@ -155,7 +155,7 @@ Contributors can opt into the comprehensive local gate set with `pnpm run check:
 
 The keyless [CI workflow](../.github/workflows/ci.yml) groups independent gates into broad lanes and runs a smaller compatibility signal across supported Node versions. Artifact consumers wait for one build within their lane. Required benchmarks run separately on standard GitHub-hosted Linux; the [benchmark runner decision](../.agents/notes/implemented/testing/2026-09-06-standard-hosted-benchmark-runner.md) owns routing and the job timeout. The separate real-API workflow runs `pnpm run test:e2e` with its configured worker bound. See [scripts/run-gates.ts](../scripts/run-gates.ts) and the workflow files for the current gate and job inventory.
 
-AgentHarness uses standard GitHub-hosted runners for automatic validation. Native Windows and all five standalone runtime targets contribute to the required verdict; model-account calls and publication remain outside CI. The [hosted CI decision](../.agents/notes/implemented/process/2026-10-25-agentharness-hosted-ci.md) owns this deployment choice. Separate release workflows retain their own artifact and wheel validation requirements.
+Harness³ uses standard GitHub-hosted runners for automatic validation. Native Windows and all five standalone runtime targets contribute to the required verdict; model-account calls and publication remain outside CI. The [hosted CI decision](../.agents/notes/implemented/process/2026-10-25-agentharness-hosted-ci.md) owns this deployment choice. Separate release workflows retain their own artifact and wheel validation requirements.
 
 ### Daily commands
 

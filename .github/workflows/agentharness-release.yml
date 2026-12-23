@@ -1,4 +1,4 @@
-name: AgentHarness Live release
+name: Harness³ Live release
 
 'on':
   push:
@@ -103,7 +103,7 @@ jobs:
           if gh release view "$tag" --json isDraft > release-state.json 2>/dev/null; then
             draft=$(node -p "JSON.parse(require('fs').readFileSync('release-state.json')).isDraft")
           else
-            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "AgentHarness Live $VERSION" --generate-notes
+            gh release create "$tag" --target "$GITHUB_SHA" --draft --title "Harness³ Live $VERSION" --generate-notes
             draft=true
           fi
           if [ "$draft" = true ]; then
@@ -170,8 +170,20 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      REPAIR_TAG: ${{ inputs.repair_tag }}
     steps:
+      - name: Verify the published tag before checking out its release tooling
+        shell: bash
+        run: |
+          if [[ ! "$REPAIR_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a stable version tag, got $REPAIR_TAG" >&2
+            exit 1
+          fi
+          gh release view "$REPAIR_TAG" --json isDraft --jq '.isDraft' | grep -Fxq false
       - uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ inputs.repair_tag }}
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
@@ -185,18 +197,13 @@ jobs:
       - name: Restore and verify published assets
         shell: bash
         run: |
-          tag='${{ inputs.repair_tag }}'
-          if [[ ! "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "Expected a stable version tag, got $tag" >&2
-            exit 1
-          fi
+          tag="$REPAIR_TAG"
           version="${tag#v}"
           archives=(dist/agentharness-artifacts/agentharness-*.tgz)
           if [ "${#archives[@]}" -ne 5 ]; then
             echo "Expected five portable archives, found ${#archives[@]}" >&2
             exit 1
           fi
-          gh release view "$tag" --json isDraft --jq '.isDraft' | grep -Fxq false
           args=()
           for archive in "${archives[@]}"; do args+=(--artifact "$archive"); done
           node scripts/agentharness-stage-npx.mjs "${args[@]}" --github \

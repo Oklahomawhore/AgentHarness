@@ -4,7 +4,7 @@ import { withBase } from 'vitepress'
 
 const props = defineProps<{ locale: 'zh' | 'en' }>()
 
-const repository = 'https://github.com/Oklahomawhore/AgentHarness'
+const repository = 'https://github.com/Oklahomawhore/harness3'
 const devices = ['coffee', 'gaming', 'working', 'reading', 'music', 'resting']
 const translations = {
   zh: {
@@ -14,7 +14,7 @@ const translations = {
       { label: '找回任务', href: '#memory' },
     ],
     docs: '接入指南',
-    eyebrow: 'AGENTHARNESS LIVE',
+    eyebrow: 'HARNESS³ LIVE',
     titleStart: '同一个任务',
     titleAccent: '无感 handoff',
     titleEnd: '随时接手。',
@@ -70,7 +70,7 @@ const translations = {
       { label: 'Find a task', href: '#memory' },
     ],
     docs: 'Setup guide',
-    eyebrow: 'AGENTHARNESS LIVE',
+    eyebrow: 'HARNESS³ LIVE',
     titleStart: 'Seamless',
     titleAccent: 'handoff',
     titleEnd: 'across tools.',
@@ -139,9 +139,9 @@ function moveAtmosphere(event: PointerEvent): void {
 <template>
   <div class="agentharness-site">
     <header class="agentharness-nav">
-      <a class="agentharness-brand" :href="homeLink" aria-label="AgentHarness home">
-        <span class="agentharness-brand-mark">AH</span>
-        <span class="agentharness-brand-name">AgentHarness</span>
+      <a class="agentharness-brand" :href="homeLink" aria-label="Harness³">
+        <span class="agentharness-brand-mark">H³</span>
+        <span class="agentharness-brand-name">Harness³</span>
       </a>
       <nav class="agentharness-nav-links" :aria-label="locale === 'zh' ? '主页导航' : 'Home navigation'">
         <a v-for="item in copy.nav" :key="item.href" :href="item.href">{{ item.label }}</a>
@@ -207,7 +207,7 @@ function moveAtmosphere(event: PointerEvent): void {
             <div class="agentharness-star-harness">
               <i class="agentharness-star-ring agentharness-star-ring-a" />
               <i class="agentharness-star-ring agentharness-star-ring-b" />
-              <span>AgentHarness</span>
+              <span>Harness³</span>
               <strong>LIVE</strong>
               <small>SHARED TASKS</small>
             </div>
@@ -311,7 +311,7 @@ function moveAtmosphere(event: PointerEvent): void {
 
       <section class="agentharness-vision">
         <div class="agentharness-vision-wash" aria-hidden="true"><i /><i /><i /></div>
-        <p class="agentharness-section-label">AGENTHARNESS LIVE</p>
+        <p class="agentharness-section-label">HARNESS³ LIVE</p>
 
         <h2>{{ copy.vision.title }}</h2>
         <p class="agentharness-vision-body">{{ copy.vision.body }}</p>
@@ -321,8 +321,8 @@ function moveAtmosphere(event: PointerEvent): void {
     </main>
 
     <footer class="agentharness-footer">
-      <a class="agentharness-brand" :href="homeLink"><span class="agentharness-brand-mark">AH</span><span class="agentharness-brand-name">AgentHarness</span></a>
-      <p>© {{ new Date().getFullYear() }} AgentHarness</p>
+      <a class="agentharness-brand" :href="homeLink"><span class="agentharness-brand-mark">H³</span><span class="agentharness-brand-name">Harness³</span></a>
+      <p>© {{ new Date().getFullYear() }} Harness³</p>
       <div><a :href="guideLink">{{ copy.docs }}</a><a :href="repository">GitHub ↗</a></div>
     </footer>
   </div>

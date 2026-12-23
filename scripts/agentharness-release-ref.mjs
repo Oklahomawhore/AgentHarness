@@ -1,4 +1,4 @@
-/** Validate the tag and source commit selected for an AgentHarness release. */
+/** Validate the tag and source commit selected for a Harness³ release. */
 import { appendFileSync } from 'node:fs'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -12,7 +12,7 @@ const releaseRef = /^refs\/tags\/v((?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*
  */
 export function versionFromReleaseRef(ref) {
   const match = releaseRef.exec(ref)
-  if (!match) throw new Error(`AgentHarness release requires a stable vMAJOR.MINOR.PATCH tag: ${ref}`)
+  if (!match) throw new Error(`Harness³ release requires a stable vMAJOR.MINOR.PATCH tag: ${ref}`)
   return match[1]
 }
 
@@ -33,6 +33,6 @@ export function assertReleaseCommitOnMain(commit, options = {}) {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const version = versionFromReleaseRef(process.env.GITHUB_REF)
   assertReleaseCommitOnMain(process.env.GITHUB_SHA)
-  if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT is required for AgentHarness release identity')
+  if (!process.env.GITHUB_OUTPUT) throw new Error('GITHUB_OUTPUT is required for Harness³ release identity')
   appendFileSync(process.env.GITHUB_OUTPUT, `version=${version}\n`)
 }
