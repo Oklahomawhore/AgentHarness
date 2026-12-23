@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { PointerEvent as ReactPointerEvent } from 'react'
 import { createPortal } from 'react-dom'
 import type {
-  DevWorkbenchEntryId,
   DevWorkbenchEntryPhase,
   DevWorkbenchReadinessState,
 } from '@deepseek-ai/dsh-api-remotes/client'
@@ -49,7 +48,7 @@ export function DevWorkbenchPanel({
   const inventory = useInventory(value => value)
   const preferences = usePreferences(value => value)
   const [open, setOpen] = useState(false)
-  const [pending, setPending] = useState<DevWorkbenchEntryId | undefined>()
+  const [pending, setPending] = useState(false)
   const [actionError, setActionError] = useState<string>()
   const [size, setSize] = useState<PanelSize | undefined>(() =>
     preferences.width === undefined || preferences.height === undefined
@@ -57,7 +56,6 @@ export function DevWorkbenchPanel({
       : { width: preferences.width, height: preferences.height },
   )
   const [frameVersion, setFrameVersion] = useState(0)
-  const panelRef = useRef<HTMLDivElement>(null)
   const resizeCleanup = useRef<(() => void) | undefined>(undefined)
   const visible = open && !(inventory.read && inventory.entries.length === 0)
 
@@ -84,23 +82,21 @@ export function DevWorkbenchPanel({
 
   if (inventory.read && inventory.entries.length === 0) return null
 
-  const perform = async (id: DevWorkbenchEntryId, action: () => Promise<void>): Promise<void> => {
-    if (pending !== undefined) return
-    setPending(id)
+  const perform = async (action: () => Promise<void>): Promise<void> => {
+    setPending(true)
     setActionError(undefined)
     try {
       await action()
     } catch (error) {
       setActionError(error instanceof Error ? error.message : String(error))
     } finally {
-      setPending(undefined)
+      setPending(false)
       refresh()
     }
   }
 
   const resizeFromLeft = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    const panel = panelRef.current
-    if (panel === null) return
+    const panel = event.currentTarget.parentElement as HTMLDivElement
     resizeCleanup.current?.()
     event.preventDefault()
     const rect = panel.getBoundingClientRect()
@@ -146,7 +142,6 @@ export function DevWorkbenchPanel({
       </button>
       {open && createPortal((
         <div
-          ref={panelRef}
           className={css.panel}
           style={size === undefined ? undefined : { width: size.width, height: size.height }}
           data-dev-workbench=""
@@ -170,7 +165,6 @@ export function DevWorkbenchPanel({
 
           {!inventory.read && <div className={css.center}>{t('panel.loading')}</div>}
           {inventory.error !== undefined && <div className={css.error}>{t('panel.readFailed', { message: inventory.error })}</div>}
-          {inventory.read && inventory.entries.length === 0 && <div className={css.center}>{t('panel.empty')}</div>}
 
           {selectedEntry !== undefined && (
             <>
@@ -213,15 +207,15 @@ export function DevWorkbenchPanel({
                 {canStop && (
                   <button
                     type="button"
-                    disabled={pending !== undefined}
-                    onClick={() => { void perform(selectedEntry.id, () => stop(selectedEntry.id)) }}
+                    disabled={pending}
+                    onClick={() => { void perform(() => stop(selectedEntry.id)) }}
                   >{t('action.stop')}</button>
                 )}
                 {!active && (
                   <button
                     type="button"
-                    disabled={pending !== undefined}
-                    onClick={() => { void perform(selectedEntry.id, () => start(selectedEntry.id)) }}
+                    disabled={pending}
+                    onClick={() => { void perform(() => start(selectedEntry.id)) }}
                   >{selectedEntry.startedAt === undefined ? t('action.start') : t('action.restart')}</button>
                 )}
               </div>

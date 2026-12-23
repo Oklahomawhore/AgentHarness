@@ -7,6 +7,8 @@ import { PassThrough } from 'node:stream'
 import { Context } from '@deepseek-ai/cordis'
 import { internals, provideCmdline } from '@deepseek-ai/dsh-cmdline'
 import { afterEach, expect, it, vi } from 'vitest'
+import * as background from '../src/background.ts'
+import * as clients from '../src/clients.ts'
 import { apply, Config } from '../src/index.ts'
 import { connection, newSecret, remote } from '../src/connection.ts'
 import { request } from '../src/protocol.ts'
@@ -30,6 +32,7 @@ const clean: Array<() => void | Promise<void>> = []
 afterEach(async () => {
   internals.stdin = stdin
   vi.restoreAllMocks()
+  vi.unstubAllEnvs()
   for (const close of clean.splice(0).reverse()) await close()
 })
 
@@ -76,6 +79,51 @@ it('rejects invalid launch settings before accepting any work', async () => {
   await expect(launch(values, ['serve', '--port', '-1'])).rejects.toThrow('host or port')
   await expect(launch(values, ['serve', '--port', '65536'])).rejects.toThrow('host or port')
   await expect(launch(values, ['serve', '--model-url', values.modelUrl])).rejects.toThrow('Set --model')
+})
+
+it('reports a running foreground host and exits when the local control listener requests shutdown', async () => {
+  const values = config()
+  vi.stubEnv('CODEX_HOME', join(values.directory, 'codex'))
+  vi.spyOn(clients, 'syncClients').mockResolvedValue([])
+  expect((await launch(values, ['status'])).output).toBe('Live stopped.\n')
+  const foreground = await launch(values, ['serve', '--port', '0'])
+  const current = await launch(values, ['status'])
+  expect(current.output).toContain('PID ' + String(process.pid))
+  expect(current.exits).toEqual([0])
+  const stopping = launch(values, ['stop'])
+  try {
+    await vi.waitFor(() => { expect(foreground.exits).toEqual([0]) })
+  } finally {
+    await foreground.close()
+  }
+  expect((await stopping).output.trim()).toBe('Live stopped.')
+  expect(clients.syncClients).toHaveBeenCalledWith(expect.objectContaining({ remove: true }))
+})
+
+it('starts from the checkout and reuses an installed host only with compatible settings', async () => {
+  const values = config()
+  const sync = vi.spyOn(clients, 'syncClients').mockResolvedValue(['WorkBuddy: configured'])
+  const running = { host: values.host, origin: 'http://127.0.0.1:80', pid: 13, started: false }
+  const backgroundStart = vi.spyOn(background, 'start').mockResolvedValue(running)
+    .mockResolvedValueOnce({ ...running, started: true })
+  const argv = process.argv
+  try {
+    process.argv = [process.execPath, resolve('apps/cli/src/bin.ts')]
+    const boot = await launch(values, ['start', '--port', '80', '--model', 'test', '--model-url', values.modelUrl])
+    expect(boot.output).toContain('Started (PID 13)')
+    expect(boot.output).toContain('WorkBuddy: configured')
+  } finally {
+    process.argv = argv
+  }
+  expect(backgroundStart.mock.calls[0]?.[1].args.slice(-4)).toEqual(['--model', 'test', '--model-url', values.modelUrl])
+  expect(readFileSync(join(values.directory, 'source.env'), 'utf8')).toContain('TSX_TSCONFIG_PATH')
+  expect(readFileSync(join(values.directory, 'native.patch.yml'), 'utf8')).toContain('live-context/agent')
+  expect((await launch(values, [])).output).toContain('Already running')
+  expect((await launch(values, ['start', '--host', running.host, '--port', '80'])).exits).toEqual([0])
+  await expect(launch(values, ['start', '--host', '0.0.0.0'])).rejects.toThrow('already running')
+  await expect(launch(values, ['start', '--port', '81'])).rejects.toThrow('already running')
+  await expect(launch(values, ['start', '--model', 'other'])).rejects.toThrow('already running')
+  expect(sync).toHaveBeenCalledTimes(3)
 })
 
 it('announces the invitation path and preserves the secret when the host reopens', async () => {
@@ -164,6 +212,10 @@ it('reads a single UTF-8 command and returns only its JSON result', async () => 
   input = JSON.stringify({ hook_event_name: 'Stop', session_id: 'wb', last_assistant_message: '' })
   const empty = await launch(values, ['pipe', '--client', '小林 · WorkBuddy'])
   expect(JSON.parse(empty.output)).toEqual({})
+  input = JSON.stringify({ conversationId: 'e6ccf8a0-5a89-46f6-896c-7aef76b0fe01', hookEventName: 'PreInvocation', invocationNum: 0 })
+  const ag = await launch(values, ['pipe', '--client', 'Antigravity', '--antigravity'])
+  expect(ag.output).toContain('Story')
+  expect(ag.output).not.toContain('Keep the opening')
   const target = connection(join(values.directory, 'invite.txt'))
   expect(await remote(target, request.parse({ op: 'read' }), 5000, new AbortController().signal))
     .toMatchObject({ messages: [{ text: 'Keep the opening', client: 'Shell' }] })

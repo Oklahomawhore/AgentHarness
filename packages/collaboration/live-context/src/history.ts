@@ -18,7 +18,7 @@ export class History {
     try {
       const version = this.db.prepare('PRAGMA user_version').get()?.user_version
       if (version !== 0 && version !== SCHEMA_VERSION) throw new Error('Unsupported Live database version')
-      this.db.function('fold', { deterministic: true }, value => String(value ?? '').normalize().toLowerCase())
+      this.db.function('fold', { deterministic: true }, value => String(value).normalize().toLowerCase())
       this.db.exec(`
         PRAGMA journal_mode = WAL;
         CREATE TABLE IF NOT EXISTS updates (

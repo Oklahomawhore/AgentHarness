@@ -200,7 +200,7 @@ describe('AgentHarness hosted CI', () => {
     expect(builderSource).not.toMatch(/secrets\.|sdk-live|test:e2e|self-hosted|--update-snapshots/)
     expect(release.jobs.build!.uses).toBe(runtime.uses)
     expect(release.jobs.build!.with).toEqual({
-      targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node24-macos-x64,node24-win-x64', release: true,
+      targets: 'node24-linux-x64,node24-linux-arm64,node24-macos-arm64,node22-macos-x64,node24-win-x64', release: true,
     })
     const installed = builder.jobs.build!.steps.filter(step => step.name?.startsWith('Run installed-wheel keyless'))
     expect(installed).toHaveLength(2)
@@ -314,7 +314,7 @@ describe.skipIf(process.platform === 'win32')('native wheel workflow steps', () 
     expect(matrix.map(cell => cell.platform)).toEqual(['linux-x64', 'linux-arm64', 'macos-arm64', 'macos-x64', 'win-x64'])
     expect(matrix.map(cell => cell.runner)).toEqual(['ubuntu-24.04', 'ubuntu-24.04-arm', 'macos-15', 'macos-15-intel', 'windows-2025'])
     for (const cell of matrix) {
-      expect(cell.target).toBe(`node24-${cell.platform}`)
+      expect(cell.target).toBe(cell.platform === 'macos-x64' ? 'node22-macos-x64' : `node24-${cell.platform}`)
       expect(cell.tag).toBe(platforms[cell.platform]!.tag)
       expect(cell.executable).toBe(platforms[cell.platform]!.executable)
       expect(cell.shell).toBe(cell.platform === 'win-x64' ? 'pwsh' : 'bash')
@@ -323,7 +323,7 @@ describe.skipIf(process.platform === 'win32')('native wheel workflow steps', () 
 
   it('uses the executable names emitted by the real builder dry run', () => {
     const fixture = scriptFixture()
-    expect(fixture.run(planning, { TARGETS: 'node24-macos-arm64,node24-macos-x64' }).status).toBe(0)
+    expect(fixture.run(planning, { TARGETS: 'node24-macos-arm64,node22-macos-x64' }).status).toBe(0)
     const matrix = JSON.parse(readFileSync(fixture.output, 'utf8').replace(/^matrix=/, '')) as Array<{
       target: string
       executable: string
@@ -356,7 +356,9 @@ describe.skipIf(process.platform === 'win32')('native wheel workflow steps', () 
     expect(readFileSync(join(fixture.directory, 'rebuilt'), 'utf8')).toBe('true')
   })
 
-  it.each(['node24-win-x64,node24-win-x64', 'node24-linux-x64,', ',', 'linux-x64', 'node25-linux-x64', 'node24-win-arm64'])(
+  it.each(['node24-win-x64,node24-win-x64', 'node24-linux-x64,', ',', 'linux-x64', 'node25-linux-x64', 'node24-win-arm64',
+    'node24-macos-x64', 'node22-macos-arm64',
+  ])(
     'refuses invalid target selection %s before emitting a matrix', (targets) => {
       const fixture = scriptFixture()
       const result = fixture.run(planning, { TARGETS: targets })
@@ -367,7 +369,7 @@ describe.skipIf(process.platform === 'win32')('native wheel workflow steps', () 
 
   it('plans an explicit subset and rejects a platform declaration without a matching runner', () => {
     const fixture = scriptFixture()
-    expect(fixture.run(planning, { TARGETS: 'node24-win-x64, node24-macos-x64' }).status).toBe(0)
+    expect(fixture.run(planning, { TARGETS: 'node24-win-x64, node22-macos-x64' }).status).toBe(0)
     const matrix = JSON.parse(readFileSync(fixture.output, 'utf8').replace(/^matrix=/, '')) as Array<{ platform: string }>
     expect(matrix.map(cell => cell.platform)).toEqual(['win-x64', 'macos-x64'])
     writeFileSync(join(fixture.directory, 'python/sdk-runtime/platforms.json'), JSON.stringify({ ...platforms,

@@ -1,6 +1,7 @@
 /** Configurable local development tasks with managed process trees and bounded logs. */
 
 import { isAbsolute } from 'node:path'
+import { setTimeout as delay } from 'node:timers/promises'
 import { Context, Service } from '@deepseek-ai/cordis'
 import s from '@deepseek-ai/schemastery'
 import type { SubprocessHandle, SubprocessOutcome } from '@deepseek-ai/dsh-subprocess'
@@ -318,9 +319,10 @@ export class DevWorkbenchService extends TypertRemoteService {
       entry.outcome = undefined
       entry.error = undefined
       this.startReadiness(entry, handle)
+      // A replacement waits for this handle's completion and readiness probe.
       void handle.done.then(
-        (outcome) => { this.settle(entry, handle, outcome) },
-        (error: unknown) => { this.fail(entry, handle, error) },
+        (outcome) => { this.settle(entry, outcome) },
+        (error: unknown) => { this.fail(entry, error) },
       )
       return this.snapshot(entry)
     })
@@ -341,10 +343,8 @@ export class DevWorkbenchService extends TypertRemoteService {
       entry.phase = 'stopping'
       await this.stopReadiness(entry)
       await this.terminate(handle)
-      if (entry.handle === handle) {
-        entry.phase = 'stopped'
-        entry.finishedAt ??= Date.now()
-      }
+      entry.phase = 'stopped'
+      entry.finishedAt ??= Date.now()
       return this.snapshot(entry)
     })
   }
@@ -371,16 +371,14 @@ export class DevWorkbenchService extends TypertRemoteService {
     return result
   }
 
-  private settle(entry: EntryRuntime, handle: SubprocessHandle, outcome: SubprocessOutcome): void {
-    if (entry.handle !== handle) return
+  private settle(entry: EntryRuntime, outcome: SubprocessOutcome): void {
     entry.readinessController?.abort()
     entry.phase = 'exited'
     entry.finishedAt = Date.now()
     entry.outcome = outcome
   }
 
-  private fail(entry: EntryRuntime, handle: SubprocessHandle, error: unknown): void {
-    if (entry.handle !== handle) return
+  private fail(entry: EntryRuntime, error: unknown): void {
     entry.readinessController?.abort()
     entry.phase = 'failed'
     entry.finishedAt = Date.now()
@@ -423,11 +421,10 @@ export class DevWorkbenchService extends TypertRemoteService {
     entry.readiness = { url: policy.url, state: 'checking' }
     entry.readinessController = controller
     const task = this.probeReadiness(entry, handle, policy, controller.signal)
-    const tracked = task.finally(() => {
-      if (entry.readinessController === controller) entry.readinessController = undefined
-      if (entry.readinessTask === tracked) entry.readinessTask = undefined
+    entry.readinessTask = task.finally(() => {
+      entry.readinessController = undefined
+      entry.readinessTask = undefined
     })
-    entry.readinessTask = tracked
   }
 
   private async stopReadiness(entry: EntryRuntime): Promise<void> {
@@ -475,22 +472,10 @@ export class DevWorkbenchService extends TypertRemoteService {
             : errorMessage(error),
         }
       }
-      await waitForNextProbe(policy.intervalMs, ownerSignal)
+      // Only owner cancellation rejects a timer with this validated interval.
+      await delay(policy.intervalMs, undefined, { signal: ownerSignal }).catch(() => undefined)
     }
   }
-}
-
-function waitForNextProbe(intervalMs: number, signal: AbortSignal): Promise<void> {
-  if (signal.aborted) return Promise.resolve()
-  return new Promise((resolve) => {
-    const done = (): void => {
-      clearTimeout(timer)
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    const timer = setTimeout(done, intervalMs)
-    signal.addEventListener('abort', done, { once: true })
-  })
 }
 
 export default DevWorkbenchService

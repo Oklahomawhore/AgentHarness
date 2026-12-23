@@ -74,7 +74,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
   for (const kind of ['start', 'serve'] as const) {
     program.command(kind, { isDefault: kind === 'start' })
       .description(kind === 'start'
-        ? 'Start Live in the background and connect installed editors. Public prompts and answers are shared.'
+        ? 'Start Live in the background and connect installed editors. Only explicit task updates are shared.'
         : 'Run a foreground host without configuring editors.')
       .option('--host <ipv4>', 'listen address, use 0.0.0.0 only on a trusted LAN or VPN')
       .option('--port <port>', 'HTTP port, 0 selects a free port')

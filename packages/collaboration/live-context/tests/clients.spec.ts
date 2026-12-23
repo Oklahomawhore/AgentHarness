@@ -2,8 +2,9 @@
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import * as atomic from '@deepseek-ai/dsh-atomic-write'
 import { parse } from 'jsonc-parser'
-import { expect, it, onTestFinished } from 'vitest'
+import { expect, it, onTestFinished, vi } from 'vitest'
 import { codexReminder, syncClients } from '../src/clients.ts'
 import { templates } from '../src/setup.ts'
 
@@ -216,4 +217,97 @@ it('recognizes agy on PATH and leaves conflicting named hooks and unrelated Gemi
   write(hooks, conflict)
   expect(await sync(true)).toContainEqual(expect.stringContaining('Antigravity: skipped'))
   expect(read(hooks)).toBe(conflict)
+})
+
+it('leaves non-files, malformed hooks and unreadable settings untouched', async () => {
+  const { file, sync, write, read, env } = fixture()
+  mkdirSync(file('.codex/hooks.json'), { recursive: true })
+  write('.claude.json', '[]')
+  write('.workbuddy/settings.json', '{"hooks":{"Stop":"custom"}}')
+  write('.config/opencode/opencode.json', '\uFEFF{}')
+  const statuses = await sync()
+  expect(statuses.filter(message => message.includes('skipped'))).toHaveLength(3)
+  expect(read('.workbuddy/settings.json')).toContain('custom')
+  expect(read('.config/opencode/opencode.json')).toMatch(/^\uFEFF/)
+  expect(existsSync(file('.codex/config.toml'))).toBe(false)
+  env.CODEX_HOME = 'relative'
+  env.Path = file('bin')
+  write('bin/codex', '')
+  expect(await sync()).toContain('Codex: skipped conflicting or unreadable settings')
+})
+
+it('refuses an incomplete hook template before installing any part of a client', async () => {
+  const { file, env, write } = fixture()
+  write('.codex/hooks.json', '{}')
+  const files = new Map<string, unknown>([
+    ['codex/config.toml', '[mcp_servers.live]\ncommand = "dsh"'],
+    ['codex/hooks.json', { hooks: { Stop: [] } }],
+  ])
+  const result = await syncClients({ home: file(''), env, directory: file('.live'), remove: false, templates: files })
+  expect(result).toContain('Codex: skipped conflicting or unreadable settings')
+  expect(existsSync(file('.codex/config.toml'))).toBe(false)
+})
+
+it('keeps a concurrent editor change and detaches only the entries recorded before the conflict', async () => {
+  const { read, write, sync } = fixture()
+  write('.codex/config.toml', '')
+  const writeFile = atomic.writeFileAtomic
+  const save = vi.spyOn(atomic, 'writeFileAtomic').mockImplementationOnce(async (...args) => {
+    await writeFile(...args)
+    write('.codex/hooks.json', '{"custom":true}')
+  })
+  try {
+    expect(await sync()).toContain('Codex: skipped conflicting or unreadable settings')
+  } finally {
+    save.mockRestore()
+  }
+  expect(read('.codex/hooks.json')).toBe('{"custom":true}')
+  expect(read('.codex/config.toml')).toContain('mcp_servers.live')
+  await sync(true)
+  expect(read('.codex/config.toml')).toBe('')
+  expect(read('.codex/hooks.json')).toBe('{"custom":true}')
+})
+
+it('retains unowned hooks when detaching a partial registration', async () => {
+  const { file, write, sync, json } = fixture()
+  const submit = { hooks: [{ command: 'managed' }] }
+  const stop = { hooks: [{ command: 'local' }] }
+  const hooks = '.codex/hooks.json'
+  write(hooks, JSON.stringify({ hooks: { UserPromptSubmit: [submit], Stop: [stop] } }))
+  write('.live/clients.json', JSON.stringify({
+    [file(hooks)]: { entries: { 'hooks.UserPromptSubmit': JSON.stringify(submit) }, created: ['hooks.UserPromptSubmit'] },
+  }))
+  await sync(true)
+  expect(json(hooks)).toEqual({ hooks: { Stop: [stop] } })
+})
+
+it.each([
+  ['win32', 'C:/node.exe', 'C:/node.exe '],
+  ['win32', 'C:/Program Files/node.exe', '"C:/Program Files/node.exe" '],
+  ['linux', '/opt/node', "'/opt/node' "],
+])('quotes native Antigravity commands for %s with %s', (platform, execPath, prefix) => {
+  const { file } = fixture()
+  vi.stubGlobal('process', Object.create(process, { platform: { value: platform }, execPath: { value: execPath } }))
+  try {
+    const files = templates(file(''), file('invite.txt'), {
+      source: undefined, python: undefined, author: undefined, startupMs: 4000, timeoutMs: 2000,
+    })
+    const settings = files.get('antigravity/hooks.json') as Record<string, { Stop: { command: string }[] }>
+    expect(settings['agentharness-live']!.Stop[0]!.command.startsWith(prefix)).toBe(true)
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})
+
+it.each(['win32', 'linux'])('finds a .cmd-only launcher on Windows and ignores it on Linux (%s)', async (platform) => {
+  const { file, env, write, sync } = fixture()
+  env.PATH = file('bin')
+  write('bin/codex.cmd', '')
+  vi.stubGlobal('process', Object.create(process, { platform: { value: platform } }))
+  try {
+    await sync()
+    expect(existsSync(file('.codex/hooks.json'))).toBe(platform === 'win32')
+  } finally {
+    vi.unstubAllGlobals()
+  }
 })

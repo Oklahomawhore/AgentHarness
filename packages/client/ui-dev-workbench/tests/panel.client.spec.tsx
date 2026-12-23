@@ -57,6 +57,49 @@ function props(
 }
 
 describe('DevWorkbenchPanel', () => {
+  it('shows a failed inventory read in the rail and ignores a resize without movement', () => {
+    const panel = props()
+    const { rerender } = render(<DevWorkbenchPanel {...panel} wide={false}
+      useInventory={select => select({ entries: [], read: false, error: 'offline' })} />)
+    fireEvent.click(screen.getByRole('button', { name: zh['trigger.aria'] }))
+    expect(screen.getByText(zh['panel.loading'])).toBeTruthy()
+    expect(screen.getByText(/offline/)).toBeTruthy()
+    fireEvent.pointerDown(screen.getByRole('separator'))
+    fireEvent.pointerUp(window)
+    expect(panel.setPanelSize).not.toHaveBeenCalled()
+    rerender(<DevWorkbenchPanel {...panel} useInventory={select => select({ entries: [], read: true })} />)
+    expect(screen.queryByRole('button', { name: zh['trigger.aria'] })).toBeNull()
+  })
+
+  it('disables controls during a start and shows the failure with the selected task logs', async () => {
+    const pending = Promise.withResolvers<undefined>()
+    const start = vi.fn(() => pending.promise)
+    const first = { ...entry(), stdout: '', views: [] }
+    const second = { ...entry(), id: 'build' as DevWorkbenchEntryId, label: 'Build', stdout: '',
+      stderr: 'compiler diagnostic', stderrLossy: true }
+    const panel = props(first)
+    const useInventory: DevWorkbenchPanelProps['useInventory'] = select =>
+      select({ read: true, entries: [first, second] })
+    const { rerender } = render(<DevWorkbenchPanel {...panel} start={start} useInventory={useInventory} />)
+    fireEvent.click(screen.getByRole('button', { name: zh['trigger.aria'] }))
+    expect(screen.getByText(zh['panel.noView'])).toBeTruthy()
+    expect(screen.getByText(zh['logs.empty'])).toBeTruthy()
+    const button = screen.getByRole('button', { name: zh['action.start'] })
+    fireEvent.click(button)
+    expect(button.hasAttribute('disabled')).toBe(true)
+    fireEvent.click(button)
+    expect(start).toHaveBeenCalledOnce()
+    pending.reject('could not start task')
+    expect(await screen.findByText('could not start task')).toBeTruthy()
+    expect(button.hasAttribute('disabled')).toBe(false)
+    fireEvent.click(screen.getByText('Build'))
+    expect(panel.selectEntry).toHaveBeenCalledWith(second.id)
+    rerender(<DevWorkbenchPanel {...props(second, { selectedEntryId: second.id })} useInventory={useInventory} />)
+    expect(screen.getByText(zh['logs.lossy'])).toBeTruthy()
+    expect(screen.getByText(zh['logs.stderr'])).toBeTruthy()
+    expect(screen.getByText(second.stderr)).toBeTruthy()
+  })
+
   it('keeps Stop available after starting while an older refresh reply settles', async () => {
     const runtime = await SlotTestRuntime.create()
     const stale = Promise.withResolvers<DevWorkbenchSnapshot>()

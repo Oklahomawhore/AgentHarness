@@ -92,12 +92,12 @@ describe('Python runtime executable builder CLI', () => {
       { npm_execpath: 'C:\\tools\\pnpm.cjs' },
       '--skip-build',
       '--dry-run',
-      '--targets=node24-macos-x64',
+      '--targets=node22-macos-x64',
     )
 
     expect(result.status).toBe(0)
     expect(result.stdout).toContain('exec pkg')
-    expect(result.stdout).toContain('--sea --targets node24-macos-x64')
+    expect(result.stdout).toContain('--sea --targets node22-macos-x64')
   })
 
   it('rejects a Windows arm64 product before any build step', () => {

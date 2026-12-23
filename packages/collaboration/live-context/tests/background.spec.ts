@@ -1,7 +1,8 @@
 /** Local control uses real loopback listeners and file locks. Process creation stays isolated. */
 import type { SpawnOptions } from 'node:child_process'
 import { EventEmitter } from 'node:events'
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { ClientRequest } from 'node:http'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
@@ -110,6 +111,8 @@ it('ignores stale state and requires a valid listener even when a host still hol
   const saved = readFileSync(file, 'utf8')
   writeFileSync(file, saved.replace(/"token":"[^"]+"/, '"token":"' + newSecret() + '"'))
   await expect(stop(directory, timeout)).rejects.toThrow('rejected')
+  writeFileSync(file, saved.replace(origin, 'invalid'))
+  await expect(inspect(directory, timeout)).rejects.toThrow(z.ZodError)
   writeFileSync(file, saved.replace('127.0.0.1', 'localhost'))
   await expect(inspect(directory, timeout)).rejects.toThrow(z.ZodError)
   expect(exit).not.toHaveBeenCalled()
@@ -136,9 +139,9 @@ it('serializes concurrent starts through registration and only forwards the mode
   expect(spawn).toHaveBeenCalledOnce()
   expect(spawn).toHaveBeenCalledWith(launch.command, launch.args, expect.objectContaining({
     detached: true, windowsHide: true, stdio: 'ignore',
-    env: expect.objectContaining({ DSH_HOME: directory, TSX_TSCONFIG_PATH: join(directory, 'tsconfig.json') }),
   }))
   const env = spawn.mock.calls[0]?.[2].env
+  expect(env).toMatchObject({ DSH_HOME: directory, TSX_TSCONFIG_PATH: join(directory, 'tsconfig.json') })
   expect(env).not.toHaveProperty('DSH_LIVE_API_KEY')
   expect(env).not.toHaveProperty('DEEPSEEK_API_KEY')
   expect(child.unref).toHaveBeenCalledOnce()
@@ -177,4 +180,41 @@ it('only terminates its own unready child on timeout', async () => {
   spawn.mockReturnValue(child)
   await expect(start(directory, launch, 30)).rejects.toThrow('startup timed out')
   expect(child.kill).toHaveBeenCalledWith('SIGKILL')
+})
+
+it('reports corrupt locks and releases ownership when the control file cannot be replaced', async () => {
+  writeFileSync(join(directory, 'launch.lock'), 'damaged SQLite database')
+  await expect(withLaunchLock(directory, timeout, async () => {})).rejects.toThrow(/database/i)
+  const file = join(directory, 'control.json')
+  mkdirSync(file)
+  await expect(inspect(directory, timeout)).rejects.toThrow()
+  await expect(hold()).rejects.toThrow()
+  rmSync(file, { recursive: true })
+  const control = await hold()
+  control.ready(origin, host)
+  expect(await inspect(directory, timeout)).toEqual(status)
+})
+
+it('distinguishes an offline listener from an interrupted management request', async () => {
+  const control = await hold()
+  control.ready(origin, host)
+  const end = vi.spyOn(ClientRequest.prototype, 'end')
+  try {
+    for (const code of ['ECONNREFUSED', 'ECONNRESET']) {
+      const failure = Object.assign(new Error(code), { code })
+      end.mockImplementationOnce(function (this: ClientRequest) { return this.destroy(failure) })
+      if (code === 'ECONNREFUSED') expect(await inspect(directory, timeout)).toBeUndefined()
+      else await expect(inspect(directory, timeout)).rejects.toBe(failure)
+    }
+  } finally {
+    end.mockRestore()
+  }
+})
+
+it('stops tracking a timed-out child when the operating system declines termination', async () => {
+  const child = new Child()
+  child.kill.mockReturnValue(false)
+  spawn.mockReturnValue(child)
+  await expect(start(directory, launch, 30)).rejects.toThrow('startup timed out')
+  expect(child.unref).toHaveBeenCalledOnce()
 })

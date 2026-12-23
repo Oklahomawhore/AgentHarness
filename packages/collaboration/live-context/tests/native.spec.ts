@@ -62,7 +62,7 @@ async function native() {
   function add(turn: number, content: object[], interrupted = false) {
     events.push({ type: 'assistant/message', data: { turn, interrupted, message: { content } } })
   }
-  return { window, add, call, close: host.close }
+  return { window, add, call, close: host.close, ctx }
 }
 
 it('logs only a task directory and never shares native chat text', async () => {
@@ -110,4 +110,25 @@ it('keeps a local session usable offline and propagates explicit cancellation', 
   const abort = AbortSignal.abort(new Error('Turn cancelled'))
   await expect(main.start('Cancelled', 2, abort)).rejects.toThrow('Turn cancelled')
   await expect(main.stop(1, abort)).rejects.toThrow('Turn cancelled')
+})
+
+it('warns once about missing task progress when a native turn stops', async () => {
+  const { window, call, ctx } = await native()
+  const main = window('user')
+  await call({ op: 'send', task: 'Opening', text: 'Keep the bell', client: 'Phone', turn: randomUUID() })
+  const step = await main.start('Next', 1)
+  if (step.kind !== 'enter') throw new Error('Expected a task directory')
+  const block = step.messages.at(-1)?.content[0]
+  if (block?.type !== 'text') throw new Error('Missing directory')
+  const ref = /"ref":"([a-f0-9]{16})"/.exec(block.text)?.[1]
+  expect(ref).toBeDefined()
+  await call({ op: 'read', task: 'Opening', ref, client: 'Lin · DeepSeek Harness' })
+  const warnings: string[] = []
+  ctx.logger.exporter({ levels: { default: 2 }, export({ type, args }) {
+    if (type === 'warn') warnings.push(String(args[0]))
+  } })
+  await main.stop(1)
+  await main.stop(1)
+  expect(warnings).toHaveLength(1)
+  expect(warnings[0]).toContain('Opening')
 })

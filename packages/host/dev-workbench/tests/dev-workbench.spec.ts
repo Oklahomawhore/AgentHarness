@@ -52,22 +52,6 @@ async function bench(
   return { ctx, service: ctx.devWorkbench }
 }
 
-async function waitForPhase(service: DevWorkbenchService, phase: string): Promise<void> {
-  for (let attempt = 0; attempt < 50; attempt += 1) {
-    if (service.list().entries[0]?.phase === phase) return
-    await new Promise(resolve => setTimeout(resolve, 10))
-  }
-  throw new Error(`fixture did not reach ${phase}`)
-}
-
-async function waitForReadiness(service: DevWorkbenchService, state: string): Promise<void> {
-  for (let attempt = 0; attempt < 100; attempt += 1) {
-    if (service.list().entries[0]?.readiness?.state === state) return
-    await new Promise(resolve => setTimeout(resolve, 10))
-  }
-  throw new Error(`fixture did not reach readiness ${state}`)
-}
-
 describe('DevWorkbenchService', () => {
   it.each([
     { maxOutputBytes: 0 }, { maxOutputBytes: 1.5 }, { maxOutputBytes: Number.MAX_SAFE_INTEGER + 1 },
@@ -149,6 +133,62 @@ describe('DevWorkbenchService', () => {
     await expect(service.stop(id('fixture'))).rejects.toThrow('service is disposing')
   })
 
+  it('drains a late readiness reply and reports cleanup failure when unloading with queued work', async () => {
+    const ctx = new Context()
+    contexts.push(ctx)
+    await ctx.plugin(LocalSubprocessRuntime)
+    const plugin = await ctx.plugin(DevWorkbenchService, config([], {
+      url: 'http://127.0.0.1:3001/ready', acceptedStatusCodes: [200],
+      intervalMs: 1, requestTimeoutMs: 60_000, warnAfterMs: Number.MAX_SAFE_INTEGER,
+    }))
+    const service = ctx.devWorkbench
+    const errors: string[] = []
+    ctx.logger.exporter({ levels: { default: 2 }, export({ type, args }) {
+      if (type === 'error') errors.push(args.map(String).join(' '))
+    } })
+    const done = Promise.withResolvers<SubprocessOutcome>()
+    const retry = Promise.withResolvers<undefined>()
+    const aborted = Promise.withResolvers<undefined>()
+    const response = Promise.withResolvers<Response>()
+    const fetchProbe = vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockImplementation((_url, options) => {
+        options!.signal!.addEventListener('abort', () => { aborted.resolve(undefined) }, { once: true })
+        retry.resolve(undefined)
+        return response.promise
+      })
+    const output = (spillPath: string) => ({
+      readFrom: () => ({ text: 'tail', nextOffset: 20, lossy: true, spillPath }),
+    })
+    const spawned = vi.spyOn(ctx.subprocess, 'spawn').mockReturnValue({
+      stdin: undefined, stdout: undefined, stderr: undefined,
+      collected: { stdout: output('out.log'), stderr: output('err.log') },
+      done: done.promise,
+      terminate() { done.reject('startup failed') },
+      waitForExit: async () => { throw new Error('failed to drain process tree') },
+    })
+    try {
+      await expect(service.start(id('fixture'))).resolves.toMatchObject({
+        stdoutSpillPath: 'out.log', stderrSpillPath: 'err.log',
+      })
+      await retry.promise
+      const unloading = plugin.dispose()
+      const queued = expect(service.start(id('fixture'))).rejects.toThrow('service is disposing')
+      await aborted.promise
+      response.resolve(new Response(null, { status: 200 }))
+      await Promise.all([unloading, queued])
+      expect(service.list().entries[0]).toMatchObject({
+        phase: 'failed', error: 'startup failed', readiness: { state: 'checking', statusCode: 503 },
+      })
+      expect(errors).toEqual(['Error: failed to drain process tree'])
+      expect(spawned).toHaveBeenCalledOnce()
+    } finally {
+      response.resolve(new Response(null))
+      fetchProbe.mockRestore()
+      spawned.mockRestore()
+    }
+  })
+
   it('starts an argv without a shell and retains bounded output after exit', async () => {
     const { service } = await bench(['-e', "console.log('ready'); console.error('diagnostic')"])
     const started = await service.start(id('fixture'))
@@ -160,7 +200,7 @@ describe('DevWorkbenchService', () => {
       { id: 'debug', label: 'Debug', url: 'http://127.0.0.1:3001/local-debug' },
     ])
 
-    await waitForPhase(service, 'exited')
+    await expect.poll(() => service.list().entries[0]?.phase, { timeout: TestRunner.getCurrentTest()!.timeout }).toBe('exited')
     const settled = service.list().entries[0]
     expect(settled).toMatchObject({
       phase: 'exited',
@@ -318,14 +358,18 @@ describe('DevWorkbenchService', () => {
 
     const started = await service.start(id('fixture'))
     expect(started).toMatchObject({ phase: 'running', readiness: { state: 'checking' } })
-    await waitForReadiness(service, 'delayed')
+    await expect.poll(() => service.list().entries[0]?.readiness?.state, {
+      timeout: TestRunner.getCurrentTest()!.timeout,
+    }).toBe('delayed')
     expect(service.list().entries[0]).toMatchObject({
       phase: 'running',
       readiness: { state: 'delayed', statusCode: 503, error: 'HTTP 503' },
     })
 
     ready = true
-    await waitForReadiness(service, 'ready')
+    await expect.poll(() => service.list().entries[0]?.readiness?.state, {
+      timeout: TestRunner.getCurrentTest()!.timeout,
+    }).toBe('ready')
     expect(service.list().entries[0]).toMatchObject({
       phase: 'running',
       readiness: { state: 'ready', statusCode: 200 },
