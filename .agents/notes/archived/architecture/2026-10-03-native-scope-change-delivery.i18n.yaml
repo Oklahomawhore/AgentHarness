@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/architecture/2026-10-03-native-scope-change-delivery.md
+2026-10-03-native-scope-change-delivery.md: 1c9ee11556be8a1e0be6909886694f08e26b2c18
+2026-10-03-native-scope-change-delivery.zh.md: 71d2cca4d15bda26cec33e38c6b44500d02218b6

@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/process/2026-09-23-agentharness-product-identity.md
+2026-09-23-agentharness-product-identity.md: f1ce56692daa5f84a73e6874435dc3271c25744f
+2026-09-23-agentharness-product-identity.zh.md: 65609230124502cc6841e3ecff526097e1420833

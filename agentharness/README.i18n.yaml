@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write agentharness/README.md
-README.md: 30f0c267c07f00e8b619b7821fc99699a016d526
-README.zh.md: b1bb6e11c41f55627c528975124bdddf5dc9a0e9
+README.md: a1502ecebc10109aaab2446ab6169e5181ce19ee
+README.zh.md: 772fbb2d98a3721bf943ec490c583157c5cd1072

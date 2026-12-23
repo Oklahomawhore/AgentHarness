@@ -341,96 +341,6 @@ export type Config = LocalConfig
 
 来源：[`packages/shell/bash-sandbox/src/index.ts:36`](../packages/shell/bash-sandbox/src/index.ts)
 
-<a id="deepseek-aidsh-claude-scope"></a>
-
-## `@deepseek-ai/dsh-claude-scope`
-
-需要： `developmentTasks` · `developmentRooms` · `developmentTaskContextBackend` · `storageDomain` · `connection` · `webServer`
-
-```ts config-catalog
-/** Explicit retention and complete-output bounds for the local adapter. */
-export interface Config extends ClaudeScopeDescriptorConfig {
-  /** Project hook installer inputs; installation does not authorize collection. */
-  readonly setup: ClaudeScopeSetupConfig
-  /** Maximum retained observed sessions; new identities fail when the limit is reached. */
-  readonly maxSessions: number
-  /** Maximum retained tool leases across sessions; ending a grant removes its leases. */
-  readonly maxLeases: number
-  /** Maximum retained exact projections; new records fail when the limit is reached. */
-  readonly maxProjections: number
-  /** Complete projection UTF-8 byte budget, including framing; at most 10,000 bytes. */
-  readonly maxContextBytes: number
-  /** Complete observation JSON and transferable proposal byte budget; optional observation fields are omitted whole. */
-  readonly maxObservationBytes: number
-  /** Maximum bytes read from one explicitly authorized API document. */
-  readonly maxArtifactReadBytes: number
-  /** Maximum explicit API source grants retained for one joined session. */
-  readonly maxOpenApiSourcesPerSession: number
-  /** Delay between independent approval, sample, and withdrawal retries; background peer requests do not hold the global mutation queue. */
-  readonly contributionPollIntervalMs: number
-}
-
-/** Host-owned location of the private local connection capability. */
-export interface ClaudeScopeDescriptorConfig {
-  /** Absolute file path in an owner-only directory; one live Host holds its kernel lease. */
-  descriptorPath: string
-}
-
-/** Explicit deployment inputs for project-local hook installation. */
-export interface ClaudeScopeSetupConfig {
-  /** Absolute Harness home used for the shared profile and the hook's DSH_HOME. */
-  readonly home: string
-  /** Custom startup-only profile name; shipped and reserved application names are rejected. */
-  readonly profileName: string
-  /** Absolute executable used to invoke the current dsh installation. */
-  readonly launchCommand: string
-  /** Arguments before --profile: retain Node startup flags followed by the dsh CLI entry. */
-  readonly launchArgs: string[]
-  /** Absolute launcher directory retained so source-mode imports resolve at hook startup. */
-  readonly launchCwd: string
-  /** Maximum bytes for Hook stdin, descriptor reads, and the complete serialized RPC request. */
-  readonly maxRequestBytes: number
-  /** Maximum bytes for the RPC response and complete Hook stdout JSON, including its newline. */
-  readonly maxResponseBytes: number
-  /** Command deadline in milliseconds, from application readiness through completed stdout. */
-  readonly timeoutMs: number
-  /** Claude hook timeout in seconds, at most 60; must exceed the command deadline to allow dsh startup. */
-  readonly hookTimeoutSeconds: number
-  /** Maximum bytes per configuration file read or complete write, including shared profile files. */
-  readonly maxSettingsBytes: number
-}
-```
-
-来源： [`packages/collaboration/claude-scope/src/index.ts:58`](../packages/collaboration/claude-scope/src/index.ts)
-
-<a id="deepseek-aidsh-claude-scopecommand"></a>
-
-## `@deepseek-ai/dsh-claude-scope/command`
-
-```ts config-catalog
-/** Complete stdin, transport, stdout, and operation limits, explicitly selected by the profile. */
-export interface Config extends ClaudeScopeTransportConfig {
-  /** Deadline from application readiness through completed stdout write. */
-  timeoutMs: number
-}
-
-/** Command-side limits on complete serialized files and RPC messages. */
-export interface ClaudeScopeTransportConfig extends ClaudeScopeDescriptorConfig {
-  /** Maximum descriptor, stdin, and serialized Typert request size in UTF-8 bytes. */
-  maxRequestBytes: number
-  /** Maximum complete Typert response envelope size in UTF-8 bytes. */
-  maxResponseBytes: number
-}
-
-/** Host-owned location of the private local connection capability. */
-export interface ClaudeScopeDescriptorConfig {
-  /** Absolute file path in an owner-only directory; one live Host holds its kernel lease. */
-  descriptorPath: string
-}
-```
-
-来源： [`packages/collaboration/claude-scope/src/command.ts:18`](../packages/collaboration/claude-scope/src/command.ts)
-
 <a id="deepseek-aidsh-client-connection"></a>
 
 ## `@deepseek-ai/dsh-client-connection`
@@ -529,26 +439,6 @@ export interface Config {
 ```
 
 来源：[`packages/code-runtime/code-runtime-worker-thread/src/index.ts:25`](../packages/code-runtime/code-runtime-worker-thread/src/index.ts)
-
-<a id="deepseek-aidsh-codex-scope"></a>
-
-## `@deepseek-ai/dsh-codex-scope`
-
-需要： `scopeAccess` · `storageDomain`
-
-```ts config-catalog
-/** Required local retention and complete prepared-output limits. */
-export interface Config {
-  /** Maximum observed logical receiving scopes retained on this Host. */
-  readonly maxSessions: number
-  /** Maximum exact projections retained across all observed scopes. */
-  readonly maxProjections: number
-  /** Complete UTF-8 hook text allowance, including authorization framing. */
-  readonly maxContextBytes: number
-}
-```
-
-来源： [`packages/collaboration/codex-scope/src/index.ts:32`](../packages/collaboration/codex-scope/src/index.ts)
 
 <a id="deepseek-aidsh-compaction-basic"></a>
 
@@ -651,277 +541,6 @@ export interface Config {
 ```
 
 来源：[`packages/credentials/credentials-local/src/index.ts:64`](../packages/credentials/credentials-local/src/index.ts)
-
-<a id="deepseek-aidsh-development-mesh-websocket"></a>
-
-## `@deepseek-ai/dsh-development-mesh-websocket`
-
-Requires: `webServer` · `developmentRooms` · `credentials`
-
-```ts config-catalog
-/** Explicit authentication, topology, and resource bounds for one Mesh node. */
-export interface Config {
-  /** Canonical absolute URL pathname without a trailing slash. */
-  readonly path: string
-  /** Credential reference resolving the shared cluster secret. */
-  readonly secretRef: string
-  /** Explicit peer topology retained alongside discovery. */
-  readonly peers: PeerConfig[]
-  /** Authenticated IPv4 multicast discovery configuration. */
-  readonly discovery: LanDiscoveryConfig
-  /** First delay after an outbound connection failure. */
-  readonly reconnectInitialDelayMs: number
-  /** Maximum reconnect backoff delay. */
-  readonly reconnectMaxDelayMs: number
-  /** Deadline for one owner command response. */
-  readonly commandTimeoutMs: number
-  /** Maximum signed WebSocket envelope bytes; each peer's initial hello must fit. */
-  readonly maxMessageBytes: number
-  /** Maximum channel events carried by one delta frame. */
-  readonly maxEventsPerFrame: number
-}
-
-/** One configured peer and whether this node owns reconnection attempts. */
-export interface PeerConfig {
-  /** Stable remote node identity expected during authentication. */
-  readonly nodeId: string
-  /** Fragment-free WS(S) URL used to derive the Mesh WebSocket endpoint. */
-  readonly url: string
-  /** Whether this node owns outbound reconnect attempts for the pair. */
-  readonly connect: boolean
-}
-
-/** Required multicast and lease values for automatic LAN discovery. */
-export interface LanDiscoveryConfig {
-  /** Whether multicast discovery sockets and announcements are active. */
-  readonly enabled: boolean
-  /** Deployment cluster label authenticated inside announcements. */
-  readonly cluster: string
-  /** IPv4 multicast group in the administratively scoped range. */
-  readonly multicastAddress: string
-  /** Shared UDP discovery port. */
-  readonly port: number
-  /** Delay between online announcements. */
-  readonly announceIntervalMs: number
-  /** Silence interval after which a discovered peer expires. */
-  readonly peerTtlMs: number
-  /** Maximum accepted or emitted UDP datagram bytes. */
-  readonly maxDatagramBytes: number
-}
-```
-
-Source: [`packages/collaboration/development-mesh-websocket/src/index.ts:51`](../packages/collaboration/development-mesh-websocket/src/index.ts)
-
-<a id="deepseek-aidsh-development-room"></a>
-
-## `@deepseek-ai/dsh-development-room`
-
-```ts config-catalog
-/** Memory and lease bounds for one topic-room runtime. */
-export interface Config {
-  /** Stable lower-kebab identity of this Harness node. */
-  readonly nodeId: string
-  /** Milliseconds after the latest announcement or heartbeat before a participant becomes offline. */
-  readonly presenceTtlMs: number
-  /** Maximum participant profiles retained by this process. */
-  readonly maxParticipants: number
-  /** Maximum rooms retained by this process. */
-  readonly maxRooms: number
-  /** Maximum UTF-8 bytes accepted in each human-readable field. */
-  readonly maxTextBytes: number
-}
-```
-
-Source: [`packages/collaboration/development-room/src/index.ts:47`](../packages/collaboration/development-room/src/index.ts)
-
-<a id="deepseek-aidsh-development-room-agent-presence"></a>
-
-## `@deepseek-ai/dsh-development-room-agent-presence`
-
-Requires: `agents` · `developmentRooms`
-
-```ts config-catalog
-/** Lease cadence for projected agents. */
-export interface Config {
-  /** Milliseconds between lease renewals for every live agent. */
-  readonly heartbeatMs: number
-}
-```
-
-Source: [`packages/collaboration/development-room-agent-presence/src/index.ts:11`](../packages/collaboration/development-room-agent-presence/src/index.ts)
-
-<a id="deepseek-aidsh-development-room-context"></a>
-
-## `@deepseek-ai/dsh-development-room-context`
-
-Requires: `agents` · `developmentRooms`
-
-```ts config-catalog
-/** Bounds for explicit publications and each request-time context batch. */
-export interface Config {
-  /** Maximum UTF-8 bytes accepted in one shared text entry. */
-  readonly maxTextBytes: number
-  /** Maximum unseen entries appended to one model request. */
-  readonly maxEntriesPerStep: number
-}
-```
-
-Source: [`packages/collaboration/development-room-context/src/index.ts:36`](../packages/collaboration/development-room-context/src/index.ts)
-
-<a id="deepseek-aidsh-development-task"></a>
-
-## `@deepseek-ai/dsh-development-task`
-
-需要： `developmentRooms`
-
-```ts config-catalog
-/** Retention and payload bounds for one Task runtime. */
-export interface Config {
-  /** Maximum Tasks retained by this Host. */
-  readonly maxTasks: number
-  /** Maximum retained events plus reserved retirement for live artifact grants, remote intervals, peer grants, and local captures. */
-  readonly maxEventsPerTask: number
-  /** Maximum parent Tasks accepted by Merge. */
-  readonly maxMergeParents: number
-  /** Maximum serialized inherited-context block bytes. */
-  readonly maxContextBlockBytes: number
-  /** Maximum Tasks returned by a lineage query. */
-  readonly maxLineageTasks: number
-  /** Maximum UTF-8 bytes per text field and, separately, per complete observation JSON. */
-  readonly maxTextBytes: number
-  /** Delay between best-effort retries for locally owned degraded Task Rooms. */
-  readonly roomRetryIntervalMs: number
-}
-```
-
-来源： [`packages/collaboration/development-task/src/index.ts:149`](../packages/collaboration/development-task/src/index.ts)
-
-<a id="deepseek-aidsh-development-task-context"></a>
-
-## `@deepseek-ai/dsh-development-task-context`
-
-需要： `agents` · `developmentTasks` · `developmentTaskContextBackend`
-
-```ts config-catalog
-/** Request-time context bound. */
-export interface Config {
-  /** Maximum UTF-8 bytes admitted as one Task context message. */
-  readonly maxContextBytesPerStep: number
-}
-```
-
-来源： [`packages/collaboration/development-task-context/src/index.ts:26`](../packages/collaboration/development-task-context/src/index.ts)
-
-<a id="deepseek-aidsh-development-task-contextconfigured"></a>
-
-## `@deepseek-ai/dsh-development-task-context/configured`
-
-需要： `settings` · `llm` · `sessions` · `sessionPersistence`
-
-```ts config-catalog
-/** Deployment-owned execution limits and initial settings; mount with separately isolated audit persistence. */
-export interface Config extends Omit<SemanticConfig, 'provider' | 'model' | 'maxCalls'> {
-  /** Composition values below the durable scope-context user settings. */
-  readonly selection: Selection
-}
-
-/** User-selected context computation, independent of ordinary Session model settings. */
-export interface Selection {
-  /** Deterministic reports or explicitly authorized semantic inference. */
-  readonly mode: 'reported' | 'semantic'
-  /** Existing LLM provider route; required and nonblank in semantic mode. */
-  readonly provider: string
-  /** Exact summary model; required and nonblank in semantic mode. */
-  readonly model: string
-  /** Cumulative reservations permitted in the deployment's retained audit Session. */
-  readonly maxCalls: number
-}
-```
-
-依赖：[`SemanticConfig`](#deepseek-aidsh-development-task-contextsemantic)
-
-来源： [`packages/collaboration/development-task-context/src/configured.ts:23`](../packages/collaboration/development-task-context/src/configured.ts)
-
-<a id="deepseek-aidsh-development-task-contextfacts"></a>
-
-## `@deepseek-ai/dsh-development-task-context/facts`
-
-```ts config-catalog
-/** Explicit field selection; unmatched labels never trigger semantic inference. */
-export interface Config {
-  /** Unique, nonempty exact session-label matches; field sets contain no duplicates. */
-  readonly routes: OpenApiFactRoute[]
-  /** Field set for absent or unmatched labels; conflicts retain all fields even when this set is empty. */
-  readonly unmatchedFields: OpenApiFactField[]
-}
-
-/** Exact responsibility match and selected declaration fields; conflicts always retain all fields. */
-export interface OpenApiFactRoute {
-  /** Complete session label to match exactly; whitespace-only labels are invalid. */
-  readonly responsibility: string
-  /** Declaration fields for a matching label; duplicate fields are invalid. */
-  readonly fields: OpenApiFactField[]
-}
-
-/** OpenAPI declaration fields eligible for explicit recipient selection. */
-export type OpenApiFactField = 'operationId' | 'requestBodyRequired' | 'requiredRequestFields' | 'responseStatuses' | 'deprecated'
-```
-
-来源： [`packages/collaboration/development-task-context/src/facts.ts:37`](../packages/collaboration/development-task-context/src/facts.ts)
-
-<a id="deepseek-aidsh-development-task-contextsemantic"></a>
-
-## `@deepseek-ai/dsh-development-task-context/semantic`
-
-需要： `llm` · `sessions` · `sessionPersistence`
-
-```ts config-catalog
-/** Explicit model route, persistence identity, and bounded execution policy. */
-export interface Config {
-  /** Stable Session ID in the separately isolated audit persistence service. */
-  readonly auditSessionId: string
-  /** Registered LLM provider route. */
-  readonly provider: string
-  /** Exact model to resolve through the provider. */
-  readonly model: string
-  /** Optional sampling temperature passed to model preparation. */
-  readonly temperature?: number
-  /** Optional exact reasoning effort; absent values use the resolved adapter default. */
-  readonly reasoningEffort?: string
-  /** Maximum complete captured-evidence UTF-8 bytes, including history retained only for audit and replay. */
-  readonly maxCapturedInputBytes: number
-  /** Maximum complete system plus actual model user-message UTF-8 bytes. */
-  readonly maxInputBytes: number
-  /** Requested model output token ceiling. */
-  readonly maxOutputTokens: number
-  /** Maximum cumulative serialized stream-chunk bytes retained by one call. */
-  readonly maxOutputBytes: number
-  /** Deadline for preparation and computation, including persistence before dispatch. */
-  readonly timeoutMs: number
-  /** Maximum independent request keys computing concurrently. */
-  readonly maxConcurrentCalls: number
-  /** Maximum durable call reservations across all revisions in this audit Session. */
-  readonly maxCalls: number
-}
-```
-
-来源： [`packages/collaboration/development-task-context/src/semantic.ts:29`](../packages/collaboration/development-task-context/src/semantic.ts)
-
-<a id="deepseek-aidsh-development-task-storage-domain"></a>
-
-## `@deepseek-ai/dsh-development-task-storage-domain`
-
-Requires: `developmentTasks` · `developmentRoomStorageReady` · `storageDomain`
-
-```ts config-catalog
-/** Storage maintenance bounds. */
-export interface Config {
-  /** Minimum age before an unreferenced context block may be removed at startup. */
-  readonly orphanGraceMs: number
-}
-```
-
-Source: [`packages/collaboration/development-task-storage-domain/src/index.ts:20`](../packages/collaboration/development-task-storage-domain/src/index.ts)
 
 <a id="deepseek-aidsh-e2b"></a>
 
@@ -1364,34 +983,6 @@ export interface Config {
 
 来源：[`packages/host/frontend-static/src/index.ts:30`](../packages/host/frontend-static/src/index.ts)
 
-<a id="deepseek-aidsh-host-mcp-client-setup"></a>
-
-## `@deepseek-ai/dsh-host-mcp-client-setup`
-
-需要： `connection` · `webServer`
-
-```ts config-catalog
-/** Cordis deployment facts for the browser-facing setup service. */
-export interface Config {
-  /** Absolute Node.js executable used by generated STDIO entries. */
-  readonly nodePath: string
-  /** Absolute installed dsh CLI entry, or the source CLI used by this deployment. */
-  readonly dshPath: string
-  /** Explicit Node arguments; source launch uses the ESM-only tsx hook. */
-  readonly nodeArgs: string[]
-  /** Complete official client inspection or registration command deadline, in milliseconds. */
-  readonly commandTimeoutMs: number
-  /** Absolute workspace tsconfig for source-mode module resolution; omit for built dsh. */
-  readonly sourceTsconfigPath?: string
-  /** Absolute private local Connection descriptor published by this Host. */
-  readonly descriptorPath: string
-  /** Absolute Harness home supplied explicitly to every configured MCP process. */
-  readonly harnessHome: string
-}
-```
-
-Source: [`packages/host/mcp-client-setup/src/index.ts:44`](../packages/host/mcp-client-setup/src/index.ts)
-
 <a id="deepseek-aidsh-host-open-in-app"></a>
 
 ## `@deepseek-ai/dsh-host-open-in-app`
@@ -1479,6 +1070,62 @@ export interface Config {
 ```
 
 来源：[`packages/jobs/jobs-local/src/index.ts:31`](../packages/jobs/jobs-local/src/index.ts)
+
+<a id="deepseek-aidsh-live-context"></a>
+
+## `@deepseek-ai/dsh-live-context`
+
+Requires: `cmdlineArgs`
+
+```ts config-catalog
+/** Deployment settings supplied by the Live profile patch. */
+export interface Config {
+  /** Absolute directory for the invitation, message database and default client templates. */
+  directory: string
+  /** IPv4 listen address. Use loopback for a host limited to this computer. */
+  host: string
+  /** Default HTTP port for the conversation, invitation and mobile page. */
+  port: number
+  /** Maximum UTF-16 code units of recent message text injected per prompt. */
+  contextChars: number
+  /** Time in milliseconds for a client exchange or an incoming HTTP request body. */
+  requestTimeoutMs: number
+  /** Time in milliseconds allowed for an editor to start its local bridge. */
+  startupTimeoutMs: number
+  /** Maximum milliseconds for a mobile model turn including tool calls. */
+  modelTimeoutMs: number
+  /** Maximum number of provider requests within one mobile turn. */
+  maxModelCalls: number
+  /** Milliseconds between conversation checks while the browser tab is visible. */
+  refreshMs: number
+  /** Full Chat Completions URL used when the operator enables mobile chat. */
+  modelUrl: string
+  /** Provider model identifier selected by --model default. */
+  modelName: string
+}
+```
+
+Source: [`packages/collaboration/live-context/src/index.ts:20`](../packages/collaboration/live-context/src/index.ts)
+
+<a id="deepseek-aidsh-live-contextagent"></a>
+
+## `@deepseek-ai/dsh-live-context/agent`
+
+Requires: `agents`
+
+```ts config-catalog
+/** Connection settings shared by top-level agent sessions in this profile. */
+export interface Config {
+  /** Public attribution shared with the client's MCP tools. */
+  client: string
+  /** Private invitation file on the client computer. */
+  invitation: string
+  /** Maximum milliseconds to publish a turn or receive updates. */
+  requestTimeoutMs: number
+}
+```
+
+Source: [`packages/collaboration/live-context/src/agent.ts:15`](../packages/collaboration/live-context/src/agent.ts)
 
 <a id="deepseek-aidsh-llm-deepseek"></a>
 
@@ -2328,165 +1975,6 @@ export interface Config {
 依赖：[`SandboxMode`](subsystems/sandbox.zh.md)
 
 来源：[`packages/sandbox/sandbox-policy/src/index.ts:70`](../packages/sandbox/sandbox-policy/src/index.ts)
-
-<a id="deepseek-aidsh-scope-access"></a>
-
-## `@deepseek-ai/dsh-scope-access`
-
-需要： `scopeTransport` · `storageDomain` · `developmentTasks` · `developmentRooms` · `developmentTaskContextBackend`
-
-```ts config-catalog
-/** Required storage, work, expiry, and complete wire-output limits. */
-export interface Config {
-  /** Retained owner grants including revoked tombstones. */
-  readonly maxGrants: number
-  /** Retained receiver subscriptions including ended intents. */
-  readonly maxSubscriptions: number
-  /** Retained distinct exact projections on each Host. */
-  readonly maxProjections: number
-  /** Complete backend text budget in UTF-8 bytes; consumer framing is additional. */
-  readonly maxContextBytes: number
-  /** Complete encoded JSON response limit, including envelope and coverage. */
-  readonly maxResponseBytes: number
-  /** Complete decoded read-response JSON limit, enforced before allocation by the decompressor. */
-  readonly maxDecodedResponseBytes: number
-  /** Deadline covering remote authorization and projection computation. */
-  readonly requestTimeoutMs: number
-  /** Maximum lifetime of an invitation from local issuance. */
-  readonly maxInvitationLifetimeMs: number
-  /** Maximum simultaneous owner computations and receiver network requests. */
-  readonly maxConcurrentReads: number
-  /** Maximum owner wait duration before an unchanged reply, excluding network overhead. */
-  readonly waitTimeoutMs: number
-  /** Maximum owner and sender status/sample requests, further bounded by shared ordinary capacity. */
-  readonly maxConcurrentContributions: number
-  /** Complete contribution JSON request limit, including invitation and source attribution. */
-  readonly maxContributionRequestBytes: number
-  /** Shared bound for pending owner and recipient waits; leaves ordinary transport capacity available. */
-  readonly maxConcurrentWaits: number
-  /** Total retained single entries, group entrances, and group members, including terminal records. */
-  readonly maxContributionApplications: number
-  /** Complete application request and retained record limit in UTF-8 bytes, including a group and all its members. */
-  readonly maxApplicationRequestBytes: number
-  /** Maximum time from entry creation to its last new application or approval. */
-  readonly maxApplicationLifetimeMs: number
-}
-```
-
-来源： [`packages/collaboration/scope-access/src/index.ts:53`](../packages/collaboration/scope-access/src/index.ts)
-
-<a id="deepseek-aidsh-scope-agent-context"></a>
-
-## `@deepseek-ai/dsh-scope-agent-context`
-
-需要： `agents` · `sessionProjections` · `scopeAccess`
-
-```ts config-catalog
-/** Complete consumer text and background scheduling limits. */
-export interface Config {
-  /** Total UTF-8 bytes of all managed context messages, including consumer framing; minimum 512 bytes. */
-  readonly maxContextBytes: number
-  /** Local projection ceiling while both sources are active; local-only and remote-withdrawn reads use the remaining total. */
-  readonly maxLocalContextBytes: number
-  /** Minimum delay before one idle activation attempt; changes during the delay are coalesced. */
-  readonly coalesceMs: number
-  /** Delay before rechecking an unavailable owner; automatic permission remains paused. */
-  readonly retryDelayMs: number
-}
-```
-
-来源： [`packages/collaboration/scope-agent-context/src/index.ts:46`](../packages/collaboration/scope-agent-context/src/index.ts)
-
-<a id="deepseek-aidsh-scope-agent-contribution"></a>
-
-## `@deepseek-ai/dsh-scope-agent-contribution`
-
-需要： `agents` · `sessions` · `storageDomain` · `scopeAccess`
-
-```ts config-catalog
-/** Bounded durable source inventory, complete report bytes, and peer retry cadence. */
-export interface Config {
-  /** Maximum retained source Sessions; completely cleared Sessions are reclaimed when capacity is needed. */
-  readonly maxSessions: number
-  /** Maximum retained samples, unfinished observations, and uncommitted initialization reservations across Sessions. */
-  readonly maxLeases: number
-  /** Maximum complete owner-bound requests and each initial historical sample with its local proof, before receipts. */
-  readonly maxObservationBytes: number
-  /** Delay between unsuccessful peer reconciliation attempts. */
-  readonly contributionPollIntervalMs: number
-  /** Optional editable management-form defaults; omission offers no suggested permission. */
-  readonly permissionDefaults?: {
-    /** Suggested permission lifetime in whole hours from explicit submission. */
-    readonly durationHours: number
-    /** Suggested maximum sample count for the new permission. */
-    readonly maxSamples: number
-    /** Suggested per-sample byte limit, still subject to owner approval and source request limits. */
-    readonly maxSampleBytes: number
-  }
-}
-```
-
-来源： [`packages/collaboration/scope-agent-contribution/src/index.ts:58`](../packages/collaboration/scope-agent-contribution/src/index.ts)
-
-<a id="deepseek-aidsh-scope-transportlibp2p"></a>
-
-## `@deepseek-ai/dsh-scope-transport/libp2p`
-
-需要： `credentials`
-
-```ts config-catalog
-/** Explicit listener, concurrency, byte, and time budgets for one device transport. */
-export interface Config {
-  /** Direct ip4/ip6 TCP listeners, without a peer suffix; port zero delegates allocation to the OS. */
-  readonly listenAddresses: string[]
-  /** Maximum complete request envelope, including framing, in UTF-8 bytes. */
-  readonly maxRequestBytes: number
-  /** Maximum complete response envelope, including framing, in UTF-8 bytes. */
-  readonly maxResponseBytes: number
-  /** Maximum admitted inbound requests across all peers and protocols. */
-  readonly maxInboundRequests: number
-  /** Maximum concurrent outbound requests, including dialing. */
-  readonly maxOutboundRequests: number
-  /** Maximum established connections before the library prunes excess connections. */
-  readonly maxConnections: number
-  /** Deadline covering each inbound handler or complete outbound operation. */
-  readonly requestTimeoutMs: number
-  /** Deadline for TCP/Noise establishment and library connection shutdown. */
-  readonly connectionTimeoutMs: number
-}
-```
-
-来源： [`packages/collaboration/scope-transport/src/libp2p.ts:20`](../packages/collaboration/scope-transport/src/libp2p.ts)
-
-<a id="deepseek-aidsh-scope-transportlibp2p-settings"></a>
-
-## `@deepseek-ai/dsh-scope-transport/libp2p-settings`
-
-需要： `credentials` · `settings`
-
-```ts config-catalog
-/** Explicit listener, concurrency, byte, and time budgets for one device transport. */
-export interface Config {
-  /** Direct ip4/ip6 TCP listeners, without a peer suffix; port zero delegates allocation to the OS. */
-  readonly listenAddresses: string[]
-  /** Maximum complete request envelope, including framing, in UTF-8 bytes. */
-  readonly maxRequestBytes: number
-  /** Maximum complete response envelope, including framing, in UTF-8 bytes. */
-  readonly maxResponseBytes: number
-  /** Maximum admitted inbound requests across all peers and protocols. */
-  readonly maxInboundRequests: number
-  /** Maximum concurrent outbound requests, including dialing. */
-  readonly maxOutboundRequests: number
-  /** Maximum established connections before the library prunes excess connections. */
-  readonly maxConnections: number
-  /** Deadline covering each inbound handler or complete outbound operation. */
-  readonly requestTimeoutMs: number
-  /** Deadline for TCP/Noise establishment and library connection shutdown. */
-  readonly connectionTimeoutMs: number
-}
-```
-
-来源： [`packages/collaboration/scope-transport/src/libp2p.ts:20`](../packages/collaboration/scope-transport/src/libp2p.ts)
 
 <a id="deepseek-aidsh-sdk-app"></a>
 
@@ -4113,7 +3601,6 @@ export interface Config {
 - `@deepseek-ai/dsh-client-ui-dev-workbench` ([`packages/client/ui-dev-workbench/src/index.ts`](../packages/client/ui-dev-workbench/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-directory-picker-browse`（[`packages/client/ui-directory-picker-browse/src/index.ts`](../packages/client/ui-directory-picker-browse/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-directory-picker-native`（[`packages/client/ui-directory-picker-native/src/index.ts`](../packages/client/ui-directory-picker-native/src/index.ts)）
-- `@deepseek-ai/dsh-client-ui-emergence-center` ([`packages/client/ui-emergence-center/src/index.ts`](../packages/client/ui-emergence-center/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-goal`（[`packages/client/ui-goal/src/index.ts`](../packages/client/ui-goal/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-input-trigger`（[`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts)）
 - `@deepseek-ai/dsh-client-ui-jobs`（[`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts)）
@@ -4150,10 +3637,6 @@ export interface Config {
 - `@deepseek-ai/dsh-commands`（[`packages/interaction/commands/src/index.ts`](../packages/interaction/commands/src/index.ts)）
 - `@deepseek-ai/dsh-cordis-client-runner`（[`packages/extensions/cordis-client-runner/src/index.ts`](../packages/extensions/cordis-client-runner/src/index.ts)）
 - `@deepseek-ai/dsh-deepseek-llm-api-extensions`（[`packages/llm/deepseek-llm-api-extensions/src/index.ts`](../packages/llm/deepseek-llm-api-extensions/src/index.ts)）
-- `@deepseek-ai/dsh-development-room-context-storage-domain` — requires `developmentRoomContexts` · `storageDomain` ([`packages/collaboration/development-room-context-storage-domain/src/index.ts`](../packages/collaboration/development-room-context-storage-domain/src/index.ts))
-- `@deepseek-ai/dsh-development-room-mesh` — requires `developmentMesh` · `developmentRooms` ([`packages/collaboration/development-room-mesh/src/index.ts`](../packages/collaboration/development-room-mesh/src/index.ts))
-- `@deepseek-ai/dsh-development-room-storage-domain` — requires `developmentRooms` · `storageDomain` ([`packages/collaboration/development-room-storage-domain/src/index.ts`](../packages/collaboration/development-room-storage-domain/src/index.ts))
-- `@deepseek-ai/dsh-development-task-mesh` — requires `developmentMesh` · `developmentRooms` · `developmentTasks` ([`packages/collaboration/development-task-mesh/src/index.ts`](../packages/collaboration/development-task-mesh/src/index.ts))
 - `@deepseek-ai/dsh-experimental-client-ui-agent-team`（[`packages/experimental/client-ui-agent-team/src/index.ts`](../packages/experimental/client-ui-agent-team/src/index.ts)）
 - `@deepseek-ai/dsh-fs-e2b` — 需要 `e2b`（[`packages/e2b/fs-e2b/src/index.ts`](../packages/e2b/fs-e2b/src/index.ts)）
 - `@deepseek-ai/dsh-fs-observation-policy`（[`packages/fs/fs-observation-policy/src/index.ts`](../packages/fs/fs-observation-policy/src/index.ts)）
@@ -4190,13 +3673,11 @@ export interface Config {
 - `@deepseek-ai/dsh-code-runtime` — 抽象 `CodeRuntime`（[`packages/code-runtime/code-runtime/src/index.ts`](../packages/code-runtime/code-runtime/src/index.ts)）
 - `@deepseek-ai/dsh-compaction` — 抽象 `CompactionEngine`（[`packages/compaction/compaction/src/index.ts`](../packages/compaction/compaction/src/index.ts)）
 - `@deepseek-ai/dsh-credentials` — 抽象 `CredentialProvider`（[`packages/credentials/credentials/src/index.ts`](../packages/credentials/credentials/src/index.ts)）
-- `@deepseek-ai/dsh-development-mesh` — abstract `DevelopmentMeshService` ([`packages/collaboration/development-mesh/src/index.ts`](../packages/collaboration/development-mesh/src/index.ts))
 - `@deepseek-ai/dsh-file-reference` — 抽象 `FileReferenceService`（[`packages/context/file-reference/src/index.ts`](../packages/context/file-reference/src/index.ts)）
 - `@deepseek-ai/dsh-fs` — 抽象 `FileSystem`（[`packages/fs/fs/src/index.ts`](../packages/fs/fs/src/index.ts)）
 - `@deepseek-ai/dsh-host-directory-picker` — 抽象 `DirectoryPicker`（[`packages/host/directory-picker/src/index.ts`](../packages/host/directory-picker/src/index.ts)）
 - `@deepseek-ai/dsh-jobs` — 抽象 `JobRegistry`（[`packages/jobs/jobs/src/index.ts`](../packages/jobs/jobs/src/index.ts)）
 - `@deepseek-ai/dsh-sandbox` — 抽象 `SandboxProvider`（[`packages/sandbox/sandbox/src/index.ts`](../packages/sandbox/sandbox/src/index.ts)）
-- `@deepseek-ai/dsh-scope-transport` — 抽象 `ScopeTransport`（[`packages/collaboration/scope-transport/src/index.ts`](../packages/collaboration/scope-transport/src/index.ts)）
 - `@deepseek-ai/dsh-session-persistence` — 抽象 `SessionPersistence`（[`packages/session/session-persistence/src/index.ts`](../packages/session/session-persistence/src/index.ts)）
 - `@deepseek-ai/dsh-session-query` — 抽象 `SessionQueryEngine`（[`packages/session-query/session-query/src/index.ts`](../packages/session-query/session-query/src/index.ts)）
 - `@deepseek-ai/dsh-settings` — 抽象 `SettingsProvider`（[`packages/settings/settings/src/index.ts`](../packages/settings/settings/src/index.ts)）
@@ -4209,7 +3690,6 @@ export interface Config {
 由其他包作为库导入；`cordis.yml` 无法加载它们。
 
 - `@deepseek-ai/dsh-agent-loop-testkit`（[`packages/test-support/agent-loop-testkit/src/index.ts`](../packages/test-support/agent-loop-testkit/src/index.ts)）
-- `@deepseek-ai/dsh-agentharness-bridge`（[`packages/mcp/agentharness-bridge/src/index.ts`](../packages/mcp/agentharness-bridge/src/index.ts)）
 - `@deepseek-ai/dsh-anonymous-user-id`（[`packages/identity/anonymous-user-id/src/index.ts`](../packages/identity/anonymous-user-id/src/index.ts)）
 - `@deepseek-ai/dsh-app-boot`（[`packages/boot/app-boot/src/index.ts`](../packages/boot/app-boot/src/index.ts)）
 - `@deepseek-ai/dsh-atomic-write`（[`packages/util/atomic-write/src/index.ts`](../packages/util/atomic-write/src/index.ts)）

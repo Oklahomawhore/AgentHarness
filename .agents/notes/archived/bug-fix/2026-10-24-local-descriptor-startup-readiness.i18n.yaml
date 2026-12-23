@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/bug-fix/2026-10-24-local-descriptor-startup-readiness.md
+2026-10-24-local-descriptor-startup-readiness.md: 3e61817152119e37a8615fee33afbea942718c19
+2026-10-24-local-descriptor-startup-readiness.zh.md: 6ab4868a109b3db7b3aae72896d3b7c117ad1d32

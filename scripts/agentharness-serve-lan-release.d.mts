@@ -2,7 +2,7 @@ import type { Server } from 'node:http'
 import type { NetworkInterfaceInfo } from 'node:os'
 
 export interface LanReleaseOptions {
-  artifact: string
+  artifacts: string[]
   out: string
   port: number
   bindHost: string

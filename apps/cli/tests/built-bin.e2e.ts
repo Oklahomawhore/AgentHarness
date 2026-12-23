@@ -389,14 +389,14 @@ describe.skipIf(!existsSync(dshBin))('dsh BUILT bin (node lib/bin.js, no tsx)', 
       expect(acpHelp.stderr).toBe('')
       expect(acpHelp.stdout).toContain('Usage: dsh --profile acp')
 
-      const mcpHelp = await runBuiltBin(['--profile', 'mcp', '--help'], {
+      const liveHelp = await runBuiltBin(['--profile', 'live', '--help'], {
         DSH_HOME: home,
         DSH_TELEMETRY_DISABLED: '1',
       })
-      expect(mcpHelp.code).toBe(0)
-      expect(mcpHelp.stderr).toBe('')
-      expect(mcpHelp.stdout).toContain('Usage: dsh --profile mcp')
-      expect(mcpHelp.stdout).toContain('--connection')
+      expect(liveHelp.code).toBe(0)
+      expect(liveHelp.stderr).toBe('')
+      expect(liveHelp.stdout).toContain('Usage: dsh --profile live')
+      expect(liveHelp.stdout).toContain('serve')
 
       const missingTask = await runBuiltBin(['--profile', 'headless'], {
         DSH_HOME: home,

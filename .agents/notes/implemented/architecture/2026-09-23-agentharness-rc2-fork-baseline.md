@@ -6,7 +6,7 @@ English | [中文](2026-09-23-agentharness-rc2-fork-baseline.zh.md)
 
 ## Problem
 
-AgentHarness needs a reproducible DeepSeek Harness base without importing its commit history or losing AgentHarness's Task, Mesh, Web, and distribution work. Copying individual upstream fixes leaves an uncertain base for future development.
+AgentHarness needs a reproducible DeepSeek Harness base without importing its commit history or losing AgentHarness's collaboration and distribution work. Copying individual upstream fixes leaves an uncertain base for future development.
 
 ## Decision
 

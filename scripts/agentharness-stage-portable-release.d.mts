@@ -19,31 +19,26 @@ export function renderInstallScript(options: {
   baseUrl: string
   version: string
   artifacts: Record<string, PortableReleaseArtifact>
-  clusterSecret?: string
   artifactBaseUrl?: string
 }): string
 export function renderPowerShellInstallScript(options: {
   baseUrl: string
   version: string
   artifacts: Record<string, PortableReleaseArtifact>
-  clusterSecret?: string
   artifactBaseUrl?: string
 }): string
-export function parseStageArguments(args: string[]): { artifacts: string[]; out: string; baseUrl: string; clusterSecretFile?: string; github?: boolean }
+export function parseStageArguments(args: string[]): { artifacts: string[]; out: string; baseUrl: string; github?: boolean }
 export function stagePortableRelease(options: {
   artifacts: string[]
   out: string
   baseUrl: string
-  clusterSecret?: string
   artifactBaseUrl?: string
-  clusterSecretFile?: string
   github?: boolean
 }): Promise<{
   output: string
   baseUrl: string
   version: string
-  credential: { mode: 'prompt' } | { mode: 'embedded'; cluster: { clusterId: string; fingerprint: string } }
-  manifest: { formatVersion: number; product: string; version: string; credential: { mode: 'prompt' } | { mode: 'embedded'; cluster: { clusterId: string; fingerprint: string } }; artifacts: Record<string, PortableReleaseArtifact> }
+  manifest: { formatVersion: number; product: string; version: string; profile: 'live'; artifacts: Record<string, PortableReleaseArtifact> }
   installers: { shell?: string; powershell?: string }
   installer: string
 }>

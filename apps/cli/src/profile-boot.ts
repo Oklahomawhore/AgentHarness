@@ -30,6 +30,7 @@ import {
   PROFILE_TEMPLATES,
   resolveProfileDir,
   watchUserPatches,
+  type ConfigDumpLayer,
   type Profile,
 } from '@deepseek-ai/dsh-app-boot'
 import { resolveDshHome } from '@deepseek-ai/dsh-home-paths'
@@ -72,6 +73,27 @@ function createAppReady(): { service: AppReady; commit(): void } {
  */
 export function homePatchPath(): string {
   return join(resolveDshHome(), PROFILE_PATCH_FILENAME)
+}
+
+/**
+ * Include the local Live registration once, preserving explicit agent and MCP configuration.
+ * @param name - launched profile.
+ * @param entries - composed rows before automatic registration.
+ * @returns the optional layer shared by profile boot and config inspection.
+ */
+export function liveLayer(name: string, entries: EntryOptions[]): ConfigDumpLayer | undefined {
+  if (!['headless', 'web', 'acp', 'sdk'].includes(name)) return
+  const label = join(resolveDshHome(), 'live', 'native.patch.yml')
+  const patches = loadOptionalPatches(NAME, label)
+  if (!patches || entries.some(row => row.name === '@deepseek-ai/dsh-live-context/agent' || row.id === 'live-agent')) return
+  const registry = entries.some(row => row.name === '@deepseek-ai/dsh-mcp' || row.id === 'live-registry')
+  const client = entries.some(row => row.id === 'live-client' ||
+    (row.name === '@deepseek-ai/dsh-mcp-client' && (row.config as { serverName?: string } | undefined)?.serverName === 'live'))
+  for (const patch of patches) {
+    if (patch.insert) patch.insert = patch.insert.filter(row =>
+      !(row.id === 'live-registry' && registry) && !(row.id === 'live-client' && client))
+  }
+  return { label, patches }
 }
 
 /** Absolute path of this dsh installation's package.json (both anchors: src/ and lib/ sit one level under apps/cli). */
@@ -218,7 +240,7 @@ function allPatches(composed: ComposedProfile): PatchOptions[] {
  * platform-gated shell rows), the profile's user layer, the home-level user
  * layer (`$DSH_HOME/cordis.patch.yml` — machine-local preferences that apply
  * to every profile, so it outranks the per-profile layer), `--patch` overlays,
- * then the telemetry switch.
+ * the local Live registration, then the telemetry switch.
  * @param name - the profile name.
  * @param patchFiles - `--patch` overlay paths, in argv order.
  * @returns the profile and its patch layers.
@@ -233,12 +255,10 @@ async function composeProfile(
   const homePatches = loadOptionalPatches(NAME, homePatchPath()) ?? []
   const overlays = patchFiles.flatMap(file => loadOverlayPatches(NAME, resolve(file)))
   const bundlePatches = profile.layers.flatMap(layer => layer.patches)
-  const rows = new Map<string, EntryOptions>()
-  for (const row of composeEntries([bundlePatches, profile.patches, homePatches, overlays])) {
-    if (typeof row.id === 'string') rows.set(row.id, row)
-  }
-  const composedOverlays = [...overlays]
-  const telemetryPatch = resolveTelemetryPatch(process.env.DSH_TELEMETRY_DISABLED, rows.has(TELEMETRY_ROW_ID))
+  const entries = composeEntries([bundlePatches, profile.patches, homePatches, overlays])
+  const live = liveLayer(name, entries)
+  const composedOverlays = [...overlays, ...live?.patches ?? []]
+  const telemetryPatch = resolveTelemetryPatch(process.env.DSH_TELEMETRY_DISABLED, entries.some(row => row.id === TELEMETRY_ROW_ID))
   if (telemetryPatch !== undefined) composedOverlays.push(telemetryPatch)
   return { profile, bundlePatches, homePatches, overlays: composedOverlays }
 }

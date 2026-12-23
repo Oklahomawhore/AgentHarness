@@ -348,8 +348,7 @@ function requireLoweredImage(vfs: MemoryVfs, path: string): void {
 
 /**
  * Adapt the application composition to the worker's virtual filesystem and available host capabilities.
- * Preset roots and JSONL encoding target the image; the default Task SQLite route selects JSON.
- * Native client setup, peer networking, SQLite and their collaboration page are disabled.
+ * Preset roots and JSONL encoding target the image.
  * Patches replace whole row configs, so unrelated fields are retained and the image config stays unchanged.
  * @param loader - Module loader, for the image's YAML reader.
  * @param vfs - Filesystem holding the composed configuration.
@@ -402,24 +401,6 @@ function bootPatches(
   const jsonl = find(rows, 'session-persistence-jsonl')
   if (jsonl !== undefined) {
     patches.push({ id: 'session-persistence-jsonl', config: { ...configOf(jsonl), compression: 'none' } })
-  }
-  // The default Task route uses the existing JSON backend in the worker's ephemeral VFS.
-  const domain = find(rows, 'storage-domain')
-  if (domain !== undefined) {
-    const config = configOf(domain)
-    const routes = config.routes
-    if (typeof routes === 'object' && routes !== null && !Array.isArray(routes)
-      && 'development_context_tasks' in routes && routes.development_context_tasks === 'sqlite') {
-      patches.push({ id: 'storage-domain', config: { ...config, routes: { ...routes, development_context_tasks: 'json' } } })
-    }
-  }
-  // Native client setup, peer networking, SQLite and their collaboration UI require a local Node process.
-  for (const id of [
-    'mcp-client-setup', 'claude-scope', 'codex-scope', 'scope-transport-libp2p', 'scope-access', 'scope-agent-context', 'scope-agent-contribution',
-    'development-mesh-websocket', 'development-room-mesh', 'development-task-mesh',
-    'storage-sqlite', 'ui-emergence-center',
-  ]) {
-    if (find(rows, id) !== undefined) patches.push({ id, disabled: true })
   }
   return { patches, presetOverlay }
 }

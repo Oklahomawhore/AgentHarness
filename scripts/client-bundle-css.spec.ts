@@ -55,10 +55,10 @@ describe('client bundle CSS Modules', () => {
 
 describe('client bundle global CSS', () => {
   it('resolves a package stylesheet from the importing client package', async () => {
-    const importer = resolve(import.meta.dirname, '../packages/client/ui-emergence-center/lib/types/client/index.js')
-    const { watched, output } = await loadCss('dsh-css-global-inline', '@xyflow/react/dist/style.css', importer)
+    const importer = resolve(import.meta.dirname, '../packages/client/ui-primitives/lib/types/index.js')
+    const { watched, output } = await loadCss('dsh-css-global-inline', 'katex/dist/katex.css', importer)
     expect(watched).toHaveLength(1)
-    expect(watched[0]?.replaceAll('\\', '/')).toContain('@xyflow/react/dist/style.css')
+    expect(watched[0]?.replaceAll('\\', '/')).toContain('katex/dist/katex.css')
     expect(output).toContain('data-plugin-css')
   })
 

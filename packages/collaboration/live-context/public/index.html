@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <title data-t="title">AgentHarness Live</title>
+  <link rel="stylesheet" href="/app.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 36 36">
+    <path fill="#265ce7" d="M5 5h15a6 6 0 0 1 6 6v7a6 6 0 0 1-6 6H10l-7 6V7a2 2 0 0 1 2-2Z"/>
+    <path fill="#82aeff" d="M16 12h15a2 2 0 0 1 2 2v19l-6-5H16a6 6 0 0 1-6-6v-4a6 6 0 0 1 6-6Z"/>
+    <path fill="#153bb7" d="M16 12h10v6a6 6 0 0 1-6 6H10.35A6 6 0 0 1 10 22v-4a6 6 0 0 1 6-6Z"/>
+    <path d="M15 18h6" stroke="white" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="qr" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h4M14 21h3m4 0h.01M21 14h.01"/></symbol>
+  <symbol id="sendIcon" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+  <symbol id="menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h12M3 19h16"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M4 16a2 2 0 0 1-1-2V6a3 3 0 0 1 3-3h8a2 2 0 0 1 2 1"/></symbol>
+  <symbol id="searchIcon" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
+  <symbol id="leave" viewBox="0 0 24 24"><path d="M10 3H6a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3h4m-1-9h12m-5-5 5 5-5 5"/></symbol>
+</svg>
+<section id="welcome" hidden>
+  <form id="join">
+    <div class="brand"><svg class="logo"><use href="#mark"/></svg>AgentHarness <span>Live</span></div>
+    <h1 data-t="join"></h1>
+    <p class="lead" data-t="consent"></p>
+    <label for="nickname" data-t="nickname"></label>
+    <input id="nickname" autocomplete="nickname" required maxlength="80">
+    <div id="keyField">
+      <label for="key" data-t="invite"></label>
+      <input id="key" type="password" autocomplete="off" data-placeholder="paste">
+    </div>
+    <p id="destination"></p>
+    <p id="joinError" class="warning" role="alert"></p>
+    <button class="primary" data-t="connect"></button>
+  </form>
+</section>
+<div id="workspace" hidden>
+  <button id="backdrop" class="mobile" data-label="close" hidden></button>
+  <aside id="sidebar">
+    <div class="brand"><svg class="logo"><use href="#mark"/></svg>AgentHarness <span>Live</span>
+      <button id="closeNav" class="icon mobile" data-label="close"><svg><use href="#x"/></svg></button>
+    </div>
+    <button id="all"><svg><use href="#mark"/></svg><span data-t="history"></span></button>
+    <div class="search"><svg><use href="#searchIcon"/></svg><input id="filter" type="search" maxlength="128" data-placeholder="search" data-label="search"></div>
+    <h2 data-t="recent"></h2>
+    <nav id="topics" data-label="recent"></nav>
+    <div id="pages" hidden>
+      <button id="prev" data-t="prev"></button>
+      <button id="next" data-t="next"></button>
+    </div>
+    <div class="profile"><span id="badge" class="avatar"></span><b id="me"></b>
+      <button class="icon" id="disconnect" data-label="disconnect"><svg><use href="#leave"/></svg></button>
+    </div>
+  </aside>
+  <main>
+    <header>
+      <button class="icon mobile" id="openNav" data-label="browse"><svg><use href="#menu"/></svg></button>
+      <div class="heading"><h1 id="title"></h1><span id="status" role="status"></span></div>
+      <button class="icon" id="find" data-label="find" aria-controls="searchBar" aria-expanded="false"><svg><use href="#searchIcon"/></svg></button>
+      <button id="pair" data-label="pair"><svg><use href="#qr"/></svg><span data-t="pair"></span></button>
+    </header>
+    <div id="searchBar" class="column" role="search" hidden>
+      <input type="search" id="query" maxlength="128" autocomplete="off" data-label="find">
+      <button class="icon" id="clearSearch" data-label="close"><svg><use href="#x"/></svg></button>
+    </div>
+    <section id="scroll" tabindex="0" data-label="history">
+      <div id="intro">
+        <svg class="logo"><use href="#mark"/></svg>
+        <h2 data-t="welcome"></h2><p id="guidance"></p>
+      </div>
+      <div id="history" class="column">
+        <button id="older" data-t="older" hidden></button>
+        <p id="unmatched" role="status" data-t="unmatched" hidden></p>
+        <div id="entries" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+    <footer class="column">
+      <button id="latest" data-t="latest" hidden></button>
+      <p id="notice" role="status"></p>
+      <form id="composer">
+        <input id="topic" type="text" maxlength="128" autocomplete="off" data-label="taskName">
+        <textarea id="prompt" rows="2" maxlength="64000" required data-placeholder="prompt" data-label="prompt"></textarea>
+        <div class="controls">
+          <select id="mode" data-label="mode"><option value="ask" id="ask" data-t="ask"></option><option value="send" data-t="post"></option><option value="note" data-t="save"></option></select>
+          <button type="button" id="back" data-t="back" hidden></button>
+          <button id="send" class="primary icon" data-label="send"><svg><use href="#sendIcon"/></svg></button>
+        </div>
+      </form>
+      <div id="footnote" data-t="shared"></div>
+    </footer>
+  </main>
+</div>
+<dialog id="pairDialog" aria-labelledby="pairTitle">
+  <div class="dialogHead">
+    <h2 id="pairTitle" data-t="pair"></h2>
+    <button class="icon" id="closePair" data-label="close"><svg><use href="#x"/></svg></button>
+  </div>
+  <p id="pairGuide"></p>
+  <select id="address" data-label="address" hidden></select>
+  <img id="qrImage" width="224" height="224" data-label="qr" alt="">
+  <button id="copy" class="primary"><svg><use href="#copyIcon"/></svg><span data-t="copyLink"></span></button>
+  <input id="manualLink" readonly hidden data-label="invite">
+  <p class="small" data-t="caution"></p>
+</dialog>
+</body>
+</html>

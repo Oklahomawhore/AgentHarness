@@ -1,68 +1,41 @@
-# AgentHarness
+# AgentHarness · Seamless handoff
 
 English | [中文](README.zh.md)
 
-**One shared goal. Each person keeps their own agent.**
+**Ask the first question in Claude and the next one in Codex.** Continue across tools, devices and teammates.
 
-Frontend, backend, and ML engineers already have separate responsibilities, repositories, and permissions. AgentHarness connects their existing agent Sessions around a shared Task: authorized work updates become context for the other agents, without teammates copying each update or asking an agent to recall it. The [product principles](docs/whitepaper.md#human-responsibility) start from these human responsibilities; they do not assume that multiple agents outperform one agent with all the same access.
+With Live hooks enabled, a question is saved as soon as you submit it. Even if one tool runs out of quota, the next window can see that question on your next prompt. Keep both windows open and switch whenever you like.
 
-[Try it](#run) · [User guide](docs/user/guide/index.md) · [Design white paper](docs/whitepaper.md) · [Contribute](CONTRIBUTING.md)
+[Connect tools and phones](packages/collaboration/live-context/README.md) · [Design paper](docs/whitepaper.md) · [Contribute](CONTRIBUTING.md)
 
-![A Task with its revision, session connection guidance, and explicitly published context](assets/agentharness-collaboration.en.png)
+## Start on a computer
 
-The shared Task defines which context participants can receive. Agents exchange that context in the background; people can inspect its sources and permissions without maintaining a room conversation.
-
-## Collaborate from existing native Sessions
-
-This workflow describes the **current source preview**, using AgentHarness's built-in native Sessions. Published installers run their released version; check its [release notes](https://github.com/Oklahomawhore/AgentHarness/releases) for available controls. To try this checkout, follow the [source development guide](docs/development.md).
-
-1. **Keep each person's workspace and Session.** Create a shared Task with the goal. Each participant keeps their running native Session and its existing local Task, history, and tools.
-2. **Join the same shared scope.** The Task owner creates a collaboration entry. Participants review it, separately permit reading and collection, select directories, file operations or exact commands, and set limits. The owner reviews each application and assigns its responsibility. The [join guide](docs/user/guide/collaboration-network.md) covers both remote participants and the owner's local Agent.
-3. **Continue ordinary work.** After approval, permitted Write/Edit operations and selected foreground command outcomes are collected automatically. Current shared context enters the receiving native Session's next model request; the Agent does not need a recall tool or a new conversation.
-4. **Choose whether an idle Agent may respond.** Receiving alone stays passive. Each participant can separately authorize finite automatic responses to changes, with their own local goal and execution allowance. Joining does not grant an unlimited worker to the owner.
-
-For a recommendation feature, each person continues work in their own area:
-
-| Responsibility | Authorized work that can be shared | What another Agent can receive |
-| --- | --- | --- |
-| Frontend | Write or edit the card component and its expected response fields. | The fields needed to connect the UI. |
-| Backend | Update the API description and run a selected integration command. | The changed interface and the command's success or failure. |
-| ML | Update the ranking interface and run a selected evaluation command. | Output requirements and the recorded evaluation outcome. |
-
-Collection covers selected operations, not every fact in a workspace. A model request already in progress is not rewritten. The source log and the receiving request show what was delivered; delivery alone does not prove that an Agent understood it or completed the work correctly.
-
-Each owner keeps a separate Host and identity. Independent devices connect directly over a reachable IP address and TCP port; they **do not need a shared trusted cluster**. Listener setup and invitations are described in [cross-device collaboration](docs/user/guide/collaboration-network.md). Automatic internet discovery, NAT traversal, and relays are not available.
-
-## Choose how context reaches an Agent
-
-The default backend delivers bounded work reports without summary-model calls. Owners can opt into [model summaries](docs/user/guide/collaboration-semantic.md) that select context for each recipient's responsibility. Backends are replaceable plugins; embedding or latent communication is not implemented. Summary calls use the configured model account and can incur charges separately from the agents' ordinary requests.
-
-Explicit publications remain useful for requirements, decisions, and inherited Task context. **Codex, Cursor, and other MCP clients** can connect a particular Session with `agentharness_task_connect` and receive stored Task context on subsequent MCP calls. MCP reads do not revalidate contribution grants; see the [bridge limitations](packages/mcp/agentharness-bridge/README.md#known-limitations-and-deferred-work). MCP configuration alone does not join a Session or provide native automatic collection and idle responses. **Claude Code hooks** support a separate opt-in file-sharing and receiving flow; they do not wake an idle Claude Session. See the [client guide](docs/user/guide/index.md) and [Claude collaboration controls](packages/collaboration/claude-scope/README.md).
-
-<a id="run"></a>
-## Try it
-
-Use Node.js **22.19.x or a later 22.x release, or 24+**. On macOS/Linux, also install curl, tar, and sha256sum or shasum; Windows x64 needs PowerShell and tar. To install the published release, run:
+Prepare a source checkout with the [development guide](docs/development.md), then start Live from the repository root.
 
 ```sh
-npx --yes @sandboxbreak/agentharness
+pnpm start
 ```
 
-The installer downloads AgentHarness with its bundled DeepSeek Harness and portable Node runtime, starts the service, and opens the local app at `http://127.0.0.1:3080`. [GitHub Releases](https://github.com/Oklahomawhore/AgentHarness/releases) provides versioned installers and archives. Release contents can differ from this checkout.
+Live runs in the background. It discovers Codex, Antigravity, Claude Code, OpenCode and WorkBuddy, and connects new DeepSeek Harness sessions. You can close this terminal. Reload your editor if needed. In Codex, open `/hooks` and verify the Live installation path before trusting `UserPromptSubmit` and `Stop`. **Connected windows share public prompts and final answers across projects.** Live needs no model key for sharing.
 
-**Creating a Task needs no model API key.** In the collaboration center, save a display name, choose **New task → New independent task**, and enter a name and initial context. You can publish a finding or decision under **Shared context**. Follow the [user guide](docs/user/guide/index.md) for service controls and client setup.
+Run `pnpm start status` to check the host or `pnpm start stop` to stop it and remove unchanged Live entries. Running `pnpm start` again checks for newly installed tools.
 
-To use the built-in model conversation, close the center, choose a local project folder as your Workspace, and activate the conversation input. If no model is usable, the API-key dialog asks for your own DeepSeek key. The key is stored in your local Harness home and is not bundled in the release. Model-driven work requires a usable account and can incur charges.
+**Only another device needs an invitation.** For a phone on a trusted LAN or VPN, stop the local host and run `pnpm start --host 0.0.0.0`. Open the private `open.html` shortcut printed at startup and choose **Connect device**. Anyone with the link can read and write the entire history.
 
-Startup failures report the process exit code or readiness timeout and output from that launch.
+## Three people picking up the same work
 
-## What to expect
+| Who | What happens |
+|---|---|
+| Sales on a phone | The customer limits the pilot to logistics tickets in two stores and pauses publicity. |
+| An FDE in Codex | The next prompt brings in the change. The engineer verifies 41/50 and saves a note under “Qinghe Home”. |
+| Marketing in Claude Code | A new session finds the note by name and searches for “pauses publicity” to check the original wording. |
 
-AgentHarness is a **developer preview**; compatibility-breaking changes are expected. Reading, collection, and automatic work have separate permissions and limits. Responsibility guides context selection; it is not a privacy filter within the shared Task. Use a separate unshared Task for private work. Private chats, full Session histories, and internal reasoning are not published automatically.
+Tasks are optional. A person or model can name a note at any time. One window can consult several tasks. Live shares public turns, messages and notes. It excludes private reasoning, drafts, files and tool traces.
 
-Use the collaboration controls to stop sharing, withdraw contributed material, or leave receiving. Stopping collection can preserve reading and its separately authorized automatic responses; follow the [permission guide](docs/user/guide/collaboration-network.md) for the intended action. Model summaries and automatic execution have separate cumulative allowances.
+<a id="run"></a>
+## Other ways to run
 
-A Task records shared context rather than approval or completion stages. Fork creates a new Task from a fixed parent revision; Merge combines selected publications from two or more fixed parent revisions. People remain responsible for conflicting conclusions and code changes. The [white paper](docs/whitepaper.md) describes the product direction; the [collaboration reference](packages/collaboration/README.md) covers its implementation.
+Choose a Live archive from the [releases page](https://github.com/Oklahomawhore/AgentHarness/releases). Extract it and run `start.cmd` on Windows or `./start.sh` on macOS or Linux. After installation, run `agentharness`. See the [handoff example](docs/user/guide/index.md) and [release guide](docs/public-release.md).
 
 ## Project and upstream
 

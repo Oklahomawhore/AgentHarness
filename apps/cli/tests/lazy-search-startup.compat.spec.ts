@@ -125,8 +125,6 @@ describe.skipIf(!requireBuiltArtifacts)('built CLI lazy-search startup', () => {
       const result = await runBuiltWeb(cwd, patch)
       expect(result.stdout).toMatch(/dsh web: http:\/\/127\.0\.0\.1:\d+/u)
       expect(result.code).toBe(0)
-      // Task KV storage uses SQLite independently of the disabled full-text index.
-      expect(existsSync(join(cwd, '.dsh', 'development-tasks.sqlite'))).toBe(true)
       expect(existsSync(index)).toBe(false)
     } finally {
       await rm(cwd, { recursive: true, force: true })

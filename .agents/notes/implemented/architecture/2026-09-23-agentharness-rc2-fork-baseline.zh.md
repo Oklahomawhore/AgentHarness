@@ -6,7 +6,7 @@ Status: implemented
 
 ## 问题
 
-AgentHarness 需要可复现的 DeepSeek Harness 基线，同时不能导入其提交历史，也不能丢失 AgentHarness 的 Task、Mesh、Web 与发行能力。只零散移植上游修复，会使后续开发的源码基点不清晰。
+AgentHarness 需要可复现的 DeepSeek Harness 基线，同时不能导入其提交历史，也不能丢失 AgentHarness 的 协作和发行能力。只零散移植上游修复，会使后续开发的源码基点不清晰。
 
 ## 决定
 

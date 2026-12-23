@@ -44,21 +44,7 @@ const NO_MODEL_EXPERIENCE_SECTION: Readonly<Record<string, string>> = {
  * blocks. A package moves on or off this list with its context behavior.
  */
 const SENTENCE_MODEL_EXPERIENCE: Readonly<Record<string, SentenceContract>> = {
-  'packages/collaboration/scope-agent-contribution': { kind: 'indirect', reason: 'Native capture publishes authenticated source reports; Task backends and recipient consumers own model rendering and admission.' },
-  'packages/collaboration/scope-access': { kind: 'indirect', reason: 'Owner authorization prepares exact context; recipient consumers own model admission and framing.' },
-  'packages/collaboration/scope-transport': { kind: 'none', reason: 'Authenticated peer requests carry protocol data without registering model input.' },
   'packages/client/ui-dev-workbench': { kind: 'none', reason: 'The browser panel displays development process state and does not assemble model requests.' },
-  'packages/client/ui-emergence-center': { kind: 'indirect', reason: 'The UI invokes Task operations; the Task context consumer or MCP bridge owns model admission.' },
-  'packages/collaboration/development-mesh': { kind: 'none', reason: 'The Mesh service carries peer data and does not register model input.' },
-  'packages/collaboration/development-mesh-websocket': { kind: 'none', reason: 'The authenticated peer transport does not register model input.' },
-  'packages/collaboration/development-room': { kind: 'none', reason: 'Room membership is runtime state and does not enter a model request.' },
-  'packages/collaboration/development-room-context-storage-domain': { kind: 'none', reason: 'The storage provider persists explicit Room context without assembling model input.' },
-  'packages/collaboration/development-room-mesh': { kind: 'none', reason: 'The Room Mesh consumer only replicates membership state.' },
-  'packages/collaboration/development-room-storage-domain': { kind: 'none', reason: 'The storage provider persists Room events without assembling model input.' },
-  'packages/collaboration/development-task': { kind: 'none', reason: 'The Task service exposes Host data; its context consumer owns model admission.' },
-  'packages/collaboration/development-task-mesh': { kind: 'none', reason: 'The Task Mesh consumer only replicates Task state.' },
-  'packages/collaboration/development-task-storage-domain': { kind: 'none', reason: 'The storage provider persists Task events without assembling model input.' },
-  'packages/host/mcp-client-setup': { kind: 'none', reason: 'Host MCP client setup changes local client configuration and adds no model input.' },
   'packages/host/dev-workbench': { kind: 'none', reason: 'Human-operated development process control does not register model input.' },
   'packages/attachment/attachment': { kind: 'indirect', reason: 'The storage seam delegates model request rendering to provider adapters.' },
   'packages/attachment/attachment-local': { kind: 'indirect', reason: 'The local backend delegates model request rendering to provider adapters.' },

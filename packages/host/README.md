@@ -1,5 +1,5 @@
 ---
-description: "Package map for Web hosting, workspace picking, local development tasks, MCP client setup, and plugin inventory."
+description: "Package map for Web hosting, workspace picking, local development tasks, and plugin inventory."
 kind: "package-group"
 ---
 
@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-The `host/` group provides Web hosting, workspace directory pickers, application launch routes, plugin inventory, local development tasks, and MCP-client setup. The browser transport lives in [`client/`](../client/README.md); [`apps/cli`](../../apps/cli/README.md) composes these services through the [`dsh-base` bundle](../bundle/base/cordis.patch.yml).
+The `host/` group provides Web hosting, workspace directory pickers, application launch routes, plugin inventory and local development tasks. The browser transport lives in [`client/`](../client/README.md); [`apps/cli`](../../apps/cli/README.md) composes these services through the [`dsh-base` bundle](../bundle/base/cordis.patch.yml).
 
 ## Table of Contents
 
@@ -35,7 +35,6 @@ Ten packages play the Host roles; each package README owns its behavior and conf
 | [`open-in-app/`](open-in-app/README.md) | Application probe, icon, and launch routes opening the workspace directory in an installed application | consumes `ctx.webServer` |
 | [`plugin-inventory/`](plugin-inventory/README.md) | Read-only projection of current Loader entries | Remote `pluginInventory/list` |
 | [`dev-workbench/`](dev-workbench/README.md) | Configured local development tasks, bounded logs, and browser views | `ctx.devWorkbench` |
-| [`mcp-client-setup/`](mcp-client-setup/README.md) | Local AI-client detection and AgentHarness bridge setup | `ctx.mcpClientSetup` |
 
 -----
 

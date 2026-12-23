@@ -9,7 +9,7 @@ kind: "package-reference"
 
 ## 概述
 
-`dsh-client-ui-settings-models` 配置提供方 API 密钥、模型列表和自定义 pi-ai 路由。它把提供方目录、设置和凭据描述合并到一份快照。在 AgentHarness 启动器中，点击对话输入区且没有可用提供方时才显示 DeepSeek 密钥弹窗；仅打开 AgentHarness 不会索取密钥。其他 Web 启动方式保留有序引导。
+`dsh-client-ui-settings-models` 配置提供方 API 密钥、模型列表和自定义 pi-ai 路由。它把提供方目录、设置和凭据描述合并到一份快照。
 
 ## 目录
 

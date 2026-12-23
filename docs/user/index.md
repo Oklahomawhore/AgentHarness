@@ -1,7 +1,7 @@
 ---
 layout: false
-title: AgentHarness — Shared context for agent work
-description: Create a Task, connect Agent sessions, and publish the decisions and sources they need to collaborate.
+title: AgentHarness · Seamless handoff
+description: Ask in one AI tool and continue in another. Share public turns and find task notes across computers and phones.
 ---
 
 English | [中文](index.zh.md)

@@ -1,0 +1,10 @@
+version: 1
+scenario: live-writing
+profile: headless
+composition: live-writing
+recording: authored
+header:
+  class: live-writing
+  pin: true
+  systemPromptSource: text-turn
+  toolSchemasSource: text-turn

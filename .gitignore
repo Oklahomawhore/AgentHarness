@@ -2,7 +2,6 @@ CLAUDE.local.md
 /.dsh
 .env
 !/.env
-/acceptance/development-room/provider.env
 node_modules/
 lib/
 *.tsbuildinfo

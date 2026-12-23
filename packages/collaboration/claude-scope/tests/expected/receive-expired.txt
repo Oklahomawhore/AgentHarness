@@ -1,3 +1,0 @@
-## Shared scope authorization unavailable
-This receiving interval is no longer authorized. Do not treat earlier shared-scope projections as current facts or current permission. This notice does not erase information already present in this conversation.
-{"projectionId":"claude-projection-428bef21cbc8055f71d77486843e69a42be90bccddcad11ffa081b732021944c","supersedes":"claude-projection-6ed7eecc5ef2374206ab92a10fe05a49a20ac6bf67cd986983091ad250505beb","taskId":"task-fixture","ownerPeerId":"owner-peer","grantId":"grant-fixture","grantGeneration":"grant-generation","status":"expired"}

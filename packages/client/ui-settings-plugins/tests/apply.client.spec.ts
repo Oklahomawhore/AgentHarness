@@ -12,7 +12,6 @@ import type {
   ConfigurablePluginsTabFace, PluginsSettingsSectionInjected,
 } from '@deepseek-ai/dsh-client-ui-settings-plugins/client'
 import { SubagentModelSelectionCardController } from '../src/client/subagent-model-selection-card-controller.ts'
-import type { ScopeContextCardFace } from '../src/client/scope-context-card-controller.ts'
 import { apply as hostApply } from '../src/index.ts'
 
 // These specs assert the shipped Chinese copy. The lane has no jsdom `window`,
@@ -54,7 +53,7 @@ async function bench(served?: string[]) {
   })
   await ctx.plugin({ inject: [...settingsInject], apply: settingsApply }).await()
   return {
-    ctx, slots: ctx.get('slots') as SlotRegistry, describeCredentials, describeSettings, models, remote,
+    ctx, slots: ctx.get('slots') as SlotRegistry, describeCredentials, describeSettings, remote,
   }
 }
 
@@ -133,7 +132,7 @@ describe('ui-settings-plugins apply', () => {
     await ctx.plugin({ inject: [...inject], apply }).await()
 
     expect(slots.entries('settings.plugin.item').map(entry => entry.options.key))
-      .toEqual(['shell', 'agent-loop', 'subagent-model-selection', 'web-search-deepseek', 'scope-network', 'scope-context'])
+      .toEqual(['shell', 'agent-loop', 'subagent-model-selection', 'web-search-deepseek'])
   })
 
   it('dispatches the served namespaces its cards claim, and no others', async () => {
@@ -209,37 +208,6 @@ describe('ui-settings-plugins apply', () => {
     expect(reset).toHaveBeenCalledTimes(1)
   })
 
-  it('loads the summary model catalog through its registered card and stops reads after disposal', async () => {
-    const { ctx, slots, models, remote, describeSettings } = await bench()
-    describeSettings.mockResolvedValue({ ok: true, value: {
-      writable: true, hasDocument: true, namespaces: [{ ns: 'scope-context',
-        schema: { type: 'object', dict: {} }, value: { mode: 'reported', provider: '', model: '', maxCalls: 4 },
-        applies: 'restart', secrets: [], revision: 0 }],
-    } })
-    ctx.emit('connection/reset')
-    declareRoot(slots)
-    const fiber = ctx.plugin({ inject: [...inject], apply })
-    try {
-      await fiber.await()
-      const entry = slots.entries('settings.plugin.item').find(item => item.options.key === 'scope-context')
-      if (entry?.inject === undefined) throw new Error('Summary settings card missing')
-      // The slot registry erases each card's injected face type.
-      const face = (entry.inject as unknown as () => ScopeContextCardFace)()
-      await vi.waitFor(() => { expect(face.hooks.scopeContextCard.getSnapshot().writable).toBe(true) })
-      models.mockClear()
-      face.chooseMode('semantic')
-      await vi.waitFor(() => { expect(face.hooks.scopeContextCard.getSnapshot().catalogStatus).toBe('ready') })
-      expect(models).toHaveBeenCalledOnce()
-      await fiber.dispose()
-      models.mockClear()
-      face.retryCatalog()
-      remote.emit('llm/adapters-updated', [])
-      expect(models).not.toHaveBeenCalled()
-    } finally {
-      await ctx.fiber.dispose()
-    }
-  })
-
   it('ignores a credential change for a reference no card watches', async () => {
     const { ctx, slots, describeCredentials, remote } = await bench()
     declareRoot(slots)
@@ -267,7 +235,7 @@ describe('ui-settings-plugins apply', () => {
     declareRoot(slots)
     const fiber = ctx.plugin({ inject: [...inject], apply })
     await fiber.await()
-    expect(slots.entries('settings.plugin.item')).toHaveLength(6)
+    expect(slots.entries('settings.plugin.item')).toHaveLength(4)
 
     await fiber.dispose()
 

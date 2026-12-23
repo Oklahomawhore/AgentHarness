@@ -11,8 +11,6 @@ English | [中文](README.zh.md)
 
 Run the packaged harness in a dedicated browser Web Worker for preview deployments and packaging regressions ([experimental group](../README.md)). The Worker downloads a packed VFS image into memory, loads its modules, and serves the page over an HTTP postMessage tunnel.
 
-The preview excludes the collaboration management page, external Claude and Codex hooks, and Node-only scope and Mesh services. Task storage uses the volatile VFS; replacing the Worker loses that data.
-
 ## Table of Contents
 
 - [Use this package](#use-this-package)
@@ -51,12 +49,8 @@ None; this package neither assembles nor sends a provider request.
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- **The collaboration management page is unavailable**: boot disables `ui-emergence-center` together with its Node-only MCP, external hook, and scope services. The page does not call absent management APIs; ordinary Worker sessions remain available.
-- **Task storage uses the volatile VFS**: boot disables `storage-sqlite` and changes an existing `storage-domain` route for `development_context_tasks` from `sqlite` to the existing JSON backend. It preserves other settings and routes, including an explicitly selected different backend; custom SQLite routes remain unsupported. This Worker-only choice provides no persistence across Worker replacement; the Node Web profile retains SQLite.
-- **Local MCP client configuration is unavailable**: boot disables `mcp-client-setup`. The Worker has no native Node executable or external client configuration files; it does not supply a placeholder executable path.
-- **External Claude and Codex hooks are unavailable in the browser preview**: boot disables `claude-scope` and `codex-scope`. External clients require a local Node Host and scope peer services; the in-memory Worker provides neither.
 - **The worker composition writes plaintext session logs** (`compression: 'none'` boot patch): it carries no Zstandard codec, so exported logs are `.jsonl`, never `.jsonl.zstd`.
-- **UDP and LAN discovery are unavailable**: `node:dgram.createSocket` reports the unsupported API and throws before acquiring a resource. The default Mesh rows are disabled before the plugin tree mounts; importing a dormant module does not grant UDP capability.
+- **UDP and LAN discovery are unavailable**: `node:dgram.createSocket` reports the unsupported API and throws before acquiring a resource.
 - **`node:dns/promises`, `node:vm`, `node:net`, `node:sqlite`, `node:worker_threads` are structural stubs**: every call reports its refusal on the console and throws. Rows needing native DNS, a real process, or realm isolation cannot run here.
 - **Filesystem watchers observe only the mounted VFS**: image seeding is silent and the VFS has no symlinks or external writers. `persistent`, `ref()`, and `unref()` preserve the Node API but cannot control a dedicated Worker's lifetime because browsers expose no ref-counted event loop.
 - **Worker confinement is a VFS boundary, not kernel Landlock**: `read-only` and `workspace-write` run the unchanged `@deepseek-ai/node-addon-system/landlock-run` JavaScript and launcher argv, but the process layer implements the logical `landlock-run` executable and enforces its grants on every shell filesystem request. `full` therefore covers the Worker command table and mounted VFS only; it does not claim arbitrary native-process execution or Linux kernel isolation.

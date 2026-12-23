@@ -10,14 +10,6 @@ import dynamicRemote from '@deepseek-ai/dsh-cordis-host-runner/remote'
 import pluginInventoryRemote from '@deepseek-ai/dsh-host-plugin-inventory/remote'
 import messageFeedbackRemote from '@deepseek-ai/dsh-message-feedback/remote'
 import devWorkbenchRemote from '@deepseek-ai/dsh-host-dev-workbench/remote'
-import mcpClientSetupRemote from '@deepseek-ai/dsh-host-mcp-client-setup/remote'
-import claudeScopeRemote from '@deepseek-ai/dsh-claude-scope/remote'
-import codexScopeRemote from '@deepseek-ai/dsh-codex-scope/remote'
-import scopeAccessRemote from '@deepseek-ai/dsh-scope-access/remote'
-import scopeAgentContextRemote from '@deepseek-ai/dsh-scope-agent-context/remote'
-import scopeAgentContributionsRemote from '@deepseek-ai/dsh-scope-agent-contribution/remote'
-import developmentRoomsRemote from '@deepseek-ai/dsh-development-room/remote'
-import developmentTasksRemote from '@deepseek-ai/dsh-development-task/remote'
 import sessionFeedbackRemote from '@deepseek-ai/dsh-command-feedback/remote'
 import fileUploadsRemote from '@deepseek-ai/dsh-client-file-upload/remote'
 import sessionReferencesRemote from '@deepseek-ai/dsh-session-reference/remote'
@@ -37,15 +29,6 @@ export type {} from '@deepseek-ai/dsh-llm/remote'
 export type {} from '@deepseek-ai/dsh-host-plugin-inventory/remote'
 export type {} from '@deepseek-ai/dsh-message-feedback/remote'
 export type {} from '@deepseek-ai/dsh-host-dev-workbench/remote'
-export type {} from '@deepseek-ai/dsh-host-mcp-client-setup/remote'
-export type {} from '@deepseek-ai/dsh-claude-scope/remote'
-export type {} from '@deepseek-ai/dsh-codex-scope/remote'
-export type * from '@deepseek-ai/dsh-codex-scope/types'
-export type {} from '@deepseek-ai/dsh-scope-access/remote'
-export type {} from '@deepseek-ai/dsh-scope-agent-context/remote'
-export type {} from '@deepseek-ai/dsh-scope-agent-contribution/remote'
-export type {} from '@deepseek-ai/dsh-development-room/remote'
-export type {} from '@deepseek-ai/dsh-development-task/remote'
 export type {} from '@deepseek-ai/dsh-command-feedback/remote'
 export type {} from '@deepseek-ai/dsh-client-file-upload/remote'
 export type {} from '@deepseek-ai/dsh-session-reference/remote'
@@ -67,8 +50,6 @@ export type { ApiRemoteForwardedEvent } from '../types.ts'
 export type {} from '@deepseek-ai/dsh-commands/types'
 export type {} from '@deepseek-ai/dsh-cordis-host-runner/types'
 export type {} from '@deepseek-ai/dsh-credentials/types'
-export type {} from '@deepseek-ai/dsh-development-room/types'
-export type {} from '@deepseek-ai/dsh-development-task'
 export type {} from '@deepseek-ai/dsh-llm/types'
 export type {} from '@deepseek-ai/dsh-agent-presets/types'
 export type {} from '@deepseek-ai/dsh-settings/types'
@@ -101,94 +82,6 @@ export type {
   DevWorkbenchView,
   DevWorkbenchViewId,
 } from '@deepseek-ai/dsh-host-dev-workbench/types'
-
-export type {
-  McpClientId,
-  McpClientSetupMechanism,
-  McpClientSetupOutcome,
-  McpClientSetupRequest,
-  McpClientSetupResult,
-  McpClientSetupSnapshot,
-  McpClientSetupState,
-  McpClientSnapshot,
-} from '@deepseek-ai/dsh-host-mcp-client-setup/types'
-
-export type {
-  ClaudeScopeJoinRequest,
-  ClaudeScopeContributionSelection,
-  ClaudeScopeContributionDetail,
-  ClaudeScopePrepareContributionRequest, ClaudeScopeContributionSource,
-  ClaudeScopeRequestContributionRequest,
-  ClaudeScopeJointId,
-  ClaudeScopeJointSummary,
-  ClaudeScopeLeaveJointRequest,
-  ClaudeScopeRecoverJointRequest,
-  ClaudeScopeContributionApplication,
-  ClaudeScopeContributionPreparation,
-  ClaudeScopeActivateContributionRequest,
-  ClaudeScopeContributionLeaveRequest,
-  ClaudeScopeReceiveRequest,
-  ClaudeScopeReceiveStatus,
-  ClaudeScopeLeaveRequest,
-  ClaudeScopeOpenApiSource,
-  ClaudeScopeProjectSetupResult,
-  ClaudeScopeRemoveSetupResult,
-  ClaudeScopeSessionKey,
-  ClaudeScopeSessionSummary,
-  ClaudeScopeSetupConfig,
-  ClaudeScopeSetupRequest,
-  ClaudeScopeSetupResult,
-} from '@deepseek-ai/dsh-claude-scope/types'
-
-export type {
-  DevelopmentNodeId,
-  DevelopmentParticipantAnnounceRequest,
-  DevelopmentParticipantHeartbeatRequest,
-  DevelopmentParticipantId,
-  DevelopmentParticipantKind,
-  DevelopmentParticipantSnapshot,
-  DevelopmentParticipantWithdrawRequest,
-  DevelopmentRoomCreateRequest,
-  DevelopmentRoomDirectorySnapshot,
-  DevelopmentRoomId,
-  DevelopmentRoomJoinRequest,
-  DevelopmentRoomLeaveRequest,
-  DevelopmentRoomLogChange,
-  DevelopmentRoomLogEntry,
-  DevelopmentRoomSnapshot,
-} from '@deepseek-ai/dsh-development-room/types'
-
-export type {
-  DevelopmentTaskApproveObservedIntervalRequest,
-  DevelopmentTaskEndObservedIntervalRequest,
-  DevelopmentTaskObservedCandidate,
-  DevelopmentTaskObservedInterval,
-  DevelopmentTaskObservedIntervalIdentity,
-  DevelopmentTaskObservedIntervalId,
-  DevelopmentTaskObservedReceipt,
-  DevelopmentTaskAssignment,
-  DevelopmentTaskAcknowledgeRequest,
-  DevelopmentTaskBindingId,
-  DevelopmentTaskCheckoutRequest,
-  DevelopmentTaskCheckoutResult,
-  DevelopmentTaskClearRequest,
-  DevelopmentTaskContextBlock,
-  DevelopmentTaskContextPublication,
-  DevelopmentTaskContextView,
-  DevelopmentTaskCreateRequest,
-  DevelopmentTaskCreateResult,
-  DevelopmentTaskGetRequest,
-  DevelopmentTaskId,
-  DevelopmentTaskLineageRequest,
-  DevelopmentTaskLogChange,
-  DevelopmentTaskLineageSnapshot,
-  DevelopmentTaskListRequest,
-  DevelopmentTaskLogEntry,
-  DevelopmentTaskOrigin,
-  DevelopmentTaskParentRef,
-  DevelopmentTaskPublishContextRequest,
-  DevelopmentTaskSnapshot,
-} from '@deepseek-ai/dsh-development-task'
 
 // The payload vocabulary of the selected namespaces, re-exported so a Client
 // contribution can name what it sends and receives without importing a Host
@@ -274,9 +167,7 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     for (const contribution of [
       agentPresetsRemote, commandsRemote, settingsControllerRemote, goalsRemote, llmRemote, dynamicRemote,
       pluginInventoryRemote, messageFeedbackRemote, sessionFeedbackRemote, fileUploadsRemote, sessionReferencesRemote,
-      subagentsRemote, sessionRemote, workspaceRemote, workspaceFilesRemote,
-      devWorkbenchRemote, mcpClientSetupRemote, developmentRoomsRemote, developmentTasksRemote,
-      claudeScopeRemote, codexScopeRemote, scopeAccessRemote, scopeAgentContextRemote, scopeAgentContributionsRemote,
+      subagentsRemote, sessionRemote, workspaceRemote, workspaceFilesRemote, devWorkbenchRemote,
     ]) {
       disposers.push(await ctx.remote.$mount(contribution))
     }
@@ -290,15 +181,3 @@ export async function apply(ctx: Context): Promise<() => Promise<void>> {
     for (const dispose of disposers.reverse()) await dispose()
   }
 }
-
-export type * from '@deepseek-ai/dsh-scope-access/types'
-export type { ScopePeerId } from '@deepseek-ai/dsh-scope-transport/types'
-
-export type * from '@deepseek-ai/dsh-scope-agent-context/types'
-export type * from '@deepseek-ai/dsh-scope-agent-contribution/types'
-
-export type {
-  ScopeContributionProposal, ScopeContributionTransfer, ScopeContributionApproveRequest,
-  ScopeContributionInventory, ScopeContributionInventoryRequest, ScopeContributionRecoverRequest, ScopeContributionApproval,
-  ScopeContributionInvitation, ScopeContributionManagementErrorCode,
-} from '@deepseek-ai/dsh-scope-access/types'

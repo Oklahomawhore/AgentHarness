@@ -220,8 +220,8 @@ describe('loadProfile', () => {
       bundles: ['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-sdk-app'],
       patchReload: 'startup',
     })
-    expect(PROFILE_TEMPLATES.mcp).toEqual({
-      bundles: ['@deepseek-ai/dsh-agentharness-bridge'],
+    expect(PROFILE_TEMPLATES.live).toEqual({
+      bundles: ['@deepseek-ai/dsh-live-context'],
       patchReload: 'startup',
     })
     expect(PROFILE_TEMPLATES['sdk-minimal']).toEqual({

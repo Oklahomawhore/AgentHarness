@@ -2,5 +2,5 @@
 # side as of the last confirmed-consistent state. Both languages carry equal authority;
 # after editing either side, bring the other along and re-record with:
 #   pnpm run verify-translation-pairing --write .agents/notes/implemented/bug-fix/2026-10-29-workbench-managed-process-lifetimes.md
-2026-10-29-workbench-managed-process-lifetimes.md: 4064ca758b902e57f79bd3414c553d72cff9adb3
-2026-10-29-workbench-managed-process-lifetimes.zh.md: 4b7c4a198b4515b5e9f3b1a85d36137a0e688b41
+2026-10-29-workbench-managed-process-lifetimes.md: fe6ca4acffd3ad5d11792c9f30ff1a4a427ab863
+2026-10-29-workbench-managed-process-lifetimes.zh.md: 4572a34a3cb48f9e75dfaf09f689af2b3d21a9d1

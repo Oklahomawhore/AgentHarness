@@ -33,15 +33,6 @@
       "path": "../../context/session-reference"
     },
     {
-      "path": "../../collaboration/development-room"
-    },
-    {
-      "path": "../../collaboration/claude-scope"
-    },
-    {
-      "path": "../../collaboration/development-task"
-    },
-    {
       "path": "../../extensions/cordis-host-runner"
     },
     {
@@ -55,9 +46,6 @@
     },
     {
       "path": "../../host/dev-workbench"
-    },
-    {
-      "path": "../../host/mcp-client-setup"
     },
     {
       "path": "../../interaction/commands"
@@ -97,21 +85,6 @@
     },
     {
       "path": "../../feedback/command-feedback"
-    },
-    {
-      "path": "../../collaboration/scope-access"
-    },
-    {
-      "path": "../../collaboration/scope-transport"
-    },
-    {
-      "path": "../../collaboration/scope-agent-context"
-    },
-    {
-      "path": "../../collaboration/scope-agent-contribution"
-    },
-    {
-      "path": "../../collaboration/codex-scope"
     }
   ]
 }

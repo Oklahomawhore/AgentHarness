@@ -463,12 +463,7 @@ export const InputBar = memo(function InputBar({
               // The placeholder was the textarea's accessible name; a div's
               // data attribute is not, so the label restores it.
               aria-label={workspaceTrigger ? t('hero.chooseWorkspace') : placeholderText}
-              onClick={() => {
-                if (blocked?.onActivate !== undefined) blocked.onActivate()
-                else if (!workspaceTrigger && window.location.hash === '#agentharness=collaboration') {
-                  window.dispatchEvent(new Event('dsh:configure-model'))
-                }
-              }}
+              onClick={blocked?.onActivate}
               aria-haspopup={workspaceTrigger ? 'menu' : undefined}
               aria-expanded={workspaceTrigger ? workspacePickerOpen : undefined}
               tabIndex={workspaceTrigger || blocked?.onActivate !== undefined ? 0 : undefined}

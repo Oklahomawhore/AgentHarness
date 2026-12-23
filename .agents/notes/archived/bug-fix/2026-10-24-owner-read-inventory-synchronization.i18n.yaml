@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write .agents/notes/archived/bug-fix/2026-10-24-owner-read-inventory-synchronization.md
+2026-10-24-owner-read-inventory-synchronization.md: 85ad42738218a007ece27d1a29513a6ef281c2be
+2026-10-24-owner-read-inventory-synchronization.zh.md: cf281e7f3a20bb997cf468b5446107a12bc628ab

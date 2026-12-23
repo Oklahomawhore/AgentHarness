@@ -24,12 +24,6 @@
       "path": "../../credentials/credentials"
     },
     {
-      "path": "../../collaboration/development-room"
-    },
-    {
-      "path": "../../collaboration/development-task"
-    },
-    {
       "path": "../../interaction/commands"
     },
     {
@@ -46,9 +40,6 @@
     },
     {
       "path": "../../host/dev-workbench"
-    },
-    {
-      "path": "../../host/mcp-client-setup"
     },
     {
       "path": "../../settings/settings"
@@ -79,18 +70,6 @@
     },
     {
       "path": "../../typert/protocol"
-    },
-    {
-      "path": "../../collaboration/claude-scope"
-    },
-    {
-      "path": "../../collaboration/scope-access"
-    },
-    {
-      "path": "../../collaboration/scope-agent-contribution"
-    },
-    {
-      "path": "../../collaboration/codex-scope"
     }
   ]
 }

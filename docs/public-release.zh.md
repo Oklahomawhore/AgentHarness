@@ -1,24 +1,24 @@
-# 公开发行准备
+# AgentHarness Live 发行
 
 [English](public-release.md) | 中文
 
-本文说明 AgentHarness npm 启动包及本分支的公开发布。公开仓库为 [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness)；npm 包名所有权和认证仍是独立的发行前提。
+本文说明 [Oklahomawhore/AgentHarness](https://github.com/Oklahomawhore/AgentHarness) 的 Live 安装器、便携包和 npm 启动包。
 
 ## 用户安装
 
-`npx --yes @sandboxbreak/agentharness` 安装固定版本的便携发行包，其中包含本分支的 DeepSeek Harness 运行时和 Node.js，然后启动本地 Web 界面。npx 需要 Node.js，各平台还需要[根 README](../README.zh.md)所列工具。DeepSeek Harness 已包含在便携依赖闭包中，用户无需另行安装上游 npm 包。启动包没有 npm postinstall hook。
+`npx --yes @sandboxbreak/agentharness` 下载该 npm 版本指定的归档，安装前校验 SHA-256。npx 需要 Node.js。macOS 和 Linux 还需 curl、tar 和 sha256sum 或 shasum。Windows x64 需要 PowerShell 和 tar。归档内含 Node.js、`dsh --profile live` 运行时、手机页面和客户端适配器。直接下载便携包时，可在解压目录运行 `./start.sh` 或 `start.cmd`。
 
-全新安装生成独立集群凭据。已有凭据保持不变；加入其他团队使用 `agentharness cluster join --secret-stdin`。用户自行填写模型 API key。安装器配置受支持的 MCP 客户端，保留冲突配置。重复运行相同启动包会再次下载其固定版本。安装后的命令用于查看状态、日志和关闭服务。
+运行 `agentharness`，在后台监听 `127.0.0.1:43127` 并自动配置已安装的编辑器。`agentharness status` 查看状态，`agentharness stop` 停止共享并撤回未经修改的配置。在可信局域网或 VPN 中连接其他设备时，用 `agentharness start --host 0.0.0.0` 重启，打开私有的本机入口。持有邀请链接即可读写全部共享历史。各客户端的设置见 [Live 指南](../packages/collaboration/live-context/README.zh.md)。
 
 ## 自动发行
 
-[AgentHarness release 工作流](../.github/workflows/agentharness-release.yml)仅在推送稳定版本 tag `vMAJOR.MINOR.PATCH` 时发布新版本。tag 指向的提交必须可从 `main` 到达，否则工作流拒绝发布；[分支协作流程](development.zh.md#agentharness-branch-workflow)规定在经过审查和验证的准确 `main` 提交上打 tag。该提交可以早于当前分支顶端，无需是 release 分支的合并提交。产物和 npm 版本取自 tag，重跑同一 run 仍使用该版本。分支推送和 Pull Request 不启动这一发布矩阵，工作流也不向源码提交版本变更。
+[发行工作流](../.github/workflows/agentharness-release.yml)在推送稳定版本标签 `vMAJOR.MINOR.PATCH` 时发布，要求标签指向的提交可从 `main` 到达。请按[分支协作流程](development.zh.md#agentharness-branch-workflow)为经过审查和验证的准确提交打标签。每次运行都从标签读取归档和 npm 版本。
 
-五个平台在各自原生 runner 上构建和执行打包 smoke：macOS arm64/x64、Linux arm64/x64、Windows x64。全部成功后创建草稿 Release，上传便携归档、两个安装器、npm tarball、manifest 和 SHA256SUMS，再公开已推送的 tag。工作流从独立的 Release 附件接口核验文件名，只重试缺失文件；已完整的同版本 Release 保持不变。发布权限仅授予 Release job。其他 CI 工作流保持原有触发方式；AgentHarness 的自动发布不依赖上游 runner 或账号。
+[便携包工作流](../.github/workflows/agentharness-portable.yml)在 macOS arm64/x64、Linux arm64/x64 和 Windows x64 上构建。各平台通过本机回环地址安装刚生成的归档，检查手机页面，并通过生成的 MCP 命令读取另一客户端写入的笔记。五个平台全部通过后，发行任务把归档、安装器、npm 包、清单和 SHA256SUMS 上传到 GitHub Release 草稿，发布并核对附件名称。
 
 如果已公开的 Release 缺少附件，可以手动运行同一工作流，填写成功的 tag run ID 作为 `repair_run_id`、稳定版本 tag 作为 `repair_tag`。修复 job 下载五个平台已通过的构建产物，重新生成 npm 启动包和校验文件，只上传缺失文件并核验附件名称。手动运行不会重新构建运行时，也不会发布新版本。
 
-产物位于本仓库 GitHub Releases。公开 npm 启动包的安装器使用 `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/`，并固定归档校验值。手工复现 staging：
+npm 启动包的安装器从 `https://github.com/Oklahomawhore/AgentHarness/releases/download/v<version>/` 下载归档。要在本地生成待发布文件，可使用 `pnpm run pack:agentharness-portable` 构建的 Live 归档。
 
 ```sh
 pnpm run stage:agentharness-npx -- \
@@ -27,7 +27,7 @@ pnpm run stage:agentharness-npx -- \
   --base-url https://github.com/Oklahomawhore/AgentHarness --github
 ```
 
-其他目标重复传入 `--artifact`。本地构建可通过 `AGENTHARNESS_RELEASE_VERSION` 指定便携发行版本，源码 workspace 包版本不变。省略 `--github` 时继续支持原静态托管目录。
+其他目标重复传入 `--artifact`。本地构建可通过 `AGENTHARNESS_RELEASE_VERSION` 指定发行版本，源码工作区包版本不变。静态托管时省略 `--github`。在可信局域网内，可用 `pnpm run serve:agentharness-portable` 通过 HTTP 分发安装器。私密的 Live 邀请需单独分享。
 
 ## npm 认证
 

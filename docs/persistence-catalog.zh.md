@@ -398,30 +398,6 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 来源：[`packages/compaction/compaction/src/types.ts:34`](../packages/compaction/compaction/src/types.ts)
 
-### `context/*`
-
-<a id="contextsemantic-request--log-only"></a>
-
-#### `context/semantic-request` — 仅日志
-
-```ts persistence-catalog
-/** Exact auxiliary context request and durable call reservation before dispatch. */
-'context/semantic-request': SemanticRequestRecord
-```
-
-来源：[`packages/collaboration/development-task-context/src/semantic.ts:22`](../packages/collaboration/development-task-context/src/semantic.ts)
-
-<a id="contextsemantic-result--log-only"></a>
-
-#### `context/semantic-result` — 仅日志
-
-```ts persistence-catalog
-/** Bounded raw response, usage, and validated projection for one reserved context request. */
-'context/semantic-result': SemanticResultRecord
-```
-
-来源：[`packages/collaboration/development-task-context/src/semantic.ts:24`](../packages/collaboration/development-task-context/src/semantic.ts)
-
 ### `deliverables/*`
 
 <a id="deliverablespresented--log-only"></a>
@@ -692,71 +668,6 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 类型：[ScheduleChange](subsystems/schedule.zh.md)
 
 来源：[`packages/schedule/schedule/src/types.ts:219`](../packages/schedule/schedule/src/types.ts)
-
-### `scope-agent-context/*`
-
-<a id="scope-agent-contextevaluation--log-only"></a>
-
-#### `scope-agent-context/evaluation` — log-only
-
-```ts persistence-catalog
-/** Exact online decision; suppression consumes neither a pulse nor a reservation. */
-'scope-agent-context/evaluation': ScopeAgentEvaluation
-```
-
-类型： [ScopeAgentEvaluation](subsystems/development-room.zh.md)
-
-来源： [`packages/collaboration/scope-agent-context/src/types.ts:406`](../packages/collaboration/scope-agent-context/src/types.ts)
-
-<a id="scope-agent-contextjoin-read--log-only"></a>
-
-#### `scope-agent-context/join-read` — log-only
-
-```ts persistence-catalog
-/** Durable joint adoption plan, atomic passive binding, or irreversible cancellation. */
-'scope-agent-context/join-read': ScopeAgentJoinReadEvent
-```
-
-来源： [`packages/collaboration/scope-agent-context/src/types.ts:402`](../packages/collaboration/scope-agent-context/src/types.ts)
-
-<a id="scope-agent-contextrequest--log-only"></a>
-
-#### `scope-agent-context/request` — log-only
-
-```ts persistence-catalog
-/** Dispatch-time association to actual model input; completion is derived from subsequent assistant and turn events. */
-'scope-agent-context/request': ScopeAgentRequestEvidence
-```
-
-类型： [ScopeAgentRequestEvidence](subsystems/development-room.zh.md)
-
-来源： [`packages/collaboration/scope-agent-context/src/types.ts:408`](../packages/collaboration/scope-agent-context/src/types.ts)
-
-<a id="scope-agent-contextroute--log-only"></a>
-
-#### `scope-agent-context/route` — log-only
-
-```ts persistence-catalog
-/** Durable same-grant address change; scheduling permission and receiver identity remain unchanged. */
-'scope-agent-context/route': ScopeAgentRouteEvent
-```
-
-类型： [ScopeAgentRouteEvent](subsystems/development-room.zh.md)
-
-来源： [`packages/collaboration/scope-agent-context/src/types.ts:404`](../packages/collaboration/scope-agent-context/src/types.ts)
-
-<a id="scope-agent-contextstate--log-only"></a>
-
-#### `scope-agent-context/state` — log-only
-
-```ts persistence-catalog
-/** Complete local scope scheduling state; reservation consumption survives cancellation and restart. */
-'scope-agent-context/state': ScopeAgentBindingStatus
-```
-
-类型： [ScopeAgentBindingStatus](subsystems/development-room.zh.md)
-
-来源： [`packages/collaboration/scope-agent-context/src/types.ts:400`](../packages/collaboration/scope-agent-context/src/types.ts)
 
 ### `session/*`
 

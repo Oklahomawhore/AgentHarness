@@ -153,20 +153,16 @@ describe('CLI publication assets', () => {
     dir: 'apps/cli',
     manifest: JSON.parse(readFileSync(new URL('../apps/cli/package.json', import.meta.url), 'utf8')) as PackageManifest,
   }
-  const files = [
-    'lib/*.js',
-    'config/examples/scope-context/deadlines.cordis.yml',
-    'config/examples/scope-context/semantic.cordis.yml',
-  ]
+  const files = ['lib/*.js']
 
-  it('publishes the CLI runtime and the two selected scope-context overlays', () => {
+  it('publishes the CLI runtime alone', () => {
     expect(checkWorkspaceManifest({ ...cli, manifest: { ...cli.manifest, files } })).toEqual([])
   })
 
   it.each<[string, string[]]>([
-    ['an extra asset', [...files, 'config/examples/scope-context/extra.cordis.yml']],
-    ['a directory glob', ['lib/*.js', 'config/examples/scope-context/*.yml']],
-    ['a missing overlay', files.slice(0, 2)],
+    ['an extra asset', [...files, 'config/extra.cordis.yml']],
+    ['a directory glob', ['lib/*.js', 'config/*.yml']],
+    ['a missing binary', []],
   ])('rejects %s in the CLI publication list', (_name, invalidFiles) => {
     expect(checkWorkspaceManifest({ ...cli, manifest: { ...cli.manifest, files: invalidFiles } })).toEqual([
       `${join(cli.dir, 'package.json')}: @deepseek-ai/dsh: package.json files must be ${JSON.stringify(files)}`,
@@ -190,40 +186,23 @@ describe('published auxiliary entry payloads', () => {
     ])
   })
 
-  it('includes the stdio entry, profile patch, and private shared bridge chunks', () => {
+  it('publishes the Live agent, private chunks and external client assets', () => {
     expect(expectedDshPackageFiles({
-      name: '@deepseek-ai/dsh-agentharness-bridge',
-      exports: { './stdio': './lib/stdio.js' },
+      name: '@deepseek-ai/dsh-live-context',
+      exports: { './agent': { default: './lib/agent.js' } },
       dsh: { bundle: { patch: './cordis.patch.yml' } },
     })).toEqual([
-      'lib/index.js',
-      'lib/stdio.js',
-      'cordis.patch.yml',
-      'lib/chunks/*.js',
-      'lib/types/**/*.d.ts',
+      'lib/index.js', 'lib/agent.js', 'cordis.patch.yml', 'lib/chunks/*.js',
+      'adapters', 'public', 'lib/types/**/*.d.ts',
     ])
   })
-
-  it.each(['development-room-storage-domain', 'development-room-context-storage-domain'])(
-    'retains the schema chunk shared by the runtime and invariant for %s', (name) => {
-      expect(expectedDshPackageFiles({
-        name: `@deepseek-ai/dsh-${name}`,
-        exports: { './invariant': { default: './lib/invariant.js' } },
-      })).toEqual([
-        'lib/index.js',
-        'lib/invariant.js',
-        'lib/schema-*.js',
-        'lib/types/**/*.d.ts',
-      ])
-    },
-  )
 
   it('does not infer auxiliary bundles from a subpath targeting the emitted tree', () => {
     expect(expectedDshPackageFiles({
       name: '@deepseek-ai/dsh-other',
       exports: {
+        './agent': { default: './lib/types/agent.js' },
         './local-access': { default: './lib/types/local-access.js' },
-        './stdio': { default: './lib/types/stdio.js' },
       },
     })).toEqual(['lib/index.js', 'lib/types/**/*.js', 'lib/types/**/*.d.ts'])
   })
