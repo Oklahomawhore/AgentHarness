@@ -2,13 +2,13 @@
 
 English | [中文](index.zh.md)
 
-Start a draft in Claude and continue in Codex. Live records each public prompt before the answer arrives. Another connected window can pick it up on the next prompt, even if the original tool runs out of quota.
+Share a named task across tools. Live saves explicit task updates. Your questions and model replies stay in their own editors.
 
 ## 1. Start Live
 
 Run `agentharness`, or use `start.cmd` on Windows and `./start.sh` on macOS or Linux from a portable archive. From a [source checkout](../../development.md), run `pnpm start`.
 
-The terminal lists detected editors. Reopen them if needed and review any trust prompts. Work in the editors as usual. No browser, invitation or model key is required to share public turns on this computer. **Every connected window shares public questions and answers across projects.**
+The terminal lists detected editors. Reload them if necessary. In Codex, open `/hooks`, verify the installation path and trust `UserPromptSubmit` and `Stop`. Only task names appear automatically. Use the Live tools for details.
 
 ## 2. Manage the background process
 
@@ -20,6 +20,6 @@ On a trusted LAN or VPN, stop the current host and run `agentharness start --hos
 
 ## 4. Check a handoff
 
-Post “The customer paused publicity for the Qinghe pilot” from your phone. In an editor with hooks enabled, ask “What changed about the pilot?” An assistant can save a note called “Qinghe” or search the original wording. Each connected window can follow multiple tasks.
+Post an update to “Qinghe pilot” from the phone. In another editor, ask the agent to read that task. It can post progress with `live_send` or report `unchanged`. A normal chat does neither.
 
 To run the local Harness chat app from a source checkout, use `pnpm dsh web`. Follow [Your first plugin](../develop/basic/index.md) to add a plugin to the app. See the [architecture](../../architecture.md) and [design paper](../../whitepaper.md) for technical details.

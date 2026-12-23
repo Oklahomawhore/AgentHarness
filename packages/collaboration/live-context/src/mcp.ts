@@ -24,8 +24,8 @@ export function tools(client: string, run: (input: Request, signal: AbortSignal)
     description: listDescription, inputSchema: listing.shape, annotations: { readOnlyHint: true },
   }, (args, extra) => respond(run({ op: 'list', ...args }, extra.signal)))
   server.registerTool('live_read', {
-    description: readDescription, inputSchema: reading.shape, annotations: { readOnlyHint: true },
-  }, (args, extra) => respond(run({ op: 'read', ...args }, extra.signal)))
+    description: readDescription, inputSchema: reading.required({ task: true }).shape, annotations: { readOnlyHint: true },
+  }, (args, extra) => respond(run({ op: 'read', ...args, client }, extra.signal)))
   server.registerTool('live_send', {
     description: sendDescription, inputSchema: writing.shape, annotations: { readOnlyHint: false, destructiveHint: false },
   }, (args, extra) => respond(run({ op: 'send', ...args, client, turn: turnKey.parse(randomUUID()) }, extra.signal)))

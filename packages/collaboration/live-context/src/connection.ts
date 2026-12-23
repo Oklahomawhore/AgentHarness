@@ -1,8 +1,8 @@
 /** A private invitation file is the only credential needed by local editor adapters. */
-import { createHash, randomBytes, randomUUID } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
-import { LiveError, message, turnKey, windowKey, type Request } from './protocol.ts'
+import { LiveError, turnKey, windowKey, type Request } from './protocol.ts'
 
 /** A 256-bit URL-safe connection secret, independent of clients and task names. */
 export const secret = z.string().regex(/^[a-zA-Z0-9_-]{43}$/)
@@ -50,34 +50,32 @@ export async function remote(
   return data
 }
 
-/** Public lifecycle fields shared by the editor adapters. */
-export const payload = z.object({
+const event = z.object({
   hook_event_name: z.enum(['UserPromptSubmit', 'Stop']), session_id: z.string().min(1),
   turn_id: z.union([z.string().min(1), z.number()]).nullish(),
-  prompt: message.optional(), last_assistant_message: z.string().nullish(),
+  stop_hook_active: z.boolean().optional(), prompt: z.string().nullish(),
 })
 
 /**
- * Strip private host fields and translate prompt/stop events. Hooks without turn IDs use per-window order.
- * @param client - display name for this editor.
- * @param value - one lifecycle event from the connected editor.
- * @param run - authenticated host call.
- * @returns the host's hook output, including additionalContext only on prompt submission.
+ * Local prompts and replies never cross the connection. Only correlated task selections can delay a stop.
+ * @param client - configured label.
+ * @param value - local lifecycle event.
+ * @param run - authenticated Live operation.
+ * @returns task names on entry or one progress reminder on exit.
  */
 export async function hook(client: string, value: unknown, run: (input: Request) => Promise<unknown>) {
-  const event = payload.parse(value)
-  const window = windowKey.parse(createHash('sha256').update(JSON.stringify([client, event.session_id])).digest('hex'))
-  const digest = createHash('sha256').update(window + ':' + String(event.turn_id)).digest('hex')
-  const turn = event.turn_id == null ? undefined : turnKey.parse(digest)
-  if (event.hook_event_name === 'Stop') {
-    const reply = event.last_assistant_message?.trim()
-    if (reply) await run({ op: 'stop', client, turn, window, reply: message.parse(reply) })
-    return {}
+  const data = event.parse(value)
+  if (data.prompt?.trimStart().startsWith('This is an app-generated request') ||
+    data.prompt?.startsWith('Live progress check.')) return {}
+  const window = windowKey.parse(createHash('sha256').update(JSON.stringify([client, data.session_id])).digest('hex'))
+  const turn = data.turn_id == null ? undefined :
+    turnKey.parse(createHash('sha256').update(window + ':' + String(data.turn_id)).digest('hex'))
+  if (data.hook_event_name === 'Stop') {
+    const result = await run({ op: 'finish', client, window, turn, continued: Boolean(data.stop_hook_active) })
+    const { reason } = z.object({ reason: z.string().optional() }).parse(result)
+    return reason ? { decision: 'block', reason } : {}
   }
-  const response = await run({
-    op: 'submit', client, window, turn: turn ?? turnKey.parse(randomUUID()), prompt: message.parse(event.prompt),
-  })
-  const { context } = z.object({ context: z.string() }).parse(response)
+  const { context } = z.object({ context: z.string() }).parse(await run({ op: 'begin', client, window, turn }))
   if (!context) return {}
   return { hookSpecificOutput: { hookEventName: 'UserPromptSubmit', additionalContext: context } }
 }

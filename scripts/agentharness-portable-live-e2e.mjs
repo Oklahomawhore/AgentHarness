@@ -108,11 +108,17 @@ try {
   const response = JSON.parse(cli(['pipe', '--client', 'Codex'], JSON.stringify({
     hook_event_name: 'UserPromptSubmit', session_id: 'engineering', transcript_path: null, prompt: 'What changed?',
   })))
-  assert.ok(response.hookSpecificOutput.additionalContext.includes(prompt))
+  const tasks = JSON.parse(response.hookSpecificOutput.additionalContext.split('\n').at(-1))
+  assert.deepEqual(tasks.tasks, ['Factory trial'])
+  assert.ok(!JSON.stringify(response).includes(message))
+  const as = (label, operation) => JSON.parse(cli(['pipe', '--client', label], JSON.stringify(operation)))
+  const selected = { op: 'read', task: 'Factory trial', ref: tasks.ref }
+  assert.equal(as('Codex', selected).messages[0].text, message)
+  const done = { hook_event_name: 'Stop', session_id: 'engineering', transcript_path: null, last_assistant_message: 'private reply' }
+  assert.equal(as('Codex', done).decision, 'block')
   const codexReply = 'Run the trial in two stores.'
-  cli(['pipe', '--client', 'Codex'], JSON.stringify({
-    hook_event_name: 'Stop', session_id: 'engineering', transcript_path: null, last_assistant_message: codexReply,
-  }))
+  as('Codex', { ...selected, op: 'send', text: codexReply })
+  assert.deepEqual(as('Codex', done), {})
   const gemini = join(home, '.gemini')
   const hooks = JSON.parse(await readFile(join(gemini, 'config', 'hooks.json'), 'utf8'))['agentharness-live']
   const id = '67271ea4-7cc0-40b2-bdeb-0b4408c3f111'
@@ -121,22 +127,19 @@ try {
     input: JSON.stringify({ hookEventName: event, conversationId: id, rootConversationId: id, ...fields }),
   }))
   const answer = invoke('PreInvocation', { invocationNum: 0, lastUserInput: 'Which stores?' })
-  assert.ok(answer.injectSteps[0].userMessage.includes(codexReply))
-  const logs = join(gemini, 'antigravity-cli', 'brain', id, '.system_generated', 'logs')
-  await mkdir(logs, { recursive: true })
-  await writeFile(join(logs, 'transcript.jsonl'), JSON.stringify({
-    type: 'PLANNER_RESPONSE', status: 'DONE', source: 'MODEL', content: 'East and West', thinking: 'private reasoning',
-  }))
-  invoke('Stop', { terminationReason: 'NO_TOOL_CALL' })
-  const next = JSON.parse(cli(['pipe', '--client', 'Codex'], JSON.stringify({
-    hook_event_name: 'UserPromptSubmit', session_id: 'engineering', transcript_path: null, prompt: 'Which locations?',
-  })))
-  assert.ok(next.hookSpecificOutput.additionalContext.includes('East and West'))
-  assert.ok(!next.hookSpecificOutput.additionalContext.includes('private reasoning'))
+  const names = answer.injectSteps[0].userMessage
+  assert.ok(names.includes('Factory trial') && !names.includes(codexReply))
+  const { ref } = JSON.parse(names.split('\n').at(-1))
+  assert.equal(as('Antigravity', { ...selected, ref }).messages.at(-1).text, codexReply)
+  assert.equal(invoke('Stop', { terminationReason: 'NO_TOOL_CALL' }).decision, 'continue')
+  as('Antigravity', { op: 'send', task: 'Factory trial', ref, text: 'East and West' })
+  assert.deepEqual(invoke('Stop', { terminationReason: 'NO_TOOL_CALL', continuationActive: true }), {})
+  const updates = as('Codex', { op: 'read', task: 'Factory trial' })
+  assert.deepEqual(updates.messages.map(row => row.text), [message, codexReply, 'East and West'])
   cli(['stop'])
   assert.match(cli(['status']), /Live stopped/u)
   assert.equal((await readFile(codex, 'utf8')).trim(), previous.trim())
-  process.stdout.write('AgentHarness Live passed Codex and Antigravity handoff, background, mobile, pipe, MCP and detach checks.\n')
+  process.stdout.write('AgentHarness Live passed Codex and Antigravity task checks, background, mobile, pipe, MCP and detach checks.\n')
 } finally {
   await Promise.all(children.map(stop => stop()))
   cli(['stop'])

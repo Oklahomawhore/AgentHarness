@@ -1,7 +1,6 @@
 /** Standalone Live profile. The dsh launcher owns startup, signals and process exit. */
 import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { isIPv4 } from 'node:net'
-import { homedir } from 'node:os'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { Context } from '@deepseek-ai/cordis'
 import { exitOnStdinEnd, parseCmdline } from '@deepseek-ai/dsh-cmdline'
@@ -18,25 +17,25 @@ export const inject = ['cmdlineArgs']
 
 /** Deployment settings supplied by the Live profile patch. */
 export interface Config {
-  /** Absolute directory for the invitation, message database and default client templates. */
+  /** Absolute directory for the invitation, task database and default client templates. */
   directory: string
   /** IPv4 listen address. Use loopback for a host limited to this computer. */
   host: string
-  /** Default HTTP port for the conversation, invitation and mobile page. */
+  /** Default HTTP port for the task board, invitation and mobile page. */
   port: number
-  /** Maximum UTF-16 code units of recent message text injected per prompt. */
-  contextChars: number
+  /** Number of active task names in one hook response. */
+  taskLimit: number
   /** Time in milliseconds for a client exchange or an incoming HTTP request body. */
   requestTimeoutMs: number
   /** Time in milliseconds allowed for an editor to start its local bridge. */
   startupTimeoutMs: number
-  /** Maximum milliseconds for a mobile model turn including tool calls. */
+  /** Maximum milliseconds for a mobile progress draft. */
   modelTimeoutMs: number
-  /** Maximum number of provider requests within one mobile turn. */
-  maxModelCalls: number
-  /** Milliseconds between conversation checks while the browser tab is visible. */
+  /** Days of inactivity after which a task leaves automatic discovery. */
+  idleDays: number
+  /** Milliseconds between task board checks while the browser tab is visible. */
   refreshMs: number
-  /** Full Chat Completions URL used when the operator enables mobile chat. */
+  /** Full Chat Completions URL used when the operator enables mobile progress drafting. */
   modelUrl: string
   /** Provider model identifier selected by --model default. */
   modelName: string
@@ -47,8 +46,9 @@ const duration = () => s.natural().min(1).max(2_147_483_647).required()
 /** Require explicit deployment values even when mounted outside the default profile. */
 export const Config: s<Config> = s.object({
   directory: s.string().required(), host: s.string().required(), port: s.natural().min(1).max(65535).required(),
-  contextChars: s.natural().min(1).required(), requestTimeoutMs: duration(), startupTimeoutMs: duration(), modelTimeoutMs: duration(),
-  maxModelCalls: s.natural().min(1).required(), refreshMs: duration(), modelUrl: s.string().required(), modelName: s.string().required(),
+  taskLimit: s.natural().min(1).required(), requestTimeoutMs: duration(), startupTimeoutMs: duration(), modelTimeoutMs: duration(),
+  idleDays: s.natural().min(1).max(36500).required(), refreshMs: duration(),
+  modelUrl: s.string().required(), modelName: s.string().required(),
 })
 
 interface ListenOptions { host?: string; port?: string; model?: string; modelUrl?: string }
@@ -59,7 +59,7 @@ type Action =
   | { kind: 'status' }
   | { kind: 'stop' }
   | { kind: 'setup'; name?: string; source?: string; out?: string; connection?: string; python?: string }
-  | { kind: 'pipe'; client: string; connection?: string; workbuddyTranscript?: boolean; antigravity?: boolean }
+  | { kind: 'pipe'; client: string; connection?: string; antigravity?: boolean }
   | { kind: 'mcp'; client: string; connection?: string }
 
 /**
@@ -78,7 +78,7 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
         : 'Run a foreground host without configuring editors.')
       .option('--host <ipv4>', 'listen address, use 0.0.0.0 only on a trusted LAN or VPN')
       .option('--port <port>', 'HTTP port, 0 selects a free port')
-      .option('--model <name>', 'enable mobile chat with this model and DSH_LIVE_API_KEY')
+      .option('--model <name>', 'enable mobile progress drafting with this model and DSH_LIVE_API_KEY')
       .option('--model-url <url>', 'full Chat Completions endpoint')
       .action((options: ListenOptions) => { action = { kind, ...options } })
   }
@@ -89,9 +89,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     .requiredOption('--client <name>', 'client display name')
     .option('--connection <path>', 'private invitation text file')
     .action((options: Omit<Extract<Action, { kind: 'mcp' }>, 'kind'>) => { action = { kind: 'mcp', ...options } })
-  program.command('pipe').description('Read one JSON command or public hook event from standard input.')
+  program.command('pipe').description('Read one JSON command or editor hook event from standard input.')
     .option('--antigravity', 'handle native Antigravity PreInvocation and Stop events')
-    .option('--workbuddy-transcript', 'read the matching local WorkBuddy transcript for a Stop without text')
     .requiredOption('--client <name>', 'client display name')
     .option('--connection <path>', 'private invitation text file')
     .action((options: Omit<Extract<Action, { kind: 'pipe' }>, 'kind'>) => { action = { kind: 'pipe', ...options } })
@@ -131,12 +130,11 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const token = existsSync(invite) ? connection(invite).token : newSecret()
     const control = await reserve(config.directory, config.requestTimeoutMs, () => { exit(0) })
     const listener = serve({
-      host, port, token, database: join(config.directory, 'history.sqlite'), contextChars: config.contextChars,
+      host, port, token, database: join(config.directory, 'tasks.sqlite'), taskLimit: config.taskLimit, idleDays: config.idleDays,
       requestTimeoutMs: config.requestTimeoutMs, refreshMs: config.refreshMs,
       ...(selected.model ? { model: {
         name: selected.model === 'default' ? config.modelName : selected.model,
         key: process.env.DSH_LIVE_API_KEY, url: selected.modelUrl ?? config.modelUrl, timeoutMs: config.modelTimeoutMs,
-        maxCalls: config.maxModelCalls,
       } } : {}),
     })
     ctx.effect(() => async () => {
@@ -174,8 +172,8 @@ export async function apply(ctx: Context, config: Config): Promise<void> {
     const value: unknown = JSON.parse(readFileSync(0, 'utf8').replace(/^\uFEFF/, ''))
     const run = (input: Parameters<typeof remote>[1]) => remote(target, input, config.requestTimeoutMs, lifetime.signal)
     const result = selected.antigravity
-      ? await antigravity(client, value, run, homedir())
-      : await exchange(client, value, run, selected.workbuddyTranscript ? homedir() : undefined)
+      ? await antigravity(client, value, run)
+      : await exchange(client, value, run)
     ctx.effect(() => ready.onReady(() => {
       process.stdout.write(JSON.stringify(result) + '\n')
       exit(0)

@@ -23,7 +23,7 @@ type Receipt = z.infer<typeof receipt>
 const permissions = { mode: 0o600, dirMode: 0o700 }
 
 const review = 'In Codex, open /hooks. If prompted, verify the Live installation path and trust these two hooks.\n' +
-  '  UserPromptSubmit shares prompts and receives updates across projects. Stop shares final answers.'
+  '  UserPromptSubmit lists task names. Stop checks selected tasks for a progress update.'
 
 function codexHome(home: string, env: NodeJS.ProcessEnv) {
   return env.CODEX_HOME || join(home, '.codex')

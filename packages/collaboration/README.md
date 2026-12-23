@@ -1,5 +1,5 @@
 ---
-description: "Live shares public turns and optional named notes across connected clients."
+description: "Live shares named task updates across connected clients."
 kind: "package-group"
 ---
 # Collaboration packages
@@ -17,8 +17,8 @@ English | [中文](README.zh.md)
 
 ## Behavior
 
-One host stores public prompts, final answers and named notes. The invitation grants access to all shared text. Hooks fetch updates at the next prompt. Models can search, read and write through [MCP](../../docs/subsystems/mcp.md).
+One host stores named task updates. The invitation grants access to all tasks. Hooks list names. Models read and publish progress through [MCP](../../docs/subsystems/mcp.md).
 
 ## Dev Note
 
-Run `pnpm start` from the repository root. The [Live tests](live-context/tests/) cover concurrent windows and interrupted turns.
+Run `pnpm start` at the root. [Live tests](live-context/tests/) cover independent selections, progress checks and history lookup.

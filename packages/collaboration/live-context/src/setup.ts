@@ -89,10 +89,8 @@ export function templates(out: string, invite: string, options: Options) {
         : { ...base, command: shell(words), ...(client === 'Codex' ? { commandWindows: windows(words) } : {}) }
       return [{ hooks: [handler] }]
     }
-    const local = entry(client, 'pipe')
-    const text = group(python ? entry(client, 'hook') : local)
-    const stop = client === 'WorkBuddy' ? group({ ...local, args: [...local.args, '--workbuddy-transcript'] }) : text
-    return { hooks: { UserPromptSubmit: text, Stop: stop } }
+    const handlers = group(entry(client, python ? 'hook' : 'pipe'))
+    return { hooks: { UserPromptSubmit: handlers, Stop: handlers } }
   }
 
   const codex = entry('Codex')

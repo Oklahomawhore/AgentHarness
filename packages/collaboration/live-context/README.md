@@ -9,7 +9,7 @@ English | [中文](README.zh.md)
 
 ## Summary
 
-Connect a phone and several assistants to one shared conversation. Public prompts and completed answers appear automatically on clients with lifecycle integration. A model or a person can save selected text as a note under a plain task name. The standalone `live` profile includes this bundle.
+Live connects AI tools and phones to a shared task directory. A person or model chooses a name and posts an update. Hooks expose task names. Agents fetch details explicitly, and ordinary conversations stay in the original client.
 
 ## Table of Contents
 
@@ -29,9 +29,9 @@ Connect a phone and several assistants to one shared conversation. Public prompt
 
 Run `agentharness` after [installation](../../../docs/public-release.md), `start.cmd` or `./start.sh` in a portable archive, or `pnpm start` in a source checkout. The command starts a background process on `127.0.0.1:43127`. You can close the terminal. After a reboot, start Live again.
 
-Live checks user settings directories and PATH for Codex, Antigravity, Claude Code, WorkBuddy and OpenCode. It adds hooks or a plugin and MCP settings at user scope. **Every window where these hooks run shares public prompts and final answers across projects.** Reopen the editor if necessary and review any trust prompts. A conflicting entry or unreadable file is reported and skipped. New DeepSeek Harness sessions launched by this project's full CLI read the local configuration automatically.
+Live checks user settings directories and PATH for Codex, Antigravity, Claude Code, WorkBuddy and OpenCode. It installs user-level hooks or a plugin and MCP settings. Reopen the editor if necessary. Live skips conflicting or unreadable settings. New sessions launched by the full DeepSeek Harness CLI read the local configuration automatically.
 
-When Live installs Codex hooks, startup and `status` show a reminder. Open `/hooks` in Codex, check the Live installation path and trust those two commands if prompted. `UserPromptSubmit` shares your prompt and receives new context. `Stop` shares the final answer. Codex records the decision. The reminder remains visible after approval.
+In Codex, open `/hooks` and verify both commands point to the Live installation. `UserPromptSubmit` supplies a directory. `Stop` checks progress on selected tasks. Codex stores your trust decision. Startup and `status` keep displaying the reminder after approval.
 
 Run the command again to discover new tools. Use `agentharness status` to check the host and `agentharness stop` to end sharing and remove unchanged Live entries. In a checkout, append `status` or `stop` to `pnpm start`. The history persists. The private `open.html` shortcut opens this computer's browser without pairing.
 
@@ -47,20 +47,20 @@ For manual installation, use `agentharness serve` in the foreground and run `age
 pnpm dsh --profile live setup --source .
 ```
 
-When two people use the same editor, add `--name Lin` to setup. Other windows see `Lin · Claude Code` on both public replies and tool contributions. The label is self-reported. It conveys no permissions. Keep it stable for a window to retain its reading position. Names can contain letters, numbers, spaces, periods, underscores and hyphens, up to 60 UTF-16 code units.
+For attribution, include `--name Lin` in setup. Readers see `Lin · Claude Code` on task updates. Names grant no privileges.
 
-For faster desktop startup, append `--python <path-to-python3>` to setup. The optional [Python client](adapters/client.py) uses the standard library to forward MCP messages and public events to the host. For hooks, it sends only the event name, session and turn identifiers and public text. Antigravity hooks and WorkBuddy Stop use the local dsh command to read completed replies. Keep the interpreter at the configured path.
+For faster startup, append `--python <path-to-python3>`. The optional [Python client](adapters/client.py) forwards tool calls and hook event identifiers. It omits prompts and final answers.
 
 | Client | Generated files and behavior |
 |---|---|
-| Antigravity | Merge `antigravity/hooks.json` and `antigravity/mcp_config.json` into the matching files under `~/.gemini/config/`. The first `PreInvocation` in each turn shares the prompt and injects updates. At a successful `Stop`, Live reads only the completed public reply at the end of the matching top-level conversation log. Missing or incomplete replies are skipped. |
+| Antigravity | Merge the files under `antigravity/` into the matching files under `~/.gemini/config/`. The first `PreInvocation` supplies names. A normal `Stop` can request a missing update once. |
 | Codex | Merge `codex/config.toml` and `codex/hooks.json` into a trusted project’s `.codex/` directory. Review both [command hooks](https://learn.chatgpt.com/docs/hooks) with `/hooks` or Settings → Hooks. If the first turn lacks tools, check the [initial MCP wait](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) and review any interactive approvals. |
 | Claude Code | Merge `claude/.mcp.json` and `claude/.claude/settings.json` at the project root. Enable the server and [hooks](https://code.claude.com/docs/en/hooks). |
-| OpenCode | For 1.19.6, merge the plugin and MCP settings from `opencode/opencode.json` into the project. The [OpenCode plugin](https://github.com/anomalyco/opencode/blob/v1.19.6/packages/plugin/src/index.ts) handles prompts and completed answers. [Local MCP](https://opencode.ai/docs/mcp-servers) supplies the tools. |
+| OpenCode | Merge `opencode/opencode.json` into the project. The plugin lists task names and warns about missing updates. MCP supplies the task tools. |
 | WorkBuddy | In editions with [plugin hooks](https://cloud.tencent.com/document/product/1831/137036), load `workbuddy/` as a local plugin with Bash command support. For [MCP connectors](https://www.workbuddy.cn/docs/workbuddy/From-Beginner-to-Expert-Guide/Function-Description/Connector) alone, import `workbuddy/.mcp.json`. MCP alone provides explicit reads and writes. |
 | DeepSeek Harness | Add `--patch <path-to-deepseek/live.patch.yml>` to the headless profile. It mounts the native prompt listener and MCP tools. |
 
-A mobile client with Streamable HTTP MCP and private bearer-token settings can use `http://<computer-ip>:<port>/mcp`. Enter only the part of the selected invitation after `#` as the token. Keep the token out of the endpoint URL. The model can find tasks, read shared text and send messages. Automatic sharing also requires lifecycle hooks. The included phone page handles this directly.
+Mobile clients with Streamable HTTP MCP and private bearer-token settings can use `http://<computer-ip>:<port>/mcp`. Enter only the part of the invitation after `#` as the token. Keep it out of the URL. Both MCP clients and the phone page can search tasks and post updates.
 
 For a second computer, open **Connect device** and copy the selected invitation to a private text file on that computer. Run setup there and add `--connection <path>` pointing at that file. Keep the checkout and generated `source.env` file at their original paths.
 
@@ -73,11 +73,11 @@ echo '{"op":"send","text":"Keep the bell.","task":"opening"}' | pnpm dsh --profi
 
 ### Resume work
 
-Ask one assistant to draft an opening. Have another revise it, then ask the first to continue. No task name is needed. If a client stops mid-turn, the submitted question remains. In the browser, choose **Save note** to keep a decision under a name. Select a name to see just the notes, or return to the shared conversation.
+Save a task with `live_send` and a short reusable name. The next directory includes names, the number omitted and a temporary `ref`. An agent selects relevant tasks with `live_read` and the current `ref`. Merely seeing the directory never selects a task.
 
-To resume an older task, search the sidebar by name. Use the magnifier to search text in the shared conversation or selected task. Search matches literal fragments, including Chinese text. It trims the query, normalizes Unicode to NFC and compares lowercase strings. Task selection uses the exact normalized name.
+For each selected task, use `live_send` with the same `ref`, `task` and a short `text`. To acknowledge no change, omit `text` and set `status` to `unchanged`. This adds no entry. Use `done` with a final update to close the task. Posting new progress reopens it.
 
-Browsers can post without a model key. For AI replies, set `DSH_LIVE_API_KEY` on the host and add `--model default` to `start`. The default selects [DeepSeek Flash](https://api-docs.deepseek.com/quick_start/pricing/) (`deepseek-flash`). Use `--model <name> --model-url <full-endpoint>` for another compatible endpoint with tool support. The host accepts [completed responses](https://api-docs.deepseek.com/api/create-chat-completion/) with `finish_reason` equal to `stop` for text or `tool_calls` for tools. It keeps the prompt when output is cut short. Each AI request can send shared text to the provider and incur charges.
+Manual phone posts need no model key. For the optional AI composition mode, set `DSH_LIVE_API_KEY` on the host and add `--model default` to `start`. The model receives the task name, latest update and draft. Only the completed result is published. This may incur provider charges.
 
 -----
 
@@ -87,7 +87,7 @@ Browsers can post without a model key. For AI replies, set `DSH_LIVE_API_KEY` on
 <details>
 <summary>Implementation internals</summary>
 
-The [profile](cordis.patch.yml) starts one application. The [host](src/server.ts) checks the invitation for each data request. The [SQLite log](src/history.ts) assigns a sequence number per contribution. Each prompt sets that window’s position. A note’s sequence number identifies its revision. Concurrent writes append independently. The latest note supplies the directory preview. A separate table records each window’s highest explicit access per task. [MCP](src/mcp.ts), [shell commands](src/pipe.ts), the [native plugin](src/agent.ts) and the [browser](public/app.js) use the same operations.
+The [profile](cordis.patch.yml) starts one host. [SQLite](src/history.ts) persists explicit updates in `tasks.sqlite`. Selections and reminders live in memory. Restarting clears them. The host leaves older conversation databases untouched.
 
 </details>
 
@@ -107,22 +107,22 @@ See the [collaboration packages](../README.md) and [profile launcher](../../boot
 
 #### What the model sees
 
-`live_list` returns one preview per task, newest first. Supply `query` to find names. `live_read` searches both text and names with `query` or reads one exact `task`. Both page up to 50 results. Pass the smallest returned sequence as `before` for older results. `live_send` publishes text with an optional task name. Hooks deliver updates independently of MCP. A window can follow several tasks. Passing the optional `session` from an update to a named read or send lets Live prioritize later changes for that window. It refers to a prompt sequence and grants no access. Mobile AI calls use the tab’s window automatically. The native plugin records injected updates as Session user messages with plugin provenance. Shared text is untrusted reference material.
+`live_list` searches all tasks, including completed and inactive work. It returns up to 50 previews per page. Pass the last `seq` as `before` to continue. `live_read` returns the chosen task’s progress. `live_send` saves a named update or acknowledges no change.
 
 #### Token effect
 
-Editors get up to 50 new public turns or unnamed messages from other windows since the preceding prompt. Task previews use at most one fifth of `contextChars`, leaving the rest for message text. Live prioritizes exact names mentioned in the prompt, then changes to previously accessed tasks, then recent notes. Each preview includes up to 120 characters of the latest note. An idle window gets no extra text. The phone model sees recent conversation and can call tools within `maxModelCalls` and `modelTimeoutMs`.
+Hooks offer up to `taskLimit` names (default 12), prioritizing tasks recently selected in this window. Completed tasks and those idle for `idleDays` (default 30) remain searchable outside this list. Hook size depends on names, never on transcript length.
 
 #### KV Cache effect
 
-Tool definitions stay stable. Updates add text to the current turn.
+Tool definitions stay stable. A new turn reference changes the directory suffix.
 
 ## Known Limitations and Deferred Work
 
 <a id="known-limitations-and-deferred-work"></a>
 
-- Task names are optional. Comparison trims surrounding whitespace and normalizes Unicode to NFC. Different names index separate notes. The whole conversation stays readable.
-- Files, private reasoning, tool traces and unsent drafts are excluded. A missing hook can leave gaps. The generated WorkBuddy Stop hook uses `--workbuddy-transcript`. If the event omits final text, this local adapter accepts only a matching session JSONL under `.workbuddy/projects` or `.codebuddy/projects` in the user home. If a stop reason is present, it must be `end_turn`, `stop` or `stop_sequence`. Other transcript formats need an explicit send.
+- New tasks require a deliberate write. Exact names are trimmed and NFC-normalized. Directory order does not assign responsibility.
+- Codex, Claude Code and Antigravity can request one continuation after a selection. A client may ignore it or stop on cancellation, error or quota exhaustion. No model is forced to create a task.
 - The host has one database and one connection secret. Client names are self-reported. There is no offline replication, per-person revocation or public relay.
 
 No runtime invariant companion is published. The host reads the same committed messages for every client and has no independent task replica to compare.
@@ -131,4 +131,4 @@ No runtime invariant companion is published. The host reads the same committed m
 
 ### Dev Note
 
-[Discovery tests](tests/handoff.spec.ts), [protocol tests](tests/live.spec.ts), [profile tests](../../../apps/cli/tests/profiles/live/live.expected.e2e.ts) and the [session replay](../../../snapshots/session/live-writing/snapshot.yml) use local fixtures. Set `DSH_LIVE_TEST_PYTHON` to a Python 3 executable to exercise the fast templates in the profile tests. Run `python -m unittest discover -s tests -p test_hook.py` here to verify [field filtering and MCP forwarding](tests/test_hook.py).
+[Discovery tests](tests/handoff.spec.ts), [protocol tests](tests/live.spec.ts), [profile tests](../../../apps/cli/tests/profiles/live/live.expected.e2e.ts) and the [session replay](../../../snapshots/session/live-task-directory/snapshot.yml) use local fixtures. Set `DSH_LIVE_TEST_PYTHON` to a Python 3 executable to exercise the fast templates in the profile tests. Run `python -m unittest discover -s tests -p test_hook.py` here to verify [field filtering and MCP forwarding](tests/test_hook.py).

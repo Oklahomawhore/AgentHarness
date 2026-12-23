@@ -1,4 +1,4 @@
-/** Native DeepSeek Harness integration. Only top-level user input and completed text answers are shared. */
+/** Native DeepSeek Harness integration. Only task names are injected. */
 import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-agent'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
@@ -28,7 +28,7 @@ export const Config: s<Config> = s.object({
 })
 
 /**
- * Add reference text to the normal logged user messages and publish the last completed answer.
+ * Log a task directory as model-visible reference data.
  * @param ctx - agent event source.
  * @param config - connection file and request budget.
  */
@@ -43,7 +43,7 @@ export function apply(ctx: Context, config: Config): void {
     const prompt = messages.filter(message => message.source.kind === 'user')
       .flatMap(message => message.content).map(block => block.type === 'text' ? block.text : '').join('\n').trim()
     if (!prompt) return result
-    const event = { hook_event_name: 'UserPromptSubmit', session_id: agent.session.header.id, turn_id: turn, prompt }
+    const event = { hook_event_name: 'UserPromptSubmit', session_id: agent.session.header.id, turn_id: turn }
     let context: string
     try {
       const output = await exchange(event, signal)
@@ -58,17 +58,12 @@ export function apply(ctx: Context, config: Config): void {
   })
   ctx.on('agent/turn-stopping', async ({ agent, signal, turn }) => {
     if (agent.session.header.origin === 'subagent') return
-    const event = agent.session.snapshotEvents().findLast(item => item.type === 'assistant/message' && item.data.turn === turn)
-    if (event?.type !== 'assistant/message' || event.data.interrupted) return
-    const blocks = event.data.message.content
-    if (blocks.some(block => block.type === 'tool-call')) return
-    const text = blocks.map(block => block.type === 'text' ? block.text : '').join('').trim()
-    if (!text) return
     try {
-      await exchange({ hook_event_name: 'Stop', session_id: agent.session.header.id, turn_id: turn, last_assistant_message: text }, signal)
+      const result = await exchange({ hook_event_name: 'Stop', session_id: agent.session.header.id, turn_id: turn }, signal)
+      if (result.reason) ctx.logger(name).warn(result.reason)
     } catch {
       signal.throwIfAborted()
-      ctx.logger(name).warn('Live did not confirm the final answer. The local session retains it.')
+      ctx.logger(name).warn('Live could not check this task update.')
     }
   })
 }

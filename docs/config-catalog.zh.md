@@ -1080,32 +1080,32 @@ Requires: `cmdlineArgs`
 ```ts config-catalog
 /** Deployment settings supplied by the Live profile patch. */
 export interface Config {
-  /** Absolute directory for the invitation, message database and default client templates. */
+  /** Absolute directory for the invitation, task database and default client templates. */
   directory: string
   /** IPv4 listen address. Use loopback for a host limited to this computer. */
   host: string
-  /** Default HTTP port for the conversation, invitation and mobile page. */
+  /** Default HTTP port for the task board, invitation and mobile page. */
   port: number
-  /** Maximum UTF-16 code units of recent message text injected per prompt. */
-  contextChars: number
+  /** Number of active task names in one hook response. */
+  taskLimit: number
   /** Time in milliseconds for a client exchange or an incoming HTTP request body. */
   requestTimeoutMs: number
   /** Time in milliseconds allowed for an editor to start its local bridge. */
   startupTimeoutMs: number
-  /** Maximum milliseconds for a mobile model turn including tool calls. */
+  /** Maximum milliseconds for a mobile progress draft. */
   modelTimeoutMs: number
-  /** Maximum number of provider requests within one mobile turn. */
-  maxModelCalls: number
-  /** Milliseconds between conversation checks while the browser tab is visible. */
+  /** Days of inactivity after which a task leaves automatic discovery. */
+  idleDays: number
+  /** Milliseconds between task board checks while the browser tab is visible. */
   refreshMs: number
-  /** Full Chat Completions URL used when the operator enables mobile chat. */
+  /** Full Chat Completions URL used when the operator enables mobile progress drafting. */
   modelUrl: string
   /** Provider model identifier selected by --model default. */
   modelName: string
 }
 ```
 
-Source: [`packages/collaboration/live-context/src/index.ts:20`](../packages/collaboration/live-context/src/index.ts)
+来源： [`packages/collaboration/live-context/src/index.ts:19`](../packages/collaboration/live-context/src/index.ts)
 
 <a id="deepseek-aidsh-live-contextagent"></a>
 

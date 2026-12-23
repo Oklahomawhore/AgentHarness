@@ -1,7 +1,7 @@
 ---
 layout: false
 title: AgentHarness · 无感 handoff
-description: 在一个 AI 工具里提问，换个窗口接着做。电脑和手机共享公开问答，随时查找任务笔记。
+description: 在 AI 工具、电脑和手机间共享任务进度，模型自主选择要了解的任务。
 ---
 
 [English](index.md) | 中文

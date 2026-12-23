@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs'
 
 /**
- * Connect top-level user prompts and completed assistant text to the shared conversation.
- * @param input - OpenCode session client for reading completed answers.
+ * Show task names on top-level turns and check for missing updates.
+ * @param input - OpenCode session client for detecting child sessions.
  * @param options - configured display label, local invitation file and Live request budget.
  * @returns OpenCode 1.x event listeners.
  */
@@ -35,7 +35,7 @@ export async function liveWriting({ client }, { clientName, invitation, timeoutM
       try {
         if (!await topLevel(sessionID)) return
         const response = await exchange({
-          hook_event_name: 'UserPromptSubmit', session_id: sessionID, turn_id: message.id, prompt,
+          hook_event_name: 'UserPromptSubmit', session_id: sessionID, turn_id: message.id,
         })
         const text = response.hookSpecificOutput?.additionalContext
         if (text) parts.push({
@@ -52,14 +52,12 @@ export async function liveWriting({ client }, { clientName, invitation, timeoutM
       if (info.role !== 'assistant' || info.error || !info.time.completed || info.finish !== 'stop') return
       try {
         if (!await topLevel(info.sessionID)) return
-        const result = await client.session.message({ path: { id: info.sessionID, messageID: info.id } })
-        const reply = result.data?.parts.filter(part => part.type === 'text' && !part.synthetic && !part.ignored)
-          .map(part => part.text).join('\n').trim()
-        if (reply) await exchange({
-          hook_event_name: 'Stop', session_id: info.sessionID, turn_id: info.parentID, last_assistant_message: reply,
+        const result = await exchange({
+          hook_event_name: 'Stop', session_id: info.sessionID, turn_id: info.parentID,
         })
+        if (result.reason) console.warn(result.reason)
       } catch {
-        console.warn('Live did not confirm the final answer.')
+        console.warn('Live could not check task progress.')
       }
     },
   }

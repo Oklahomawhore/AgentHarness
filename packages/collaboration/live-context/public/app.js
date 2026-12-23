@@ -22,7 +22,6 @@ history.replaceState(null, '', location.pathname + location.search)
 const mobile = matchMedia('(max-width: 780px)')
 let token = incoming || sessionStorage.getItem('live.token') || ''
 let client = sessionStorage.getItem('live.client') || (mobile.matches ? t.nicknamePhone : t.nicknameDesktop)
-const tab = incoming ? turnId() : sessionStorage.getItem('live.window') || turnId()
 const pages = []
 let tasks = []
 let task = ''
@@ -80,7 +79,6 @@ document.addEventListener('keydown', event => {
 $('disconnect').onclick = () => {
   sessionStorage.removeItem('live.token')
   sessionStorage.removeItem('live.client')
-  sessionStorage.removeItem('live.window')
   location.reload()
 }
 
@@ -131,8 +129,8 @@ function read(range) {
   return api({ op: 'read', task: task || undefined, query: $('query').value.trim() || undefined, ...range })
 }
 function mode() {
-  const note = !task && $('mode').value === 'note'
-  $('mode').hidden = Boolean(task)
+  const note = !task
+  $('mode').hidden = false
   $('back').hidden = !task
   $('topic').hidden = !note
   $('topic').required = note
@@ -147,7 +145,7 @@ function select(next) {
   retry = draft?.retry
   $('prompt').value = draft?.text || ''
   $('topic').value = draft?.title || ''
-  $('mode').value = draft?.mode === 'note' || draft?.mode === 'send' ? draft.mode : model ? 'ask' : 'send'
+  $('mode').value = draft?.mode === 'ask' && !model ? 'send' : draft?.mode || 'send'
   $('title').textContent = task || t.history
   $('title').title = task
   $('query').placeholder = task ? t.findTask : t.find
@@ -212,8 +210,7 @@ function row(item) {
   const copy = el('button', undefined, 'icon')
   label(copy, t.copy)
   copy.innerHTML = '<svg aria-hidden="true"><use href="#copyIcon"/></svg>'
-  const kind = item.role === 'assistant' ? t.answer : item.role === 'user' ? t.question : t.message
-  by.append(el('b', item.client), el('span', item.task ? t.recent : kind), time(item.time), copy)
+  by.append(el('b', item.client), el('span', item.status === 'done' ? t.done : t.recent), time(item.time), copy)
   const content = el('p', item.text)
   copy.onclick = async () => {
     if (await copyText(item.text)) notice(t.copied)
@@ -259,7 +256,7 @@ function updateModel(enabled) {
   if (enabled !== model) {
     model = enabled
     $('ask').disabled = $('ask').hidden = !model
-    if ($('mode').value !== 'note') $('mode').value = model ? 'ask' : 'send'
+    if (!model && $('mode').value === 'ask') $('mode').value = 'send'
     mode()
   }
 }
@@ -313,10 +310,11 @@ $('composer').onsubmit = async event => {
   event.preventDefault()
   if (posting || $('send').disabled) return
   const original = task
-  const op = !task && $('mode').value === 'ask' ? 'ask' : 'send'
-  const name = task || ($('mode').value === 'note' ? $('topic').value.trim() : undefined)
+  const op = $('mode').value === 'ask' ? 'ask' : 'send'
+  const name = task || $('topic').value.trim()
   const text = $('prompt').value.trim()
-  const fields = op === 'ask' ? { op, client, window: tab, prompt: text } : { op, client, task: name, text }
+  const fields = op === 'ask' ? { op, client, task: name, prompt: text }
+    : { op, client, task: name, text, status: $('mode').value === 'done' ? 'done' : 'active' }
   const key = JSON.stringify(fields)
   retry = retry?.key === key ? retry : { key, turn: turnId() }
   posting = true
@@ -329,7 +327,7 @@ $('composer').onsubmit = async event => {
     if (original === task) {
       retry = undefined
       $('prompt').value = $('topic').value = ''
-      if (!task && name) $('mode').value = model ? 'ask' : 'send'
+      $('mode').value = 'send'
       notice()
       if (!$('searchBar').hidden) { search(false); resetHistory() }
       await refresh()
@@ -391,7 +389,6 @@ async function connect() {
     const data = await api({ op: 'list' })
     sessionStorage.setItem('live.token', token)
     sessionStorage.setItem('live.client', client)
-    sessionStorage.setItem('live.window', tab)
     delay = data.refreshMs
     tasks = data.tasks
     updateModel(data.model)

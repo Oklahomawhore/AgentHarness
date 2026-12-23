@@ -23,7 +23,7 @@ async function native() {
   const token = newSecret()
   const host = await serve({
     database: ':memory:', host: '127.0.0.1', port: 0, token, requestTimeoutMs: 5_000,
-    refreshMs: 2_000, contextChars: 1024,
+    refreshMs: 2_000, taskLimit: 12, idleDays: 30,
   })
   const home = mkdtempSync(join(tmpdir(), 'live-native-'))
   cleanup.push(async () => {
@@ -65,7 +65,7 @@ async function native() {
   return { window, add, call, close: host.close }
 }
 
-it('shares admitted user text and the last completed answer, preserving the reference source', async () => {
+it('logs only a task directory and never shares native chat text', async () => {
   const { window, add, call } = await native()
   const main = window('user')
   const child = window('subagent')
@@ -84,17 +84,18 @@ it('shares admitted user text and the last completed answer, preserving the refe
   await main.stop(2)
   add(2, [{ type: 'reasoning', text: 'Local only' }])
   await main.stop(2)
-  expect(await call({ op: 'list' })).toMatchObject({ latest: 1 })
+  expect(await call({ op: 'list' })).toMatchObject({ latest: 0 })
   add(2, [{ type: 'reasoning', text: 'Local only' }, final])
   await main.stop(2)
-  await call({ op: 'send', text: 'From the phone', client: 'Phone', turn: randomUUID() })
+  await call({ op: 'send', task: 'Opening', text: 'From the phone', client: 'Phone', turn: randomUUID() })
   const step = await main.start('Next', 3)
   expect(step).toMatchObject({ kind: 'enter', messages: [{}, {}, {
     source: { kind: 'plugin', plugin: 'live-context-agent' },
   }] })
-  expect(JSON.stringify(step)).toContain('From the phone')
+  expect(JSON.stringify(step)).toContain('Opening')
+  expect(JSON.stringify(step)).not.toContain('From the phone')
   expect(await call({ op: 'read' })).toMatchObject({ messages: [
-    { text: 'Start here', client: 'Lin · DeepSeek Harness' }, { text: final.text, client: 'Lin · DeepSeek Harness' }, { text: 'From the phone' }, { text: 'Next' },
+    { task: 'Opening', text: 'From the phone' },
   ] })
 })
 

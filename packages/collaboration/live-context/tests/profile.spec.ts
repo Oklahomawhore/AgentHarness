@@ -38,7 +38,7 @@ function config(): Config {
   clean.push(() => { rmSync(directory, { recursive: true, force: true }) })
   return Config({
     directory, host: '127.0.0.1', port: 43127, requestTimeoutMs: 5000, startupTimeoutMs: 60000, refreshMs: 500,
-    contextChars: 5000, modelTimeoutMs: 3000, maxModelCalls: 4, modelUrl: 'http://127.0.0.1:1', modelName: 'local',
+    taskLimit: 12, modelTimeoutMs: 3000, idleDays: 30, modelUrl: 'http://127.0.0.1:1', modelName: 'local',
   })
 }
 
@@ -147,9 +147,9 @@ it('validates the interpreter and author before writing Python adapter commands'
   expect(mcp).not.toContain(token)
   const buddy = readFileSync(join(light, 'workbuddy/hooks/hooks.json'), 'utf8')
   expect(buddy).toContain('client.py')
-  expect(buddy).toContain("'pipe'")
+  expect(buddy).toContain("'hook'")
   expect(buddy).toContain('小林 · WorkBuddy')
-  expect(buddy).toContain('--workbuddy-transcript')
+  expect(buddy).not.toContain('transcript')
   expect(readFileSync(join(light, 'opencode/opencode.json'), 'utf8')).toContain('小林 · OpenCode')
   expect(readFileSync(join(light, 'deepseek/live.patch.yml'), 'utf8')).toContain('小林 · DeepSeek Harness')
 })
@@ -157,12 +157,12 @@ it('validates the interpreter and author before writing Python adapter commands'
 it('reads a single UTF-8 command and returns only its JSON result', async () => {
   const values = config()
   await launch(values, ['serve', '--port', '0'])
-  input = '\uFEFF{"op":"send","text":"Keep the opening"}'
+  input = '\uFEFF{"op":"send","task":"Story","text":"Keep the opening"}'
   const result = await launch(values, ['pipe', '--client', 'Shell'])
   expect(result.exits).toEqual([0])
   expect(JSON.parse(result.output)).toEqual({ seq: 1 })
   input = JSON.stringify({ hook_event_name: 'Stop', session_id: 'wb', last_assistant_message: '' })
-  const empty = await launch(values, ['pipe', '--client', '小林 · WorkBuddy', '--workbuddy-transcript'])
+  const empty = await launch(values, ['pipe', '--client', '小林 · WorkBuddy'])
   expect(JSON.parse(empty.output)).toEqual({})
   const target = connection(join(values.directory, 'invite.txt'))
   expect(await remote(target, request.parse({ op: 'read' }), 5000, new AbortController().signal))
@@ -176,7 +176,7 @@ it('keeps stdio open until the MCP client disconnects', async () => {
   const mcp = await launch(values, ['mcp', '--client', 'Desktop'])
   const reply = once(streams.output, 'data')
   streams.input.write(JSON.stringify({
-    jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'live_read', arguments: {} },
+    jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'live_read', arguments: { task: 'Story' } },
   }) + '\n')
   expect(String((await reply)[0])).toContain('messages')
   expect(mcp.exits).toEqual([])

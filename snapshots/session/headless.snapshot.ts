@@ -876,7 +876,7 @@ describe('headless recorded-session snapshots', () => {
       || mode === 'record' && scenario.manifest.recording === 'authored'
       || mode === 'record' && scenario.manifest.sessionFormat !== undefined
     // Windows can spend more than 30s resolving the headless profile and the Live fixture on a cold checkout.
-    const liveOnWindows = scenario.name === 'live-writing' && process.platform === 'win32'
+    const liveOnWindows = ['live-writing', 'live-task-directory'].includes(scenario.name) && process.platform === 'win32'
     const scenarioTest = skipped ? it.skip : mode === 'replay' ? it.concurrent : it
     scenarioTest(`${mode}s ${scenario.name} through dsh --profile headless`, async () => {
       let fixtures = await fixtureSessions(scenario)

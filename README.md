@@ -2,9 +2,9 @@
 
 English | [中文](README.zh.md)
 
-**Ask the first question in Claude and the next one in Codex.** Continue across tools, devices and teammates.
+**Share task progress across AI tools, computers and phones.**
 
-With Live hooks enabled, a question is saved as soon as you submit it. Even if one tool runs out of quota, the next window can see that question on your next prompt. Keep both windows open and switch whenever you like.
+Name a task once. A teammate can pick it from the directory, read the latest decisions and add a progress update. **Ordinary chats stay in their original tools.** Live stores only updates explicitly posted to a named task.
 
 [Connect tools and phones](packages/collaboration/live-context/README.md) · [Design paper](docs/whitepaper.md) · [Contribute](CONTRIBUTING.md)
 
@@ -16,7 +16,7 @@ Prepare a source checkout with the [development guide](docs/development.md), the
 pnpm start
 ```
 
-Live runs in the background. It discovers Codex, Antigravity, Claude Code, OpenCode and WorkBuddy, and connects new DeepSeek Harness sessions. You can close this terminal. Reload your editor if needed. In Codex, open `/hooks` and verify the Live installation path before trusting `UserPromptSubmit` and `Stop`. **Connected windows share public prompts and final answers across projects.** Live needs no model key for sharing.
+Live discovers Codex, Antigravity, Claude Code, OpenCode and WorkBuddy and connects new DeepSeek Harness sessions. You can close this terminal. In Codex, use `/hooks` to check the Live path and trust `UserPromptSubmit` for task names and `Stop` for progress checks.
 
 Run `pnpm start status` to check the host or `pnpm start stop` to stop it and remove unchanged Live entries. Running `pnpm start` again checks for newly installed tools.
 
@@ -26,11 +26,11 @@ Run `pnpm start status` to check the host or `pnpm start stop` to stop it and re
 
 | Who | What happens |
 |---|---|
-| Sales on a phone | The customer limits the pilot to logistics tickets in two stores and pauses publicity. |
-| An FDE in Codex | The next prompt brings in the change. The engineer verifies 41/50 and saves a note under “Qinghe Home”. |
-| Marketing in Claude Code | A new session finds the note by name and searches for “pauses publicity” to check the original wording. |
+| Sales on a phone | Create “Qinghe pilot” with two stores, logistics tickets only and publicity on hold. |
+| An FDE in Codex | Select the task, read the scope and post the verified result of 41/50. |
+| Marketing in Antigravity | Read the same task and confirm the publicity hold. Report unchanged if there is nothing to add. |
 
-Tasks are optional. A person or model can name a note at any time. One window can consult several tasks. Live shares public turns, messages and notes. It excludes private reasoning, drafts, files and tool traces.
+An agent creates a task with `live_send` or selects one with `live_read`. A directory listing alone triggers no obligation. Supported stop hooks request a missing progress update once. Completed tasks and tasks idle for 30 days leave the default list and remain searchable.
 
 <a id="run"></a>
 ## Other ways to run

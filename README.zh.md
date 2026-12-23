@@ -2,9 +2,9 @@
 
 [English](README.md) | 中文
 
-**在 Claude 里问第一句，到 Codex 里直接问下一句。** 换工具、换设备、换同事，都能接着做。
+**让不同 AI 工具、电脑和手机围绕同一个任务协作。**
 
-启用 Live 钩子后，提问提交时就会保存。即使一个工具突然耗尽额度，另一个窗口也能在你下次提问时看到这个问题。两个窗口可以同时工作，随时切回。
+给任务取个名字，同事就能从列表找到它，按需读决策、补进度。**普通对话留在原工具里。** Live 只保存主动写入具名任务的更新。
 
 [接入工具和手机](packages/collaboration/live-context/README.zh.md) · [设计白皮书](docs/whitepaper.zh.md) · [参与贡献](CONTRIBUTING.zh.md)
 
@@ -16,7 +16,7 @@
 pnpm start
 ```
 
-Live 在后台常驻，自动发现并配置 Codex、Antigravity、Claude Code、OpenCode 和 WorkBuddy，本项目的 DeepSeek Harness 新会话也会自动接入。可以关掉终端，按需重启编辑器。在 Codex 里输入 `/hooks`，核对 Live 安装路径后，信任 `UserPromptSubmit` 和 `Stop`。**已接入窗口会跨项目共享公开提问与最终回答。** 共享本身无需模型密钥。
+Live 自动发现 Codex、Antigravity、Claude Code、OpenCode 和 WorkBuddy，新的 DeepSeek Harness 会话也会接入。可以关闭终端。在 Codex 输入 `/hooks` 核对 Live 路径，信任 `UserPromptSubmit` 获取任务名，信任 `Stop` 启用进度检查。
 
 用 `pnpm start status` 查看状态，用 `pnpm start stop` 停止服务并撤回未经修改的 Live 配置。安装新工具后，再运行一次 `pnpm start` 就会重新扫描。
 
@@ -26,11 +26,11 @@ Live 在后台常驻，自动发现并配置 Codex、Antigravity、Claude Code�
 
 | 谁在工作 | 发生了什么 |
 |---|---|
-| 销售在手机上 | 客户把验收范围缩到两家门店，只看物流工单，暂停宣传。 |
-| FDE 在 Codex 里 | 下一次提问时看到变更，复核出 41/50，把结论写入「青禾家居」。 |
-| 营销在 Claude Code 里 | 在新会话中按名称找到笔记，搜索「暂停宣传」核对销售原话。 |
+| 销售在手机上 | 创建「青禾试点」，写明只看两家门店的物流工单，暂停对外宣传。|
+| FDE 在 Codex 里 | 选中「青禾试点」，读取范围，写入复核结果 41/50。|
+| 营销在 Antigravity 里 | 按名读取同一个任务，确认宣传仍暂停。没有新进展时可标记「无变化」。|
 
-全程可以不建任务。需要整理时，模型或人给笔记取个名字即可。一个窗口可以同时查阅多个任务。Live 保留公开问答、消息和笔记，不采集私有推理、草稿、文件或工具日志。
+模型用 `live_send` 创建任务，或用 `live_read` 选定任务。只看到目录不会触发检查。已选任务缺少进度时，支持继续执行的结束钩子最多提醒一次。已完成或 30 天未更新的任务退出默认列表，仍可搜索。
 
 <a id="run"></a>
 ## 其他运行方式

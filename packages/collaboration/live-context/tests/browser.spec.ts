@@ -18,12 +18,12 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-it('finds an older task, pages through matching notes and returns to the conversation with the draft intact', async () => {
+it('finds an older task, pages through matching notes and returns to all tasks with the draft intact', async () => {
   const html = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8')
   const browser = new JSDOM(html, { url: 'http://127.0.0.1/#' + 'x'.repeat(43), pretendToBeVisual: true })
-  const log = new History(':memory:', 8000)
+  const log = new History(':memory:', 12, 30)
   const note = (task: string, text: string) => log.append({
-    task, text, turn: turnKey.parse(randomUUID()), client: 'FDE', role: 'message', window: null,
+    task, text, turn: turnKey.parse(randomUUID()), client: 'FDE', status: 'active',
   })
   try {
     for (let i = 1; i <= 51; i++) note('青禾', '采纳率 ' + String(i))
@@ -38,9 +38,9 @@ it('finds an older task, pages through matching notes and returns to the convers
       const input = request.parse(JSON.parse(body))
       if (input.op === 'list') return Response.json({ ...log.list(input), model: true, refreshMs: 2500 })
       if (input.op === 'read') return Response.json(log.read(input))
-      if (input.op !== 'ask' || !input.window) throw new Error('Expected a phone prompt')
+      if (input.op !== 'send' || !input.text) throw new Error('Expected a task update')
       return Response.json({ seq: log.append({
-        client: input.client, turn: input.turn, window: input.window, role: 'user', text: input.prompt, task: null,
+        client: input.client, turn: input.turn, status: 'active', text: input.text, task: input.task,
       }) })
     })
     const modulePath = '../public/app.js'
@@ -49,6 +49,8 @@ it('finds an older task, pages through matching notes and returns to the convers
     expect(location.hash).toBe('')
     expect(sessionStorage.getItem('live.token')).toBe('x'.repeat(43))
     type('prompt', '继续')
+    expect((element('send') as HTMLButtonElement).disabled).toBe(true)
+    type('topic', '青禾')
     element('openNav').click()
     element('next').click()
     await vi.waitFor(() => { expect(element('topics').textContent).toContain('青禾') })

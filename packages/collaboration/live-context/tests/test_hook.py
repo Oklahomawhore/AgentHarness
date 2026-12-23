@@ -60,7 +60,7 @@ class DesktopHook(unittest.TestCase):
     def invoke(self, **event):
         return self.run_client("hook", event)
 
-    def test_prompt_and_final_text_only(self):
+    def test_hooks_only_forward_event_metadata(self):
         common = dict(session_id="two", turn_id=17)
         local = dict(cwd="private", transcript_path="private", reasoning="private", tool_input="private")
         self.server.reply = {"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
@@ -75,7 +75,8 @@ class DesktopHook(unittest.TestCase):
         self.assertEqual(last.returncode, 0, last.stderr)
         self.assertEqual(json.loads(last.stdout), {})
         self.assertEqual(self.server.events,
-                         [("/hook?client=Claude%20Code", "Bearer " + TOKEN, data) for data in (prompt, stop)])
+                         [("/hook?client=Claude%20Code", "Bearer " + TOKEN, data) for data in (dict(**common, hook_event_name="UserPromptSubmit"),
+                                                                               dict(**common, hook_event_name="Stop"))])
 
     def test_redirect_and_invalid_invitation_do_not_send_credentials_elsewhere(self):
         self.server.status = 302

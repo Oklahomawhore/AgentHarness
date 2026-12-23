@@ -8,10 +8,13 @@ from urllib.parse import quote, urlsplit
 
 
 def public_event(hook):
-    """Keep only the current public text and the identifiers needed to correlate events."""
-    fields = ("hook_event_name", "session_id", "turn_id")
-    body_key = {"UserPromptSubmit": "prompt", "Stop": "last_assistant_message"}[hook["hook_event_name"]]
-    data = {key: hook[key] for key in (*fields, body_key) if key in hook}
+    """The host needs event identifiers only. Never forward conversation text."""
+    if hook["hook_event_name"] not in ("UserPromptSubmit", "Stop"):
+        raise ValueError("Unknown event")
+    if hook.get("prompt") is not None and not isinstance(hook["prompt"], str):
+        raise ValueError("Invalid prompt")
+    fields = ("hook_event_name", "session_id", "turn_id", "stop_hook_active")
+    data = {key: hook[key] for key in fields if key in hook}
     if any(value is not None and not isinstance(value, (str, int)) for value in data.values()):
         raise ValueError("Invalid hook value")
     return data

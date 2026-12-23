@@ -1,5 +1,5 @@
 ---
-description: "Live 在已连接的客户端之间共享公开问答与可选的具名笔记。"
+description: "Live 在已连接的客户端之间共享具名任务进度。"
 kind: "package-group"
 ---
 # 协作包
@@ -19,10 +19,10 @@ kind: "package-group"
 
 ## 行为
 
-一台主机保存公开问题、最终回答和具名笔记。邀请链接授予全部共享文本的访问权。钩子在下次提问时获取更新。模型可以通过 [MCP](../../docs/subsystems/mcp.zh.md) 搜索、读取和写入。
+一台主机保存具名任务进度。连接后可读写全部任务。钩子列出任务名，模型用 [MCP](../../docs/subsystems/mcp.zh.md) 按需读取和写入。
 
 <a id="dev-note"></a>
 
 ## 开发备注
 
-在仓库根目录运行 `pnpm start`。[Live 测试](live-context/tests/)覆盖窗口并发和未完成的问答。
+在仓库根目录运行 `pnpm start`。[Live 测试](live-context/tests/)覆盖并发选择、进度检查与历史检索。

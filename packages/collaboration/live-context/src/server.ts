@@ -27,7 +27,8 @@ export interface HostOptions {
   port: number
   database: string
   token: string
-  contextChars: number
+  taskLimit: number
+  idleDays: number
   refreshMs: number
   requestTimeoutMs: number
   model?: ModelOptions
@@ -72,7 +73,7 @@ function addresses(host: string) {
 export async function serve(options: HostOptions) {
   const { host, token, model } = options
   const writer = model ? new Writer(model) : undefined
-  const history = new History(options.database, options.contextChars)
+  const history = new History(options.database, options.taskLimit, options.idleDays)
   const live = new Live(history, writer)
   const lifetime = new AbortController()
   const active = new Set<Promise<void>>()

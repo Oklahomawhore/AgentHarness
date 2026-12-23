@@ -40,7 +40,7 @@ dsh --profile web --dump-config
 
 ## 应用启动
 
-源码命令 `pnpm start` 启动或复用 [Live](../packages/collaboration/live-context/README.zh.md) 后台进程。启动器配置本机钩子与 MCP。新启动的 `headless`、`web`、`sdk` 和 `acp` 会读取存在的 Live 私有配置层。独立的回环监听器用单独的密钥验证状态查询和停止请求。各客户端运行自己的模型。主机将公开问答和命名笔记存入 SQLite，供编辑器钩子、MCP 与浏览器访问。
+源码命令 `pnpm start` 启动或复用 [Live](../packages/collaboration/live-context/README.zh.md) 后台进程。启动器配置本机钩子与 MCP。新启动的 `headless`、`web`、`sdk` 和 `acp` 会读取存在的 Live 私有配置层。独立的回环监听器用单独的密钥验证状态查询和停止请求。各客户端运行自己的模型。主机将具名任务进度存入 SQLite。钩子列出任务名并检查已选任务，MCP 客户端与浏览器按需读取详情。
 
 所有受支持的 Node 应用都从 `dsh` CLI 与具名 profile 启动。随附应用是 `dsh web`（刻意为 `--profile web` 保留的别名）、`dsh --profile headless`、`dsh --profile sdk`、`dsh --profile sdk-minimal`、[`dsh --profile live`](../packages/collaboration/live-context/README.zh.md) 与 `dsh --profile acp`。TypeScript SDK 会解析其同版本 `dsh` 依赖并选择 `sdk`；自定义插件组合继续由 profile 与有序 patch 文件表达，而不是另一个可执行文件或内联应用树。`sdk-minimal` 是位于同一 launcher 后的仓库自有独立组合包，而不是由调用方提供的 Cordis 配置树。
 

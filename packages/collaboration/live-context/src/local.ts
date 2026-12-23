@@ -15,7 +15,7 @@ type Command = { kind: 'stop' } | { kind: 'status' }
 function details(directory: string, origin: string) {
   return 'Live ' + origin + '\nLocal browser: ' + pathToFileURL(join(directory, 'open.html')).href +
     '\nPrivate invitation: ' + join(directory, 'invite.txt') +
-    '\nConnected clients can read and write every shared message and note.\n'
+    '\nConnected clients can read and update all shared tasks.\n'
 }
 
 /**
@@ -80,7 +80,7 @@ export async function manage(config: Config, action: Command): Promise<string> {
       await writeFileAtomic(native, JSON.stringify(files.get('deepseek/live.patch.yml')) + '\n', permissions)
       result = details(directory, current.origin) + (current.started ? 'Started' : 'Already running') +
         ' (PID ' + String(current.pid) + ').\nDeepSeek Harness: configured for new sessions\n' +
-        'Public prompts and final answers are shared across projects. Reload editors if needed.\n'
+        'Only explicit task updates are shared. Reload editors if needed.\n'
     }
     const statuses = await syncClients({ home: homedir(), env: process.env, directory, templates: files, remove: action.kind === 'stop' })
     return result + statuses.join('\n') + '\n'

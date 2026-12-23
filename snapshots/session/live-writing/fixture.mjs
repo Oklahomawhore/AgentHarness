@@ -1,4 +1,4 @@
-/** Supply the last public response of a local editor through an ephemeral Live connection. */
+/** Replay the recorded reference as static data without reading any live editor. */
 import { randomBytes } from 'node:crypto'
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
@@ -36,7 +36,7 @@ export async function apply(ctx, config) {
             tasks: [],
             truncated: false,
           })
-        res.end(JSON.stringify(op === 'submit' ? { context } : {}))
+        res.end(JSON.stringify(op === 'begin' ? { context } : {}))
       })
     },
   })

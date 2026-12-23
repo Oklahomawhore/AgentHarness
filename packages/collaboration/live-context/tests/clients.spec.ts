@@ -69,7 +69,7 @@ it('merges four user profiles, keeps settings private and detaches only Live ent
   expect(json('.claude/settings.json')).toHaveProperty('hooks.Stop.0', hooks.hooks.Stop[0])
   expect(json('.claude/settings.json')).toHaveProperty('hooks.Stop.1.hooks.0.args', expect.any(Array))
   expect(json('.workbuddy/mcp.json')).toMatchObject({ mcpServers: { live: { type: 'stdio' } } })
-  expect(read('.workbuddy/settings.json')).toContain('--workbuddy-transcript')
+  expect(read('.workbuddy/settings.json')).not.toContain('transcript')
   expect(read(opencode)).toContain('// keep this comment')
   expect(json(opencode)).toMatchObject({ plugin: ['team-plugin', expect.any(Array)], mcp: { team: {}, live: { enabled: true } } })
   expect(read('.live/clients.json')).not.toContain('private-fixture')

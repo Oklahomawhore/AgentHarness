@@ -15,23 +15,23 @@ const translations = {
     ],
     docs: '接入指南',
     eyebrow: 'AGENTHARNESS LIVE',
-    titleStart: '换个窗口',
+    titleStart: '同一个任务',
     titleAccent: '无感 handoff',
-    titleEnd: '接着做。',
-    intro: '在 Claude 里问第一句，到 Codex 里直接问下一句。启用钩子后，下一次提问会带入其他窗口新增的公开问答。',
+    titleEnd: '随时接手。',
+    intro: '在 Codex 里定下试点范围，在 Antigravity 里复核。助手看到任务名，按需读取进度，普通对话留在原窗口。',
     primary: '连接工具和手机',
     example: '看协作示例',
     zero: {
-      metricLabel: '次手动复制',
-      heading: '额度用完，\\n问题还在。',
-      body: 'Live 在你提交问题时保存原文。即使还没收到回答，也可以到另一个已连接的窗口继续。两个窗口可以同时开着。',
-      caption: '钩子自动分享公开提问和最终回答。仅支持 MCP 的客户端可主动读写。',
+      metricLabel: '条自动转发的对话',
+      heading: '换个工具，\n进度还在。',
+      body: '把结论和下一步写进任务。即使当前工具额度用完，另一端也能读到最近提交的进度。',
+      caption: '钩子只列出任务名。模型选中任务后，结束前可补交进度或确认本轮无变化。',
     },
     manifestoTitle: '新同事也能接着做。',
-    manifestoBody: '销售在手机上发来客户的新要求，工程师和营销同事在各自的工具里就能找到原话。',
+    manifestoBody: '销售在手机上更新客户要求，工程师和营销同事在各自的工具里查同一个任务。',
     handoff: {
       heading: '三个人，\\n同一次验收。',
-      body: '客户临时调整试点范围。FDE 下次在 Codex 提问时看到更新，复核数据后写下笔记。营销同事在 Claude Code 里查回销售发来的限制。',
+      body: '客户临时调整试点范围。FDE 在 Codex 查阅验收任务，复核数据后提交结果。营销同事在 Claude Code 里确认发布限制。',
       note: '销售 · FDE · 营销',
       panelTitle: '青禾家居 / 试点验收',
       activities: [
@@ -41,11 +41,11 @@ const translations = {
       ],
     },
     memory: {
-      heading: '记得一句话，\\n就能找回原文。',
-      body: '搜索「暂停宣传」查看当时的对话。想留下结论时，你或模型可以给笔记取个名字。新会话能按名称找到它，一个窗口也能查多个任务。',
-      note: '直接开始对话，无需先建任务。',
-      nodes: ['提问', '最终回答', '共享消息', '任务名', '笔记', '来源'],
-      facts: ['查目录', '搜原文', '读笔记'],
+      heading: '记得任务名，\n就能找回进度。',
+      body: '搜索「青禾」找到试点验收任务。一个窗口可以处理多个任务，已完成的任务仍可查阅。',
+      note: '普通对话无需创建任务。',
+      nodes: ['任务名', '最新进度', '范围', '结论', '下一步', '来源'],
+      facts: ['查目录', '选任务', '读进度'],
     },
     loop: {
       heading: '从电脑开始，\\n带上手机。',
@@ -53,9 +53,9 @@ const translations = {
       note: '默认仅本机可用。请妥善保管邀请链接。',
       steps: [
         { role: 'HOST', verb: '启动 Live', detail: '在源码根目录运行 pnpm start，服务会在后台常驻。' },
-        { role: 'TOOLS', verb: '直接提问', detail: '本机工具自动接入。若工具提示信任钩子，请先确认。' },
+        { role: 'TOOLS', verb: '选择任务', detail: '本机工具自动接入。若工具提示信任钩子，请先确认。' },
         { role: 'PHONE', verb: '连接手机', detail: '开启局域网监听，在网页中选择「连接设备」并扫码。' },
-        { role: 'CHAT', verb: '继续提问', detail: '在手机上补充要求，再回到电脑上的助手提问。' },
+        { role: 'TASK', verb: '更新进度', detail: '在手机上给任务补充要求，电脑上的助手按需读取。' },
       ],
     },
     vision: {
@@ -74,20 +74,20 @@ const translations = {
     titleStart: 'Seamless',
     titleAccent: 'handoff',
     titleEnd: 'across tools.',
-    intro: 'Ask the first question in Claude and the next one in Codex. With hooks enabled, your next prompt brings in recent public exchanges from other windows.',
+    intro: 'Set the pilot scope in Codex and review it in Antigravity. Assistants see task names and fetch progress as needed. Conversations stay in their original windows.',
     primary: 'Connect your tools',
     example: 'See an example',
     zero: {
-      metricLabel: 'manual copy-pastes',
-      heading: 'Out of quota?\\nKeep your question.',
-      body: 'Live saves your prompt as you submit it. Even if the first tool stops before answering, you can continue in another connected window. Keep both open.',
-      caption: 'Hooks share public prompts and final answers automatically. MCP-only clients can read and post explicitly.',
+      metricLabel: 'chats forwarded automatically',
+      heading: 'Switch tools.\nKeep your progress.',
+      body: 'Record decisions and next steps under a task name. If one tool runs out of quota, another can pick up from the latest saved update.',
+      caption: 'Hooks list task names. After selecting a task, the agent can post progress or confirm that nothing changed.',
     },
     manifestoTitle: 'Bring a teammate up to speed.',
-    manifestoBody: 'Sales shares an update by phone. Engineering and marketing can find the original message in their own tools.',
+    manifestoBody: 'Sales posts a task update by phone. Engineering and marketing can check the same task in their own tools.',
     handoff: {
       heading: 'Three people.\\nOne pilot.',
-      body: 'The customer changes the scope. The FDE sees the update on the next prompt in Codex, checks the data and saves a note. Marketing looks up the restriction in Claude Code.',
+      body: 'The customer changes the scope. The FDE opens the pilot task in Codex, checks the data and posts the result. Marketing checks the restriction in Claude Code.',
       note: 'Sales · FDE · Marketing',
       panelTitle: 'Qinghe / Pilot review',
       activities: [
@@ -97,11 +97,11 @@ const translations = {
       ],
     },
     memory: {
-      heading: 'Find the original\\nby a phrase.',
-      body: 'Search for “paused publicity” to find what sales said. You or the model can save a decision under a task name. Look it up in a new session or follow several tasks in one window.',
-      note: 'Start talking without creating a task.',
-      nodes: ['Prompts', 'Answers', 'Messages', 'Task names', 'Notes', 'Sources'],
-      facts: ['Browse', 'Search', 'Read'],
+      heading: 'Find a task\nby name.',
+      body: 'Search for “Qinghe” to find the pilot review. Follow several tasks in one window or look up a completed task.',
+      note: 'Ordinary chats need no task.',
+      nodes: ['Task name', 'Progress', 'Scope', 'Decisions', 'Next steps', 'Source'],
+      facts: ['Browse', 'Select', 'Read'],
     },
     loop: {
       heading: 'Start on a computer.\\nBring your phone.',
@@ -109,9 +109,9 @@ const translations = {
       note: 'Local access only by default. Keep your invitation private.',
       steps: [
         { role: 'HOST', verb: 'Start Live', detail: 'Prepare a source checkout and run pnpm start at the repository root.' },
-        { role: 'TOOLS', verb: 'Ask a question', detail: 'Live connects local editors automatically. Review any trust prompts in your editor.' },
+        { role: 'TOOLS', verb: 'Select a task', detail: 'Live connects local editors automatically. Review any trust prompts in your editor.' },
         { role: 'PHONE', verb: 'Pair a phone', detail: 'Enable LAN access, choose Connect device and scan the code.' },
-        { role: 'CHAT', verb: 'Continue', detail: 'Send an update from your phone, then ask your desktop assistant.' },
+        { role: 'TASK', verb: 'Update progress', detail: 'Post a task update from your phone and check it with your desktop assistant.' },
       ],
     },
     vision: {
@@ -209,18 +209,18 @@ function moveAtmosphere(event: PointerEvent): void {
               <i class="agentharness-star-ring agentharness-star-ring-b" />
               <span>AgentHarness</span>
               <strong>LIVE</strong>
-              <small>SHARED HISTORY</small>
+              <small>SHARED TASKS</small>
             </div>
           </div>
           <div class="agentharness-zero-console-foot">
-            <span v-for="rail in ['PUBLIC TURNS', 'NOTES', 'ONE HISTORY']" :key="rail"><i />{{ rail }}</span>
+            <span v-for="rail in ['TASK NAMES', 'PROGRESS', 'NEXT STEPS']" :key="rail"><i />{{ rail }}</span>
           </div>
         </div>
         <p class="agentharness-zero-caption"><span>00</span>{{ copy.zero.caption }}</p>
       </section>
 
       <section class="agentharness-manifesto">
-        <p class="agentharness-section-label">SHARED HISTORY</p>
+        <p class="agentharness-section-label">SHARED TASKS</p>
         <h2>{{ copy.manifestoTitle }}</h2>
         <p>{{ copy.manifestoBody }}</p>
       </section>
@@ -255,7 +255,7 @@ function moveAtmosphere(event: PointerEvent): void {
               </div>
             </div>
           </div>
-          <div class="agentharness-frame-foot"><span>PUBLIC MESSAGES</span><span>03 CLIENTS</span></div>
+          <div class="agentharness-frame-foot"><span>TASK UPDATES</span><span>03 CLIENTS</span></div>
         </div>
       </section>
 
@@ -266,13 +266,13 @@ function moveAtmosphere(event: PointerEvent): void {
           <div class="agentharness-memory-center"><span>LIVE</span><i /></div>
           <span v-for="(node, index) in copy.memory.nodes" :key="node" :class="`agentharness-memory-node agentharness-memory-node-${index}`"><i />{{ node }}</span>
           <div class="agentharness-memory-facts">
-            <strong>HISTORY</strong>
+            <strong>TASKS</strong>
             <span v-for="fact in copy.memory.facts" :key="fact">{{ fact }}</span>
           </div>
         </div>
         <div class="agentharness-feature-copy">
           <div class="agentharness-feature-index"><span>02</span><i /></div>
-          <p class="agentharness-overline">SEARCH AND NOTES</p>
+          <p class="agentharness-overline">TASK DIRECTORY</p>
           <h2>{{ copy.memory.heading }}</h2>
           <p class="agentharness-feature-body">{{ copy.memory.body }}</p>
           <p class="agentharness-feature-note"><span />{{ copy.memory.note }}</p>

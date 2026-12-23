@@ -42,7 +42,7 @@ function makeLauncher(cwd: string, home: string) {
   }
 }
 
-it('shares untagged turns and optional notes through generated client configurations', async () => {
+it('shares explicit task updates without recording chats through generated client configurations', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'live expected '))
   const home = join(cwd, '.dsh')
   const launch = makeLauncher(cwd, home)
@@ -75,7 +75,6 @@ it('shares untagged turns and optional notes through generated client configurat
       if (arg.startsWith('--env-file=')) return '--env-file=' + join(folder, 'source.env').replaceAll('\\', '/')
       return arg === 'mcp' ? mode : arg
     })
-    if (file.startsWith('workbuddy/') && event === 'Stop') args.push('--workbuddy-transcript')
     const words = [entry.command, ...args]
     if (file.startsWith('claude/')) {
       expect(handler).toMatchObject({ command: entry.command, args })
@@ -97,7 +96,6 @@ it('shares untagged turns and optional notes through generated client configurat
     if (!started || started.done) throw new Error((await host).stderr)
     const setup = await launch(['setup', '--source', root])
     expect(setup.exitCode, setup.stderr).toBe(0)
-    const localBuddy = await stdio('workbuddy/.mcp.json')
     if (python) {
       folder = join(home, 'live', 'fast')
       const fast = await launch(['setup', '--source', root, '--python', python, '--out', folder])
@@ -118,32 +116,23 @@ it('shares untagged turns and optional notes through generated client configurat
     expect(first).toEqual({})
     await invokeHook(codex.live, 'codex/hooks.json', 'Stop', { turn_id: 'one', last_assistant_message: 'A bell' })
     const claudeHooks = 'claude/.claude/settings.json'
-    const other = await invokeHook(claude, claudeHooks, 'UserPromptSubmit', { prompt: 'Review' })
-    expect(other.hookSpecificOutput.additionalContext).toContain('A bell')
-    await invokeHook(claude, claudeHooks, 'Stop', { last_assistant_message: 'A bell in the snow' })
-
     const task = 'Shared opening'
     await c('live_send', { task, text: 'Keep the door shut' })
+    const other = await invokeHook(claude, claudeHooks, 'UserPromptSubmit', { prompt: 'Review' })
+    expect(other.hookSpecificOutput.additionalContext).toContain(task)
+    expect(other.hookSpecificOutput.additionalContext).not.toMatch(/A bell|Keep the door shut/)
+    await invokeHook(claude, claudeHooks, 'Stop', { last_assistant_message: 'A bell in the snow' })
     expect(await d('live_list', { query: 'opening' })).toMatchObject({ tasks: [{ task, preview: 'Keep the door shut' }] })
-    expect(await e('live_read', { query: 'bell' })).toMatchObject({ messages: [{ text: 'A bell' }, { text: 'A bell in the snow' }] })
     const buddyHooks = 'workbuddy/hooks/hooks.json'
     await invokeHook(buddy, buddyHooks, 'UserPromptSubmit', { prompt: 'Who is there?' })
-    await invokeHook(localBuddy, buddyHooks, 'Stop', { last_assistant_message: 'A customer is waiting' })
+    await invokeHook(buddy, buddyHooks, 'Stop', { last_assistant_message: 'A customer is waiting' })
     expect((await e('live_read', { task })).messages.map(row => row.text)).toEqual(['Keep the door shut'])
-    await e('live_send', { text: 'Turn a page' })
+    await e('live_send', { task, text: 'Turn a page' })
     const next = await invokeHook(codex.live, 'codex/hooks.json', 'UserPromptSubmit', { turn_id: 'two', prompt: 'Polish' })
-    const context = next.hookSpecificOutput.additionalContext
-    expect(context).toContain('A bell in the snow')
-    expect(context).toContain('Keep the door shut')
-    expect(context).toContain('A customer is waiting')
-    expect(context).toContain('Turn a page')
-    expect(context).not.toContain('Choose a sound')
-    const history = await d('live_read')
-    expect(history.messages.map(row => row.text)).toEqual([
-      'Choose a sound', 'A bell', 'Review', 'A bell in the snow', 'Keep the door shut',
-      'Who is there?', 'A customer is waiting',
-      'Turn a page', 'Polish',
-    ])
+    expect(next.hookSpecificOutput.additionalContext).toContain(task)
+    expect(next.hookSpecificOutput.additionalContext).not.toMatch(/Turn a page|Keep the door shut|A customer|A bell/)
+    const history = await d('live_read', { task })
+    expect(history.messages.map(row => row.text)).toEqual(['Keep the door shut', 'Turn a page'])
   } finally {
     await Promise.allSettled(connected.map(client => client.close()))
     host.kill()
@@ -152,7 +141,7 @@ it('shares untagged turns and optional notes through generated client configurat
   }
 }, 300_000)
 
-it('logs the latest shared draft in a native session and publishes only the final public answer', async () => {
+it('logs task names in the native session without publishing prompts or answers', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'live native '))
   const home = join(cwd, 'home')
   const sessions = join(home, 'sessions')
@@ -174,7 +163,7 @@ it('logs the latest shared draft in a native session and publishes only the fina
       expect(response.status).toBe(200)
       return await response.json() as unknown
     }
-    await post({ op: 'send', client: 'Phone', turn: randomUUID(), text: 'A draft from the phone' })
+    await post({ op: 'send', client: 'Phone', task: 'Opening', turn: randomUUID(), text: 'A draft from the phone' })
     const persistence = join(cwd, 'session.patch.yml')
     await writeFile(persistence, JSON.stringify([{
       id: 'session-persistence-jsonl', config: { root: sessions, compression: 'none' },
@@ -184,18 +173,16 @@ it('logs the latest shared draft in a native session and publishes only the fina
     })
     expect(result.exitCode, result.stderr).toBe(0)
     expect(result.stdout).toContain('The bell rings twice.')
-    expect(JSON.stringify(model.requests[0]?.body)).toContain('A draft from the phone')
+    expect(JSON.stringify(model.requests[0]?.body)).not.toContain('A draft from the phone')
     const files = (await readdir(sessions, { recursive: true })).filter(file => file.endsWith('.jsonl'))
     expect(files).toHaveLength(1)
     const log = await readFile(join(sessions, String(files[0])), 'utf8')
     const injection = log.split('\n').find(line => line.includes('live-context-agent'))
-    expect(injection).toContain('A draft from the phone')
+    expect(injection).toContain('Opening')
     expect(injection).not.toContain(invite.hash.slice(1))
     const history = await post({ op: 'read' })
     expect(history).toMatchObject({ messages: [
       { client: 'Phone', text: 'A draft from the phone' },
-      { role: 'user', text: 'Finish the draft' },
-      { client: 'DeepSeek Harness', role: 'assistant', text: 'The bell rings twice.' },
     ] })
     expect(JSON.stringify(history)).not.toContain('Private editorial notes')
   } finally {
