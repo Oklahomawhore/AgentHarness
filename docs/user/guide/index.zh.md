@@ -22,4 +22,4 @@
 
 用手机发一句「青禾试点暂停对外宣传」。在已启用钩子的编辑器里问「试点有什么变化？」。助手可以存一条名叫「青禾」的笔记，也可以搜索原话。每个窗口都可以跟进多项工作。
 
-在源码环境中，独立的 Harness 本机聊天应用可以通过 `pnpm dsh web` 启动。实现细节见[架构文档](../../architecture.zh.md)和[设计白皮书](../../whitepaper.zh.md)。
+在源码目录运行 `pnpm dsh web` 可启动本机 Harness 聊天应用。按[第一个插件](../develop/basic/index.zh.md)教程为应用添加插件。实现细节见[架构文档](../../architecture.zh.md)和[设计白皮书](../../whitepaper.zh.md)。

@@ -22,4 +22,4 @@ On a trusted LAN or VPN, stop the current host and run `agentharness start --hos
 
 Post “The customer paused publicity for the Qinghe pilot” from your phone. In an editor with hooks enabled, ask “What changed about the pilot?” An assistant can save a note called “Qinghe” or search the original wording. Each connected window can follow multiple tasks.
 
-For the separate local Harness chat application in a source checkout, run `pnpm dsh web`. See the [architecture](../../architecture.md) and [design paper](../../whitepaper.md) for technical details.
+To run the local Harness chat app from a source checkout, use `pnpm dsh web`. Follow [Your first plugin](../develop/basic/index.md) to add a plugin to the app. See the [architecture](../../architecture.md) and [design paper](../../whitepaper.md) for technical details.
