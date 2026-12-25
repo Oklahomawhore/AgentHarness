@@ -90,7 +90,11 @@ it('sends no prompt, answer or synthetic request to Live and leaves ordinary cha
   const run = vi.fn(host.call)
   expect(await hook('Codex', submit('w', 'This is an app-generated request for a suggested next user message.'), run)).toEqual({})
   expect(run).not.toHaveBeenCalled()
-  expect(await hook('Codex', submit('w', 'private question'), run)).toEqual({})
+  const first = await hook('Codex', submit('w', 'private question'), run)
+  const context = first.hookSpecificOutput?.additionalContext
+  expect(directory(context)).toMatchObject({ tasks: [], more: 0 })
+  expect(context).toContain('live_send to start or update')
+  expect(context).not.toContain('private question')
   expect(await hook('Codex', stop('w', 'private reply'.repeat(5000)), run)).toEqual({})
   expect(JSON.stringify(run.mock.calls)).not.toContain('private')
   expect(await host.call({ op: 'read' })).toEqual({ messages: [], more: false })
@@ -210,7 +214,8 @@ it('Antigravity and Codex share only task names and independently fetch progress
   const ag = (fields: object) => antigravity('Antigravity', { conversationId: id, ...fields }, host.call)
   const begin = { hookEventName: 'PreInvocation', invocationNum: 0, lastUserInput: 'do not share' }
   const finish = { hookEventName: 'Stop', terminationReason: 'NO_TOOL_CALL' }
-  expect(await ag(begin)).toEqual({})
+  const initial = await ag(begin)
+  expect(directory(initial.injectSteps?.[0]?.userMessage)).toMatchObject({ tasks: [], more: 0 })
   const writer = await host.connect('Codex')
   await tool(writer, 'live_send', { task, text: 'Only two stores' })
   expect(await ag({ ...begin, invocationNum: 1 })).toEqual({})
@@ -354,7 +359,7 @@ it('lists only usable IPv4 invitations in LAN mode and refuses malformed HTTP in
   expect((await fetch(origin + '/api', { method: 'POST', headers, body: '{' })).status).toBe(400)
   expect((await host.send({ text: 'x'.repeat(1_048_576) })).status).toBe(413)
   const submission = await host.send(submit('a', 'A connected window'), '/hook?client=OpenCode')
-  expect(await submission.json()).toEqual({})
+  expect(await submission.json()).toMatchObject({ hookSpecificOutput: { additionalContext: expect.stringContaining('live_send') } })
   const answer = await host.send(stop('b', 'The only surviving text'), '/hook?client=WorkBuddy')
   expect(answer.status).toBe(200)
   expect(await host.call({ op: 'list' })).toMatchObject({ latest: 0 })

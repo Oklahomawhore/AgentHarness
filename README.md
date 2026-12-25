@@ -10,9 +10,11 @@ English | [中文](README.zh.md)
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/License-MIT-F5BC18"></a>
 </p>
 
-**Start in Codex. Pick up in Antigravity. Check the result on your phone.** Harness³ runs a small local service called Live. Give a task a name and your next tool can find the decisions, results and open questions you shared. Ordinary conversations stay in their own windows.
+**Start in Codex. Pick up in Antigravity.** While a teammate investigates a problem, you can read their latest shared update and draft a notice in your own window. Harness³ shares task updates through a local service called Live. Ordinary conversations stay in their own windows.
 
-![A sales rep scopes the Qinghe pilot on a phone. An FDE reports 41 of 50 in Codex. Marketing checks the hold in Antigravity.](assets/handoff.svg)
+![Animated demo of a Codex pilot review and a teammate drafting a notice in Antigravity](assets/handoff.webp)
+
+16-second animated demo · [中文 MP4](assets/handoff.zh.mp4) · [English MP4](assets/handoff.mp4)
 
 <a id="run-from-source"></a>
 ## Quick start

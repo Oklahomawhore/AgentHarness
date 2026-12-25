@@ -10,9 +10,11 @@
   <a href="LICENSE"><img alt="MIT 许可证" src="https://img.shields.io/badge/License-MIT-F5BC18"></a>
 </p>
 
-**在 Codex 开始，在 Antigravity 接着做，拿起手机看结果。** Harness³ 在电脑上运行一个轻量服务 Live。给任务取个名字，换个工具就能找到你分享的决策、结果和待办。普通对话留在各自的窗口里。
+**在 Codex 开始，在 Antigravity 接着做。** 同事还在排查问题时，你就可以从自己的窗口读取他分享的最新进展，接着写通知。Harness³ 通过本地服务 Live 共享任务更新，普通对话留在各自的窗口里。
 
-![销售在手机上划定青禾试点范围，FDE 在 Codex 写入 50 条中通过 41 条的结果，营销在 Antigravity 确认暂缓发布。](assets/handoff.zh.svg)
+![动画演示：同事在 Codex 核对青禾试点，另一位同事在 Antigravity 读取进展并起草通知](assets/handoff.zh.webp)
+
+16 秒动画演示 · [中文视频](assets/handoff.zh.mp4) · [英文视频](assets/handoff.mp4)
 
 <a id="run-from-source"></a>
 ## 快速上手

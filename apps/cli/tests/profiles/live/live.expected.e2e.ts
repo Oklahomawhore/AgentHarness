@@ -113,7 +113,7 @@ it('shares explicit task updates without recording chats through generated clien
     const patch = await json<[{ insert: [unknown, { config: Launch }] }]>('deepseek/live.patch.yml')
     const e = await connect('DeepSeek Harness', patch[0].insert[1].config)
     const first = await invokeHook(codex.live, 'codex/hooks.json', 'UserPromptSubmit', { turn_id: 'one', prompt: 'Choose a sound' })
-    expect(first).toEqual({})
+    expect(first.hookSpecificOutput.additionalContext).toContain('live_send to start or update')
     await invokeHook(codex.live, 'codex/hooks.json', 'Stop', { turn_id: 'one', last_assistant_message: 'A bell' })
     const claudeHooks = 'claude/.claude/settings.json'
     const task = 'Shared opening'

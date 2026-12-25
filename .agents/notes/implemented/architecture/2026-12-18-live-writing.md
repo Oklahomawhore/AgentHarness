@@ -14,7 +14,7 @@ The source command `pnpm start` and the portable launcher select `dsh --profile 
 
 Discovery uses local settings directories and PATH. Live adds user-level MCP entries and hooks or a plugin. The receipt stores only Live entries. Stop removes entries that still match it. The full CLI reads a separate overlay for new Harness sessions. The private browser shortcut uses the same invitation as local editors. Only another device needs pairing.
 
-Prompt hooks request a directory of names and a temporary reference. They send event identifiers and omit prompts, replies and transcript paths. A client can inspect the directory without selecting any task.
+Prompt hooks request a directory of names and a temporary reference. Even an empty directory includes guidance to resume matching work, create a task for new substantive work or skip private and casual conversations. Without that guidance, the first task depends on the model discovering the write tool on its own. They send event identifiers and omit prompts, replies and transcript paths. A client can inspect the directory without selecting any task.
 
 The standalone [Live profile](../../../../packages/collaboration/live-context/README.md) runs one host with one SQLite log. A shared invitation authorizes every read and write. Client labels identify contributions for readers. They convey no privileges.
 

@@ -76,7 +76,9 @@ it('logs only a task directory and never shares native chat text', async () => {
   expect(await main.start('Rejected', 1, undefined, true)).toEqual({ kind: 'reject' })
   await main.start(' ', 1)
   expect(await call({ op: 'list' })).toMatchObject({ latest: 0 })
-  expect(await main.start('Start here', 2)).toMatchObject({ kind: 'enter', messages: [{}, {}] })
+  expect(await main.start('Start here', 2)).toMatchObject({
+    kind: 'enter', messages: [{}, {}, { content: [{ text: expect.stringContaining('live_send to start or update') }] }],
+  })
   await main.stop(2)
   add(2, [final], true)
   await main.stop(2)
